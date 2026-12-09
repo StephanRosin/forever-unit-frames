@@ -41,13 +41,25 @@ function Indicators.SlotKey(ind)
     return "indicator" .. ind.point
 end
 
--- A spell list as the container wants it: spell ID -> true; nil for an
--- empty or unreadable list (the position is off).
+-- Spells whose buff on the target has an ID of its own (the spell book
+-- gives the cast's): cast ID -> buff IDs. Prayer of Mending: buff read
+-- in WoW Forever 1.60.1 (C_UnitAuras, 09.12.2026).
+-- shortcut: one buff ID for every cast ID, read after casting one rank; add more if a rank shows another.
+Indicators.AURA_OF = {
+    [401859] = { 1240849 }, [1240826] = { 1240849 }, [1240827] = { 1240849 },
+}
+
+-- A spell list as the container wants it: spell ID -> true, with the
+-- buff IDs of AURA_OF; nil for an empty or unreadable list (the
+-- position is off).
 function Indicators.SpellSet(text)
     local ids = Raid.SpellList(text or "")
     if not ids or #ids == 0 then return nil end
     local set = {}
-    for _, id in ipairs(ids) do set[id] = true end
+    for _, id in ipairs(ids) do
+        set[id] = true
+        for _, aura in ipairs(Indicators.AURA_OF[id] or {}) do set[aura] = true end
+    end
     return set
 end
 

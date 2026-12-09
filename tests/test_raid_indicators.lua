@@ -19,6 +19,7 @@ H.check("none by default", table.concat(c._slotOrder, ","), "dispel")
 H.check("slot key", Ind.SlotKey(Raid.INDICATORS[1]), "indicatorTOPLEFT")
 H.check("spell set", Ind.SpellSet("139, 6074")[6074], true)
 H.check("empty: off", Ind.SpellSet(""), nil)
+H.check("Prayer of Mending: its buff too", Ind.SpellSet("1240827")[1240849], true)
 
 -- Renew in the top left corner.
 RC.Set("r10", "indicatorTopLeftSpells", "139, 6074")
