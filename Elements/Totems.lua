@@ -229,10 +229,18 @@ end
 
 -- One slot from the client's data. Returns true (a totem), false (none)
 -- or nil (unknown: the values are secret).
-local function showSlot(s)
+-- Unknown slots show for a shaman only: for everyone else the time left did
+-- not hide the empty slots, four black boxes stood until combat ended
+-- (Stephan's priest, 09.12.2026). shortcut: a non-shaman's item totem with
+-- secret data shows only after combat; revisit if someone misses one.
+local function showSlot(s, shaman)
     local art, slot = s.art, s.slot
     art.sample = nil
     local ok, have, _, start, duration, icon = pcall(GetTotemInfo, slot)
+    if ok and Secrets.IsSecret(have) and not shaman then
+        AuraButton.Clear(art)
+        return nil
+    end
     if ok and Secrets.IsSecret(have) then
         art.icon:SetTexture(icon)
         showDuration(art, slot, start, duration)
@@ -270,7 +278,7 @@ function Totems.Refresh(frame)
         if t.preview then
             showSample(s, i)
         else
-            s.active = showSlot(s)
+            s.active = showSlot(s, t.shaman)
         end
     end
     syncClicks(t)

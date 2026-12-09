@@ -471,6 +471,30 @@ do
     end
 end
 
+-- A priest in combat: secret data shows no slot at all (four black boxes
+-- stood there until combat ended, 09.12.2026); readable again after it.
+do
+    local ns = boot("PRIEST")
+    local t = ns.Frames.player.totems
+    M.FireEvent("PLAYER_REGEN_DISABLED")
+    M.combat = true
+    M.totemsSecret = true
+    M.FireEvent("PLAYER_TOTEM_UPDATE", 1)
+    for i, s in ipairs(t.slots) do
+        H.check("priest, secret: slot hidden " .. i, s.art:IsShown(), false)
+        H.check("priest, secret: not armed " .. i, s.click:IsShown(), false)
+    end
+    M.totemsSecret = false
+    M.combat = false
+    M.totems[2] = { name = "Guardian", start = 1000, duration = 30, icon = 5 }
+    M.FireEvent("PLAYER_REGEN_ENABLED")
+    M.RunTimers()
+    local shown
+    for _, s in ipairs(t.slots) do if s.slot == 2 then shown = s.art:IsShown() end end
+    H.check("priest: readable totem after combat", shown, true)
+    M.totems[2] = nil
+end
+
 -- Test mode disarms real totems' click areas: a right-click on a sample
 -- must not destroy a real totem.
 do
