@@ -15,7 +15,7 @@ local L = ns.L
 -- The settings of one corner indicator position.
 local function indicator(name)
     local key = "indicator" .. name
-    return { id = key, keys = { key .. "Spells", key .. "Color", key .. "Size", key .. "Own", key .. "Time" } }
+    return { id = key, keys = { key .. "Spells", key .. "Color", key .. "Size", key .. "Own", key .. "Time", key .. "Look" } }
 end
 
 -- One icon: its switch and its point.
@@ -165,7 +165,7 @@ Schema.HEADER_KEYS = { "sizeMode" }
 -- panels' settings (likewise).
 local SHARED = {}
 for _, ind in ipairs(ns.Raid.INDICATORS) do
-    for _, part in ipairs({ "Spells", "Color", "Size", "Own", "Time" }) do
+    for _, part in ipairs({ "Spells", "Color", "Size", "Own", "Time", "Look" }) do
         SHARED["indicator" .. ind.name .. part] = "indicator" .. part
     end
 end

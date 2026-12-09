@@ -18,6 +18,7 @@ The **Indicators** tab of the raid options window (`/fuf raid`), under a raid si
 <tr><td><b>Size</b></td><td></td><td>4 – 24</td><td>8</td></tr>
 <tr><td><b>Your own casts only</b></td><td>Off: the listed spells count whoever cast them</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Time left</b></td><td>Darkening: a sweep over the indicator; Number: the seconds left</td><td>Darkening, Number, Not shown</td><td>Darkening</td></tr>
+<tr><td><b>Look</b></td><td>Charges (more than one) show as a number in the corner</td><td>Colour, Spell icon</td><td>Colour</td></tr>
 </tbody>
 </table>
 
@@ -31,6 +32,7 @@ The **Indicators** tab of the raid options window (`/fuf raid`), under a raid si
 <tr><td><b>Size</b></td><td></td><td>4 – 24</td><td>8</td></tr>
 <tr><td><b>Your own casts only</b></td><td>Off: the listed spells count whoever cast them</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Time left</b></td><td>Darkening: a sweep over the indicator; Number: the seconds left</td><td>Darkening, Number, Not shown</td><td>Darkening</td></tr>
+<tr><td><b>Look</b></td><td>Charges (more than one) show as a number in the corner</td><td>Colour, Spell icon</td><td>Colour</td></tr>
 </tbody>
 </table>
 
@@ -44,6 +46,7 @@ The **Indicators** tab of the raid options window (`/fuf raid`), under a raid si
 <tr><td><b>Size</b></td><td></td><td>4 – 24</td><td>8</td></tr>
 <tr><td><b>Your own casts only</b></td><td>Off: the listed spells count whoever cast them</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Time left</b></td><td>Darkening: a sweep over the indicator; Number: the seconds left</td><td>Darkening, Number, Not shown</td><td>Darkening</td></tr>
+<tr><td><b>Look</b></td><td>Charges (more than one) show as a number in the corner</td><td>Colour, Spell icon</td><td>Colour</td></tr>
 </tbody>
 </table>
 
@@ -57,6 +60,7 @@ The **Indicators** tab of the raid options window (`/fuf raid`), under a raid si
 <tr><td><b>Size</b></td><td></td><td>4 – 24</td><td>8</td></tr>
 <tr><td><b>Your own casts only</b></td><td>Off: the listed spells count whoever cast them</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Time left</b></td><td>Darkening: a sweep over the indicator; Number: the seconds left</td><td>Darkening, Number, Not shown</td><td>Darkening</td></tr>
+<tr><td><b>Look</b></td><td>Charges (more than one) show as a number in the corner</td><td>Colour, Spell icon</td><td>Colour</td></tr>
 </tbody>
 </table>
 
@@ -70,6 +74,7 @@ The **Indicators** tab of the raid options window (`/fuf raid`), under a raid si
 <tr><td><b>Size</b></td><td></td><td>4 – 24</td><td>8</td></tr>
 <tr><td><b>Your own casts only</b></td><td>Off: the listed spells count whoever cast them</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Time left</b></td><td>Darkening: a sweep over the indicator; Number: the seconds left</td><td>Darkening, Number, Not shown</td><td>Darkening</td></tr>
+<tr><td><b>Look</b></td><td>Charges (more than one) show as a number in the corner</td><td>Colour, Spell icon</td><td>Colour</td></tr>
 </tbody>
 </table>
 

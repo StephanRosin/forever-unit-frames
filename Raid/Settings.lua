@@ -342,6 +342,9 @@ for _, ind in ipairs(Raid.INDICATORS) do
     -- by index: append only.
     RaidSettings.Define({ key = key .. "Time", code = l .. "M", scope = "frame", class = "behaviour", type = "enum",
         values = { "SWIPE", "NUMBER", "NONE" }, default = "SWIPE" })
+    -- The square in its colour, or the spell's icon. Stored by index: append only.
+    RaidSettings.Define({ key = key .. "Look", code = l .. "1", scope = "frame", class = "behaviour", type = "enum",
+        values = { "COLOR", "ICON" }, default = "COLOR" })
 end
 
 -- Icons (Raid/Cell.lua and the elements it maps them to), each switched

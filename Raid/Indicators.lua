@@ -14,7 +14,9 @@ local _, ns = ...
 -- nothing. "Own casts only" adds PLAYER to the filter. A position without
 -- spells makes no slot; one switched off later is disabled.
 --
--- The square, its swipe and its number are regions of the slot's frame,
+-- The square (or the spell's icon), its swipe, its number and the
+-- charges (the aura's applications, shown by the client from two on)
+-- are regions of the slot's frame,
 -- made in initializeFrame. Size, colour and the time display change only
 -- out of combat; while auras are secret the frame refuses and they are
 -- tried again after combat (Raid/CellAuras.lua).
@@ -95,8 +97,12 @@ local function place(frame, button, ind)
     button.color:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -edge, edge)
     local c = get(key .. "Color")
     button.color:SetVertexColor(c[1], c[2], c[3], c[4])
+    local icon = get(key .. "Look") == "ICON"
+    button.color:SetShown(not icon)
+    button.icon:SetShown(icon)
     local font = ns.Media.Font(ns.Config.Get(frame.key, "fontFace"))
     ns.Texts.SetFont(button.time, font, math.max(6, size), "OUTLINE")
+    ns.Texts.SetFont(button.count, font, math.max(6, size), "OUTLINE")
 end
 
 -- The slot's frame: placed, and its time display handed to the client.
@@ -117,8 +123,8 @@ local function look(frame, button, ind)
     end
 end
 
--- The frame's regions: a dark edge, the colour, a swipe that darkens as
--- the time runs out, a number.
+-- The frame's regions: a dark edge, the colour or the icon in its place,
+-- a swipe that darkens as the time runs out, a number, the charges.
 local function regions(button)
     local e = Indicators.EDGE_COLOR
     button.edge = button:CreateTexture(nil, "BACKGROUND")
@@ -126,6 +132,9 @@ local function regions(button)
     button.edge:SetColorTexture(e[1], e[2], e[3], e[4])
     button.color = button:CreateTexture(nil, "ARTWORK")
     button.color:SetColorTexture(1, 1, 1, 1)
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetAllPoints(button.color)
+    button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
     button.cooldown:SetAllPoints(button.color)
     button.cooldown:SetReverse(true)
@@ -133,6 +142,8 @@ local function regions(button)
     button.cooldown:SetHideCountdownNumbers(true)
     button.time = button:CreateFontString(nil, "OVERLAY")
     button.time:SetPoint("CENTER", button, "CENTER", 0, 0)
+    button.count = button:CreateFontString(nil, "OVERLAY")
+    button.count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 1, -1)
 end
 
 -- A slot's frame. No mouse: the cell below takes it.
@@ -140,7 +151,18 @@ local function init(frame, button, ind)
     pcall(button.SetMouseClickEnabled, button, false)
     pcall(button.SetMouseMotionEnabled, button, false)
     regions(button)
+    -- After look: the client writes the count at once, and needs its font.
     look(frame, button, ind)
+    button:SetIcon(button.icon)
+    button:SetApplicationCount(button.count)
+end
+
+-- Test mode: the icon of a position's first spell (nil when unreadable).
+local function sampleIcon(text)
+    local ids = Raid.SpellList(text or "")
+    if not (ids and ids[1] and C_Spell and C_Spell.GetSpellTexture) then return nil end
+    local ok, icon = pcall(C_Spell.GetSpellTexture, ids[1])
+    return ok and icon or nil
 end
 
 -- Test mode: what a sample's time display shows.
@@ -185,6 +207,7 @@ CellAuras.AddPart({
                 button.cooldown:Clear()
             end
             button.time:SetText(shown and time == "NUMBER" and tostring(Indicators.SAMPLE_LEFT) or "")
+            button.icon:SetTexture(shown and sampleIcon(get(key .. "Spells")) or nil)
             button:SetShown(shown)
         end
     end,

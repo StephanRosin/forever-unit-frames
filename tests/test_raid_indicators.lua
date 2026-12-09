@@ -40,6 +40,12 @@ H.check("dark edge", b.edge._color[1], 0)
 H.check("swipe registered", b._durationCooldown, b.cooldown)
 H.check("no number", b._durationText, nil)
 H.check("no mouse", b._clickEnabled, false)
+H.check("charges registered", b._applicationCount, b.count)
+H.check("icon registered", b._icon, b.icon)
+H.check("colour, not the icon", tostring(b.color:IsShown()) .. "," .. tostring(b.icon:IsShown()), "true,false")
+RC.Set("r10", "indicatorTopLeftLook", "ICON")
+H.check("look icon: the icon, not the colour", tostring(b.color:IsShown()) .. "," .. tostring(b.icon:IsShown()), "false,true")
+RC.Set("r10", "indicatorTopLeftLook", "COLOR")
 
 -- The spells are given to the container again only when they change.
 local candidateCalls = {}

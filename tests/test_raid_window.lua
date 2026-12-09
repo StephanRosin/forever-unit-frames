@@ -102,7 +102,7 @@ enter(rowFor("classOrder"), "Priest, Monk")
 H.check("unknown class refused", RC.Get("r40", "classOrder"), "PRIEST,DRUID")
 H.checkTrue("refusal flashes", errorBorder(rowFor("classOrder").edit))
 RO.SelectTab("indicators")
-H.check("five positions", #RO.rows, 5 * 6)
+H.check("five positions", #RO.rows, 5 * 7)
 M.known[2050], M.known[2052] = true, true
 local spells = rowFor("indicatorTopLeftSpells")
 H.check("spells hint", spells.hintText:GetText(), "Spell IDs, or names from your spell book")
