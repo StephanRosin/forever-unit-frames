@@ -1773,6 +1773,7 @@ L.NEWS_0_81_2_MBB = "Minimap Button Button sammelt die Minimap-Knöpfe wieder ei
 L.NEWS_0_81_3_CAST_NAME = "Zauberleisten zeigen den Anzeigenamen wie Blizzards eigene („Öffnen“ statt „Opening - No Text“)."
 L.NEWS_0_82_0_INDICATORS = "Raid-Indikatoren: Gebet der Besserung wird erkannt, Ladungen stehen als Zahl in der Ecke, und statt der Farbe kann das Zaubersymbol erscheinen (Einstellung „Aussehen“)."
 L.NEWS_0_82_0_COPY = "Profile: „Zwischen Größen kopieren“ kann nur die Indikatoren übertragen („Nur Indikatoren“)."
+L.NEWS_0_82_1_TOTEMS = "Totems: Bei anderen Klassen als Schamanen stehen im Kampf keine leeren schwarzen Kästchen mehr neben dem Spielerrahmen."
 L.NEWS_OPEN_THEME = "Theme öffnen"
 
 -- Themes (Core/Themes.lua)

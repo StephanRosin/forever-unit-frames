@@ -1711,6 +1711,7 @@ L.NEWS_0_81_2_MBB = "Minimap Button Button이 미니맵 버튼을 다시 모읍�
 L.NEWS_0_81_3_CAST_NAME = "시전바가 블리자드처럼 표시 이름을 보여줍니다 (\"Opening - No Text\" 대신 \"열기\")."
 L.NEWS_0_82_0_INDICATORS = "공격대 표시기: 회복의 기원을 인식하고, 충전이 모서리에 숫자로 표시되며, 색상 대신 주문 아이콘을 쓸 수 있습니다 (\"모양\" 설정)."
 L.NEWS_0_82_0_COPY = "프로필: 크기 간 복사에서 표시기만 옮길 수 있습니다 (\"표시기만\")."
+L.NEWS_0_82_1_TOTEMS = "토템: 주술사가 아닌 직업은 전투 중 플레이어 프레임 옆에 빈 검은 칸이 더 이상 표시되지 않습니다."
 L.NEWS_OPEN_THEME = "테마 열기"
 
 -- Themes (Core/Themes.lua)

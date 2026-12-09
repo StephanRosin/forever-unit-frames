@@ -1774,6 +1774,7 @@ L.NEWS_0_81_2_MBB = "Minimap Button Button vuelve a recoger los botones del mini
 L.NEWS_0_81_3_CAST_NAME = "Las barras de lanzamiento muestran el nombre visible como las de Blizzard («Abrir» en lugar de «Opening - No Text»)."
 L.NEWS_0_82_0_INDICATORS = "Indicadores de banda: se reconoce Rezo de alivio, las cargas aparecen como número en la esquina y el icono del hechizo puede sustituir al color (ajuste «Aspecto»)."
 L.NEWS_0_82_0_COPY = "Perfiles: copiar entre tamaños puede llevar solo los indicadores («Solo indicadores»)."
+L.NEWS_0_82_1_TOTEMS = "Tótems: las clases que no son chamán ya no ven casillas negras vacías junto al marco del jugador en combate."
 L.NEWS_OPEN_THEME = "Abrir el tema"
 
 -- Themes (Core/Themes.lua)

@@ -1802,6 +1802,7 @@ L.NEWS_0_81_2_MBB = "Minimap Button Button collects the minimap buttons again (n
 L.NEWS_0_81_3_CAST_NAME = "Cast bars show the spell's display name like Blizzard's (\"Opening\" instead of \"Opening - No Text\")."
 L.NEWS_0_82_0_INDICATORS = "Raid indicators: Prayer of Mending is recognised, charges show as a number in the corner, and the spell icon can replace the colour (setting \"Look\")."
 L.NEWS_0_82_0_COPY = "Profiles: copy between sizes can take the indicators only (\"Indicators only\")."
+L.NEWS_0_82_1_TOTEMS = "Totems: no more empty black boxes beside the player frame in combat for classes other than shaman."
 L.NEWS_OPEN_THEME = "Open the theme"
 
 -- Themes (Core/Themes.lua)

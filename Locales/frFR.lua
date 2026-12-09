@@ -1773,6 +1773,7 @@ L.NEWS_0_81_2_MBB = "Minimap Button Button regroupe de nouveau les boutons de la
 L.NEWS_0_81_3_CAST_NAME = "Les barres d'incantation affichent le nom affiché comme celles de Blizzard (« Ouverture » au lieu de « Opening - No Text »)."
 L.NEWS_0_82_0_INDICATORS = "Indicateurs de raid : Prière de guérison est reconnue, les charges s'affichent en chiffre dans le coin, et l'icône du sort peut remplacer la couleur (réglage « Apparence »)."
 L.NEWS_0_82_0_COPY = "Profils : la copie entre tailles peut ne prendre que les indicateurs (« Indicateurs seulement »)."
+L.NEWS_0_82_1_TOTEMS = "Totems : les classes autres que chaman ne voient plus de cases noires vides à côté du cadre du joueur en combat."
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
 
 -- Themes (Core/Themes.lua)

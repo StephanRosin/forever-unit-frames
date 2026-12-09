@@ -262,6 +262,9 @@ News.ENTRIES = {
     ["0.82.0"] = {
         lines = { "NEWS_0_82_0_INDICATORS", "NEWS_0_82_0_COPY" },
     },
+    ["0.82.1"] = {
+        lines = { "NEWS_0_82_1_TOTEMS" },
+    },
 }
 
 -- The version this client loaded (## Version in the TOC).
