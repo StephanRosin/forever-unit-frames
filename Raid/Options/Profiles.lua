@@ -276,7 +276,8 @@ local function copySection(page, stack)
         label = L.RAID_PROFILES_MODE, hint = L.RAID_PROFILES_MODE_HINT,
         items = function()
             return { { value = "ALL", text = L.RAID_PROFILES_MODE_ALL },
-                { value = "BEHAVIOUR", text = L.RAID_PROFILES_MODE_BEHAVIOUR } }
+                { value = "BEHAVIOUR", text = L.RAID_PROFILES_MODE_BEHAVIOUR },
+                { value = "INDICATORS", text = L.RAID_PROFILES_MODE_INDICATORS } }
         end,
         get = function() return state.copyMode or "ALL" end, set = function(v) state.copyMode = v end,
     })

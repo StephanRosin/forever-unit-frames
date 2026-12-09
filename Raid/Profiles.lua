@@ -148,15 +148,19 @@ end
 -- Copy between sizes as one change that Undo takes back (Raid/Templates
 -- .lua): mode "ALL" copies every per-size setting as the source size
 -- shows it, "BEHAVIOUR" leaves the layout and sizes (class "layout") of
--- the target as they are. False for the same size, in combat, or when
--- refused.
-Profiles.COPY_MODES = { "ALL", "BEHAVIOUR" }
+-- the target as they are, "INDICATORS" copies only the corner indicators.
+-- False for the same size, in combat, or when refused.
+Profiles.COPY_MODES = { "ALL", "BEHAVIOUR", "INDICATORS" }
+local function copies(def, mode)
+    if mode == "INDICATORS" then return def.key:find("^indicator") ~= nil end
+    return mode == "ALL" or def.class == "behaviour"
+end
 function Profiles.CopySizeMode(fromSize, toSize, mode)
     if fromSize == toSize then return false end
     local from, to = Raid.Scope(fromSize), Raid.Scope(toSize)
     local values = {}
     for _, def in ipairs(RaidSettings.All()) do
-        if RaidSettings.AppliesTo(def, to) and (mode == "ALL" or def.class == "behaviour") then
+        if RaidSettings.AppliesTo(def, to) and copies(def, mode) then
             values[#values + 1] = { def.key, copied(RaidConfig.Get(from, def.key)) }
         end
     end
