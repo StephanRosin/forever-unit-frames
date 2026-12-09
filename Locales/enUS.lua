@@ -1800,6 +1800,8 @@ L.NEWS_0_81_0_PARTY_GRID = "Party in several lines: the pet list wraps like the 
 L.NEWS_0_81_1_GREY_LEVEL = "Level colour: at level 60, mobs up to 47 are grey (Classic rule), no longer up to 51."
 L.NEWS_0_81_2_MBB = "Minimap Button Button collects the minimap buttons again (named \"Forever Unit Frames Minimap\" and \"Forever Unit Frames Raid Minimap\")."
 L.NEWS_0_81_3_CAST_NAME = "Cast bars show the spell's display name like Blizzard's (\"Opening\" instead of \"Opening - No Text\")."
+L.NEWS_0_82_0_INDICATORS = "Raid indicators: Prayer of Mending is recognised, charges show as a number in the corner, and the spell icon can replace the colour (setting \"Look\")."
+L.NEWS_0_82_0_COPY = "Profiles: copy between sizes can take the indicators only (\"Indicators only\")."
 L.NEWS_OPEN_THEME = "Open the theme"
 
 -- Themes (Core/Themes.lua)

@@ -1709,6 +1709,8 @@ L.NEWS_0_81_0_PARTY_GRID = "여러 줄 파티: 소환수 목록도 줄처럼 나
 L.NEWS_0_81_1_GREY_LEVEL = "레벨 색상: 60레벨에서 47레벨까지의 적이 회색입니다 (클래식 규칙). 더 이상 51레벨까지가 아닙니다."
 L.NEWS_0_81_2_MBB = "Minimap Button Button이 미니맵 버튼을 다시 모읍니다 (이름 \"Forever Unit Frames Minimap\", \"Forever Unit Frames Raid Minimap\")."
 L.NEWS_0_81_3_CAST_NAME = "시전바가 블리자드처럼 표시 이름을 보여줍니다 (\"Opening - No Text\" 대신 \"열기\")."
+L.NEWS_0_82_0_INDICATORS = "공격대 표시기: 회복의 기원을 인식하고, 충전이 모서리에 숫자로 표시되며, 색상 대신 주문 아이콘을 쓸 수 있습니다 (\"모양\" 설정)."
+L.NEWS_0_82_0_COPY = "프로필: 크기 간 복사에서 표시기만 옮길 수 있습니다 (\"표시기만\")."
 L.NEWS_OPEN_THEME = "테마 열기"
 
 -- Themes (Core/Themes.lua)

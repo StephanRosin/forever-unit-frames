@@ -259,6 +259,9 @@ News.ENTRIES = {
     ["0.81.3"] = {
         lines = { "NEWS_0_81_3_CAST_NAME" },
     },
+    ["0.82.0"] = {
+        lines = { "NEWS_0_82_0_INDICATORS", "NEWS_0_82_0_COPY" },
+    },
 }
 
 -- The version this client loaded (## Version in the TOC).

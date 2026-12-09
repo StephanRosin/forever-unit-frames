@@ -1772,6 +1772,8 @@ L.NEWS_0_81_0_PARTY_GRID = "Grupo en varias líneas: la lista de mascotas se rep
 L.NEWS_0_81_1_GREY_LEVEL = "Color del nivel: a nivel 60, los enemigos son grises hasta el 47 (regla Classic), ya no hasta el 51."
 L.NEWS_0_81_2_MBB = "Minimap Button Button vuelve a recoger los botones del minimapa (nombres «Forever Unit Frames Minimap» y «Forever Unit Frames Raid Minimap»)."
 L.NEWS_0_81_3_CAST_NAME = "Las barras de lanzamiento muestran el nombre visible como las de Blizzard («Abrir» en lugar de «Opening - No Text»)."
+L.NEWS_0_82_0_INDICATORS = "Indicadores de banda: se reconoce Rezo de alivio, las cargas aparecen como número en la esquina y el icono del hechizo puede sustituir al color (ajuste «Aspecto»)."
+L.NEWS_0_82_0_COPY = "Perfiles: copiar entre tamaños puede llevar solo los indicadores («Solo indicadores»)."
 L.NEWS_OPEN_THEME = "Abrir el tema"
 
 -- Themes (Core/Themes.lua)

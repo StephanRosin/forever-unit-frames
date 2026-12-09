@@ -1771,6 +1771,8 @@ L.NEWS_0_81_0_PARTY_GRID = "Gruppe in mehreren Reihen: Die Begleiterliste bricht
 L.NEWS_0_81_1_GREY_LEVEL = "Levelfarbe: Auf Level 60 sind Gegner bis 47 grau (Classic-Regel), nicht mehr bis 51."
 L.NEWS_0_81_2_MBB = "Minimap Button Button sammelt die Minimap-Knöpfe wieder ein (Namen „Forever Unit Frames Minimap“ und „Forever Unit Frames Raid Minimap“)."
 L.NEWS_0_81_3_CAST_NAME = "Zauberleisten zeigen den Anzeigenamen wie Blizzards eigene („Öffnen“ statt „Opening - No Text“)."
+L.NEWS_0_82_0_INDICATORS = "Raid-Indikatoren: Gebet der Besserung wird erkannt, Ladungen stehen als Zahl in der Ecke, und statt der Farbe kann das Zaubersymbol erscheinen (Einstellung „Aussehen“)."
+L.NEWS_0_82_0_COPY = "Profile: „Zwischen Größen kopieren“ kann nur die Indikatoren übertragen („Nur Indikatoren“)."
 L.NEWS_OPEN_THEME = "Theme öffnen"
 
 -- Themes (Core/Themes.lua)

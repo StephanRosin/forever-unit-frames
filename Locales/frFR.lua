@@ -1771,6 +1771,8 @@ L.NEWS_0_81_0_PARTY_GRID = "Groupe sur plusieurs lignes : la liste des familiers
 L.NEWS_0_81_1_GREY_LEVEL = "Couleur du niveau : au niveau 60, les monstres sont gris jusqu'au 47 (règle Classic), plus jusqu'au 51."
 L.NEWS_0_81_2_MBB = "Minimap Button Button regroupe de nouveau les boutons de la minicarte (noms « Forever Unit Frames Minimap » et « Forever Unit Frames Raid Minimap »)."
 L.NEWS_0_81_3_CAST_NAME = "Les barres d'incantation affichent le nom affiché comme celles de Blizzard (« Ouverture » au lieu de « Opening - No Text »)."
+L.NEWS_0_82_0_INDICATORS = "Indicateurs de raid : Prière de guérison est reconnue, les charges s'affichent en chiffre dans le coin, et l'icône du sort peut remplacer la couleur (réglage « Apparence »)."
+L.NEWS_0_82_0_COPY = "Profils : la copie entre tailles peut ne prendre que les indicateurs (« Indicateurs seulement »)."
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
 
 -- Themes (Core/Themes.lua)
