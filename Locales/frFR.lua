@@ -1837,6 +1837,8 @@ L.NEWS_0_83_0_CLICK = "Clic-sort : des modèles par classe ne remplissent que le
 L.NEWS_0_83_0_REZ = "Les cases de raid montrent une résurrection en cours."
 L.NEWS_0_83_0_PARTY = "Les cadres de groupe reçoivent les mêmes aides aux soigneurs : vos HoT sur la barre de vie, la barre de ressource en rouge quand le mana est bas, et affaiblissements de boss et contrôle d'abord (dans /fuf, Groupe)."
 L.NEWS_0_83_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » quand la taille d'un grand raid change."
+L.NEWS_0_84_0_GOLD = "Options : fenêtres des unités et du raid, Nouveautés et assistant de raid dans le style doré Forever, avec icônes et onglets."
+L.NEWS_0_84_0_DRAG = "Options : les fenêtres se déplacent aussi par leur cadre doré, pas seulement par la barre de titre."
 L.NEWS_OPEN_WIZARD = "Ouvrir l'assistant"
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
 

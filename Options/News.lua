@@ -134,7 +134,8 @@ end
 local function createWindow()
     frame = CreateFrame("Frame", WINDOW_NAME, UIParent)
     NewsWindow.frame = frame
-    frame:SetSize(WIDTH, MIN_HEIGHT)
+    -- The gold frame around the list and the bars (Chrome.FRAME_IN each side).
+    frame:SetSize(WIDTH + 2 * Chrome.FRAME_IN, MIN_HEIGHT + 2 * Chrome.FRAME_IN)
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
@@ -142,8 +143,7 @@ local function createWindow()
     frame:SetClampedToScreen(true)
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
-    Style.Fill(frame, "bg")
-    Style.Border(frame)
+    ns.Chrome.Window(frame)
     frame.titleBar = Chrome.TitleBar(frame, { sub = true, onClose = function() NewsWindow.Close() end })
     frame.footer = createFooter(frame)
     frame.report = createReport(frame)
@@ -200,7 +200,7 @@ local function fitHeight(count)
     end
     listHeight = listHeight + math.max(0, count - 1) * LINE_GAP
     local height = math.min(MAX_HEIGHT, math.max(MIN_HEIGHT, FIXED_H + listHeight))
-    frame:SetHeight(height)
+    frame:SetHeight(height + 2 * Chrome.FRAME_IN)
     local view = height - FIXED_H
     NewsWindow.listChild:SetHeight(math.max(1, listHeight))
     NewsWindow.scroll:SetHeight(view)

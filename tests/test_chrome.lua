@@ -6,16 +6,16 @@ local Chrome, COLORS, L = ns.Chrome, ns.Style.COLORS, ns.L
 
 local function kids(w) return rawget(w, "_children") or {} end
 
--- Title bar: across the top, 32 tall, a fill and a line under it, the
--- title 16 px in from the left; the sub-title muted, 11, right of it.
+-- Title bar: across the top inside the gold frame, its slice (three
+-- pieces), the title 16 px in from the left; the sub-title muted, 11, right of it.
 local frame = CreateFrame("Frame", nil, UIParent)
 local closed = 0
 local bar = Chrome.TitleBar(frame, { title = "Title", sub = "Sub", onClose = function() closed = closed + 1 end })
 H.check("bar height", bar:GetHeight(), Chrome.TITLE_H)
 H.check("bar point 1", bar:GetPoint(1), "TOPLEFT")
 H.check("bar point 2", bar:GetPoint(2), "TOPRIGHT")
-H.check("fill, line, title, sub, cross", #kids(bar), 5)
-H.check("line under it", kids(bar)[2]:GetPoint(1), "BOTTOMLEFT")
+H.check("slice, title, sub, close", #kids(bar), 6)
+H.check("inside the frame", select(4, bar:GetPoint(1)), Chrome.FRAME_IN)
 H.check("title", bar.title:GetText(), "Title")
 H.check("title size", select(2, bar.title:GetFont()), 16)
 H.check("sub", bar.sub:GetText(), "Sub")
@@ -23,12 +23,11 @@ H.check("sub size", select(2, bar.sub:GetFont()), 11)
 H.check("sub colour", bar.sub._color[1], COLORS.muted[1])
 local _, rel, relPoint, x, y = bar.sub:GetPoint(1)
 H.check("sub beside the title", rel == bar.title and relPoint .. " " .. x .. " " .. y, "BOTTOMRIGHT 8 1")
--- The close cross: two crossed lines, 32 square at the bar's right end.
+-- The close button: the round gold picture, 22 square at the bar's right end.
 local cross = bar.close
-H.check("cross size", cross:GetWidth() .. "x" .. cross:GetHeight(), "32x32")
+H.check("cross size", cross:GetWidth() .. "x" .. cross:GetHeight(), "22x22")
 H.check("cross at the right", select(3, cross:GetPoint(1)), "RIGHT")
-H.check("two lines", #cross.lines, 2)
-H.check("crossed", cross.lines[1]._rotation, -cross.lines[2]._rotation)
+H.check("its picture", cross.normal:IsShown(), true)
 cross:GetScript("OnClick")(cross)
 H.check("cross calls onClose", closed, 1)
 
@@ -40,11 +39,19 @@ local saved = Chrome.TitleBar(frame, { onDragStop = function() order[#order + 1]
 saved:GetScript("OnDragStart")(saved)
 saved:GetScript("OnDragStop")(saved)
 H.check("drag order", table.concat(order, ","), "start,stop,saved")
+-- The gold frame's rim (four strips on the window) drags it the same way.
+local rim
+for _, kid in ipairs(kids(frame)) do
+    if kid ~= saved and kid:GetScript("OnDragStart") and kid:GetWidth() == ns.Style.RIM then rim = kid end
+end
+order = {}
+rim:GetScript("OnDragStart")(rim)
+rim:GetScript("OnDragStop")(rim)
+H.check("rim drags like the bar", table.concat(order, ","), "start,stop,saved")
 
--- Without options: no sub-title, no cross; line = false: no line;
--- titleSize.
-local plain = Chrome.TitleBar(frame, { line = false, titleSize = 14 })
-H.check("plain: fill and title only", #kids(plain), 2)
+-- Without options: no sub-title, no cross; titleSize.
+local plain = Chrome.TitleBar(frame, { titleSize = 14 })
+H.check("plain: slice and title only", #kids(plain), 4)
 H.check("plain: no sub", plain.sub, nil)
 H.check("plain: no cross", plain.close, nil)
 H.check("plain: title size", select(2, plain.title:GetFont()), 14)
@@ -56,7 +63,7 @@ H.check("sub = true: made, no text yet", later.sub ~= nil and later.sub:GetText(
 local footer = Chrome.Footer(frame)
 H.check("footer height", footer:GetHeight(), Chrome.FOOTER_H)
 H.check("footer point", footer:GetPoint(1), "BOTTOMLEFT")
-H.check("footer: fill and line", #kids(footer), 2)
+H.check("footer: tile and line", #kids(footer), 2)
 H.check("footer line on top", kids(footer)[2]:GetPoint(1), "TOPLEFT")
 H.check("footer without line", #kids(Chrome.Footer(frame, { line = false })), 1)
 

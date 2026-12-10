@@ -199,7 +199,7 @@ for _, first in ipairs({ "general", "cell" }) do
     RO.Open(nil, first)
     for _, b in ipairs(RO.tabButtons) do
         if b:IsShown() then
-            H.check("English: tab " .. b.tabId .. " as before", b:GetWidth(), math.max(70, b.text:GetStringWidth() + 28))
+            H.check("English: tab " .. b.tabId .. " as before", b:GetWidth(), math.max(70, b.text:GetStringWidth() + 30))
         end
     end
     RO.Close()

@@ -1307,6 +1307,14 @@ function methods:SetCheckedTexture(asset)
     self._checkedTex._texture = asset
 end
 function methods:GetCheckedTexture() return self._checkedTex end
+function methods:SetNormalTexture(asset)
+    self._normalTex = self._normalTex or newWidget("Texture", nil, self)
+    self._normalTex._texture = asset
+end
+function methods:GetNormalTexture() return self._normalTex end
+-- No layout here: edges are unknown, as in the client before the first frame.
+function methods:GetBottom() return nil end
+function methods:GetTop() return nil end
 -- EditBox
 function methods:SetAutoFocus(v) self._autoFocus = v end
 function methods:SetFocus() if self._enabled ~= false then self._focus = true end end

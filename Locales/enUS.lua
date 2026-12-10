@@ -1866,6 +1866,8 @@ L.NEWS_0_83_0_CLICK = "Click-casting: presets per class fill empty slots only, a
 L.NEWS_0_83_0_REZ = "Raid cells show an incoming resurrection."
 L.NEWS_0_83_0_PARTY = "Party frames get the same healer helpers: your HoTs on the health bar, a red power bar on low mana, and boss debuffs and crowd control first (each in /fuf, Party)."
 L.NEWS_0_83_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when the raid size changes in a big raid."
+L.NEWS_0_84_0_GOLD = "Options: the unit and raid windows, What's New and the raid wizard in the golden Forever style, with icons and tabs."
+L.NEWS_0_84_0_DRAG = "Options: the windows also move by their gold frame, not only by the title bar."
 L.NEWS_OPEN_WIZARD = "Open the wizard"
 L.NEWS_OPEN_THEME = "Open the theme"
 

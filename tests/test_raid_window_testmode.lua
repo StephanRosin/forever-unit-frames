@@ -20,7 +20,7 @@ local function moverPoint()
     local p, _, relPoint, x, y = Header.anchor.mover:GetPoint(1)
     return table.concat({ p, relPoint, x, y }, " ")
 end
-local function outlined(button) return button.edges[1]._color[1] == ns.Style.COLORS.accent[1] end
+local function outlined(button) return ns.Style.COLORS[button.borderColor][1] == ns.Style.COLORS.accent[1] end
 
 -- Solo the panel shows 10; the window edits 20.
 RC.Set("r20", "x", -304)

@@ -1838,6 +1838,8 @@ L.NEWS_0_83_0_CLICK = "Clic para lanzar: plantillas por clase que solo rellenan 
 L.NEWS_0_83_0_REZ = "Las celdas muestran una resurrección en camino."
 L.NEWS_0_83_0_PARTY = "Los marcos de grupo reciben las mismas ayudas para sanadores: tus HoTs en la barra de salud, la barra de poder en rojo con poco maná y perjuicios de jefe y control primero (en /fuf, Grupo)."
 L.NEWS_0_83_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al cambiar el tamaño de una banda grande."
+L.NEWS_0_84_0_GOLD = "Opciones: las ventanas de unidades y de banda, Novedades y el asistente de banda con el estilo dorado de Forever, con iconos y pestañas."
+L.NEWS_0_84_0_DRAG = "Opciones: las ventanas también se mueven por su marco dorado, no solo por la barra de título."
 L.NEWS_OPEN_WIZARD = "Abrir el asistente"
 L.NEWS_OPEN_THEME = "Abrir el tema"
 

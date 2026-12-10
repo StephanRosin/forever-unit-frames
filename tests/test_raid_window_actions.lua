@@ -40,13 +40,13 @@ H.check("no Profile menu tab any more", (function()
     return false
 end)(), false)
 
--- Picked: only its page, no menu tabs, no size underlined.
+-- Picked: only its page, no menu tabs, no size marked.
 click(RO.profilesTab)
 H.check("profiles shown", RO.view, "profiles")
 H.check("menu tabs hidden", RO.frame.tabRow:IsShown(), false)
 H.checkTrue("its page", P.picker:IsVisible() and RO.page == P.picker:GetParent())
-H.check("its tab underlined", RO.profilesTab.underline:IsShown(), true)
-H.check("no size underlined", RO.sizeTabs[40].underline:IsShown(), false)
+H.check("its tab marked", RO.profilesTab.arrow:IsShown(), true)
+H.check("no size marked", RO.sizeTabs[40].arrow:IsShown(), false)
 H.check("the page at the top", select(2, RO.frame.scroll:GetPoint(1)), RO.frame.body)
 H.check("no note on a size not shown", RO.sizeNotice:IsShown(), false)
 -- A size tab: back to the menu tab shown before.

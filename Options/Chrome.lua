@@ -3,19 +3,21 @@ local _, ns = ...
 -- The parts the addon's windows share (the unit frames' window, the raid
 -- window, What's New, the raid setup wizard): the title bar with its close
 -- cross, the footer strip, the hover paint of menu entries and the
--- two-click confirm button. Plain (non-secure) frames, in Options/Style.lua's
--- colours.
+-- two-click confirm button, and the gold window around them. Plain
+-- (non-secure) frames, in Options/Style.lua's gold style.
 local Chrome = {}
 ns.Chrome = Chrome
 
 local Style, Widgets, L = ns.Style, ns.Widgets, ns.L
 
-local TITLE_H, TITLE_SIZE, SUB_SIZE, FOOTER_H, INSET = 32, 16, 11, 40, 16
--- The bars' heights, for the windows that lay out around them.
-Chrome.TITLE_H, Chrome.FOOTER_H = TITLE_H, FOOTER_H
+local TITLE_H, TITLE_SIZE, SUB_SIZE, FOOTER_H, INSET = 30, 16, 11, 40, 16
+-- The gold frame is about 17 px thick; title bar and footer sit inside it.
+local FRAME_IN = 15
+-- The bars' heights and the frame's inset, for the windows that lay out around them.
+Chrome.TITLE_H, Chrome.FOOTER_H, Chrome.FRAME_IN = TITLE_H, FOOTER_H, FRAME_IN
 -- The sub-title sits right of the title, on its baseline.
 local SUB_GAP, SUB_RAISE = 8, 1
-local CROSS_SIZE, CROSS_W, CROSS_ANGLE = 14, 2, math.pi / 4
+local CLOSE_SIZE = 22
 local CONFIRM_W, CONFIRM_SECONDS = 160, 3
 
 -- A texture of one of Style.COLORS (thin lines, accent bars).
@@ -33,41 +35,46 @@ function Chrome.HorizontalLine(parent, anchor)
     return t
 end
 
--- The × glyph is not in every game font, so it is drawn from two lines:
--- muted, accent under the mouse. At the title bar's right end, as tall
--- and wide as the bar.
+-- The gold window: the slate tile as its ground and the ornate frame over
+-- everything (it takes no clicks). Title bar and footer keep inside it.
+function Chrome.Window(frame)
+    Style.Tile(frame, "Background")
+    local border = CreateFrame("Frame", nil, frame)
+    border:SetAllPoints(frame)
+    border:SetFrameLevel(frame:GetFrameLevel() + 50)
+    Style.Slice(border, "Frame", "OVERLAY")
+    frame.goldBorder = border
+    return border
+end
+
+-- The round gold close button at the title bar's right end, brighter
+-- under the mouse.
 function Chrome.CloseCross(bar, onClick)
     local b = CreateFrame("Button", nil, bar)
-    b:SetSize(TITLE_H, TITLE_H)
-    b:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
-    b.lines = {}
-    for i, angle in ipairs({ CROSS_ANGLE, -CROSS_ANGLE }) do
-        local t = Chrome.Line(b, "muted")
-        t:SetSize(CROSS_SIZE, CROSS_W)
-        t:SetPoint("CENTER")
-        t:SetRotation(angle)
-        b.lines[i] = t
-    end
-    local function paint(colorKey)
-        for _, t in ipairs(b.lines) do t:SetColorTexture(unpack(Style.COLORS[colorKey])) end
-    end
-    b:SetScript("OnEnter", function() paint("accent") end)
-    b:SetScript("OnLeave", function() paint("muted") end)
+    b:SetSize(CLOSE_SIZE, CLOSE_SIZE)
+    b:SetPoint("RIGHT", bar, "RIGHT", -6, 0)
+    local normal = Style.Image(b, "Close", "ARTWORK", CLOSE_SIZE, CLOSE_SIZE)
+    local hover = Style.Image(b, "CloseHover", "ARTWORK", CLOSE_SIZE, CLOSE_SIZE)
+    normal:SetPoint("CENTER"); hover:SetPoint("CENTER")
+    hover:Hide()
+    b.normal, b.hover = normal, hover
+    b:SetScript("OnEnter", function() hover:Show(); normal:Hide() end)
+    b:SetScript("OnLeave", function() hover:Hide(); normal:Show() end)
     b:SetScript("OnClick", onClick)
     return b
 end
 
 -- The bar across the top of frame that drags it. opts (all optional):
 -- title and sub (texts; the sub-title muted and smaller, right of the
--- title; sub = true: one whose text is set later), titleSize, line = false (no line under it), onDragStop (after
+-- title; sub = true: one whose text is set later), titleSize, onDragStop (after
 -- the move, e.g. to save the position), onClose (a close cross that calls
 -- it). Keeps bar.title, bar.sub and bar.close.
 function Chrome.TitleBar(frame, opts)
     local bar = CreateFrame("Frame", nil, frame)
     bar:SetHeight(TITLE_H)
-    bar:SetPoint("TOPLEFT"); bar:SetPoint("TOPRIGHT")
-    Style.Fill(bar, "panel")
-    if opts.line ~= false then Chrome.HorizontalLine(bar, "BOTTOM") end
+    bar:SetPoint("TOPLEFT", frame, "TOPLEFT", FRAME_IN, -FRAME_IN)
+    bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -FRAME_IN, -FRAME_IN)
+    Style.Slice(bar, "TitleBar")
     bar:EnableMouse(true)
     bar:RegisterForDrag("LeftButton")
     bar:SetScript("OnDragStart", function() frame:StartMoving() end)
@@ -75,7 +82,7 @@ function Chrome.TitleBar(frame, opts)
         frame:StopMovingOrSizing()
         if opts.onDragStop then opts.onDragStop() end
     end)
-    bar.title = Style.Text(bar, opts.titleSize or TITLE_SIZE, "text")
+    bar.title = Style.Text(bar, opts.titleSize or TITLE_SIZE, "accent")
     bar.title:SetPoint("LEFT", bar, "LEFT", INSET, 0)
     if opts.title then bar.title:SetText(opts.title) end
     if opts.sub ~= nil then
@@ -84,16 +91,19 @@ function Chrome.TitleBar(frame, opts)
         if opts.sub ~= true then bar.sub:SetText(opts.sub) end
     end
     if opts.onClose then bar.close = Chrome.CloseCross(bar, opts.onClose) end
+    -- The gold frame's rim moves the window too.
+    Style.DragRim(frame, bar)
     return bar
 end
 
 -- The strip along the bottom of frame that holds its buttons (placed by
--- the window); line = false: no line above it.
+-- the window), on the dark sidebar tile; line = false: no line above it.
 function Chrome.Footer(frame, opts)
     local footer = CreateFrame("Frame", nil, frame)
     footer:SetHeight(FOOTER_H)
-    footer:SetPoint("BOTTOMLEFT"); footer:SetPoint("BOTTOMRIGHT")
-    Style.Fill(footer, "panel")
+    footer:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", FRAME_IN, FRAME_IN)
+    footer:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -FRAME_IN, FRAME_IN)
+    Style.Tile(footer, "NavBackground")
     if not (opts and opts.line == false) then Chrome.HorizontalLine(footer, "TOP") end
     return footer
 end
