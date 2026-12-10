@@ -1864,6 +1864,7 @@ L.NEWS_0_83_0_HOTS = "Your HoTs: the healing still to come shows on the health b
 L.NEWS_0_83_0_MANA = "Low mana: a healer's power strip turns red and pulses below 20 % (/fuf raid > Cell). Your own mana warning can light the screen edges too."
 L.NEWS_0_83_0_CLICK = "Click-casting: presets per class fill empty slots only, a card shows your bindings when you hover a cell, and macros can be picked from your macro list."
 L.NEWS_0_83_0_REZ = "Raid cells show an incoming resurrection."
+L.NEWS_0_83_0_PARTY = "Party frames get the same healer helpers: your HoTs on the health bar, a red power bar on low mana, and boss debuffs and crowd control first (each in /fuf, Party)."
 L.NEWS_OPEN_WIZARD = "Open the wizard"
 L.NEWS_OPEN_THEME = "Open the theme"
 

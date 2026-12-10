@@ -1836,6 +1836,7 @@ L.NEWS_0_83_0_HOTS = "Tus HoTs: lo que aún curarán aparece en la barra de salu
 L.NEWS_0_83_0_MANA = "Poco maná: la franja de recurso de un sanador se vuelve roja y late por debajo del 20 % (/fuf raid > Celda). Tu propio aviso de maná también puede iluminar los bordes de la pantalla."
 L.NEWS_0_83_0_CLICK = "Clic para lanzar: plantillas por clase que solo rellenan huecos vacíos, una tarjeta con tus asignaciones al pasar sobre una celda y macros elegibles de tu lista."
 L.NEWS_0_83_0_REZ = "Las celdas muestran una resurrección en camino."
+L.NEWS_0_83_0_PARTY = "Los marcos de grupo reciben las mismas ayudas para sanadores: tus HoTs en la barra de salud, la barra de poder en rojo con poco maná y perjuicios de jefe y control primero (en /fuf, Grupo)."
 L.NEWS_OPEN_WIZARD = "Abrir el asistente"
 L.NEWS_OPEN_THEME = "Abrir el tema"
 

@@ -1835,6 +1835,7 @@ L.NEWS_0_83_0_HOTS = "Vos HoT : ce qu'ils vont encore soigner s'affiche sur la b
 L.NEWS_0_83_0_MANA = "Mana bas : la bande de ressource d'un soigneur devient rouge et pulse sous 20 % (/fuf raid > Case). Votre propre alerte de mana peut aussi éclairer les bords de l'écran."
 L.NEWS_0_83_0_CLICK = "Clic-sort : des modèles par classe ne remplissent que les cases libres, une carte montre vos attributions au survol d'une case, et les macros se choisissent dans votre liste."
 L.NEWS_0_83_0_REZ = "Les cases de raid montrent une résurrection en cours."
+L.NEWS_0_83_0_PARTY = "Les cadres de groupe reçoivent les mêmes aides aux soigneurs : vos HoT sur la barre de vie, la barre de ressource en rouge quand le mana est bas, et affaiblissements de boss et contrôle d'abord (dans /fuf, Groupe)."
 L.NEWS_OPEN_WIZARD = "Ouvrir l'assistant"
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
 
