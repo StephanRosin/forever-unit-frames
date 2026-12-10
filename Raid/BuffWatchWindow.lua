@@ -22,7 +22,8 @@ local _, ns = ...
 local Window = {}
 ns.RaidBuffWindow = Window
 
-local L, Style, Panel, Data = ns.L, ns.Style, ns.RaidPanel, ns.RaidBuffData
+-- In the game: the first look (Options/ClassicStyle.lua), not the options windows' gold.
+local L, Style, Panel, Data = ns.L, ns.ClassicStyle, ns.RaidPanel, ns.RaidBuffData
 local Watch, SmartBuff, Names = ns.RaidBuffWatch, ns.SmartBuff, ns.RaidBuffNames
 
 Window.NAME = "ForeverUnitFramesBuffWatch"

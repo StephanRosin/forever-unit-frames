@@ -33,7 +33,8 @@ local _, ns = ...
 local Tools = {}
 ns.RaidTools = Tools
 
-local L, Style, Panel = ns.L, ns.Style, ns.RaidPanel
+-- In the game: the first look (Options/ClassicStyle.lua), not the options windows' gold.
+local L, Style, Panel = ns.L, ns.ClassicStyle, ns.RaidPanel
 
 Tools.NAME = "ForeverUnitFramesRaidTools"
 -- An icon button's size, the room between buttons and rows, the bar's
@@ -276,7 +277,7 @@ end
 
 Tools.AddRow({ id = "ready", key = "toolsReady", build = function(bar)
     local row = CreateFrame("Frame", nil, bar)
-    row.start = ns.Widgets.Button(row, { text = "", width = Tools.READY_W,
+    row.start = Style.Button(row, { text = "", width = Tools.READY_W,
         onClick = function() Tools.Ask(L.RAID_TOOLS_READY_CHECK, C_PartyInfo.DoReadyCheck) end })
     row.start:SetHeight(Tools.ICON)
     row.counts = {}
@@ -452,7 +453,7 @@ end, build = function(bar)
     row.buttons = {}
     for _, spec in ipairs(GROUP_BUTTONS) do
         local b
-        b = ns.Widgets.Button(row, { text = "", width = Tools.GROUP_BUTTON_W, onClick = function() spec.click(b) end })
+        b = Style.Button(row, { text = "", width = Tools.GROUP_BUTTON_W, onClick = function() spec.click(b) end })
         b:SetHeight(Tools.ICON)
         row.buttons[spec.id] = b
     end
