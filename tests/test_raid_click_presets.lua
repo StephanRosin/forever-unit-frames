@@ -35,6 +35,15 @@ H.check("six filled", filled, 6)
 H.check("chat: filled and kept", printed[1], L.RAID_CLICK_PRESET_DONE:format(6, 1))
 H.checkTrue("chat: what is missing", printed[2] and printed[2]:find("2006", 1, true) ~= nil)
 
+-- One change: Undo takes the preset back, and only the preset.
+H.checkTrue("undo offered", ns.RaidTemplates.CanUndo())
+ns.RaidTemplates.Undo()
+H.check("undo: shift-left empty again", RC.Get("general", "click1Shift"), "")
+H.check("undo: the own binding stays", RC.Get("general", "click1Ctrl"), "spell:Renew")
+ns.Print = function() end
+P.Apply("MODIFIERS")
+ns.Print = print
+
 -- Again: everything is taken now, nothing changes.
 ns.Print = function() end
 H.check("twice: nothing more", P.Apply("MODIFIERS"), 0)

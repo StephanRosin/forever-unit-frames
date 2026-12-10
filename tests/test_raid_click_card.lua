@@ -29,4 +29,16 @@ H.checkTrue("title", text:find(L.RAID_CLICK_CARD_TITLE, 1, true))
 H.checkTrue("shift-left", text:find("Flash Heal", 1, true))
 H.checkTrue("the key", text:find("F | ", 1, true) and text:find("Renew", 1, true))
 H.checkTrue("plain left: target", text:find(L.RAID_CLICK_target, 1, true))
+-- Blizzard's tooltip builds itself again while the mouse stays: the card
+-- goes on again with it.
+_G.UnitFrame_UpdateTooltip = function(f)
+    M.tooltipLines = { "unit" }
+    f.UpdateTooltip = _G.UnitFrame_UpdateTooltip
+end
+GameTooltip:Hide()
+_G.UnitFrame_UpdateTooltip(cell)
+ns.ClickCast.ShowCard(cell)
+cell.UpdateTooltip(cell)
+H.checkTrue("after a refresh: still there", table.concat(M.tooltipLines, "\n"):find("Flash Heal", 1, true))
+H.check("after a refresh: ours again", cell.UpdateTooltip ~= _G.UnitFrame_UpdateTooltip, true)
 H.check("no errors", #M.errors, 0)

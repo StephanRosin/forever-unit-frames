@@ -116,7 +116,11 @@ function Presets.Apply(id, class)
         return 0
     end
     local plan, taken, missing = Presets.Plan(id, class)
-    for _, pair in ipairs(plan) do ns.RaidConfig.Set("general", pair[1], pair[2]) end
+    -- One change, which Undo (the tab's and the Profiles page's) takes back.
+    if #plan > 0 and not ns.RaidTemplates.ApplyChanges({ { scope = "general", values = plan } }) then
+        ns.Print(L.RAID_TEMPLATE_REFUSED)
+        return 0
+    end
     ns.Print(L.RAID_CLICK_PRESET_DONE:format(#plan, #taken))
     if #missing > 0 then
         local names = {}

@@ -72,7 +72,7 @@ CellAuras.METHODS = { "SetUnit", "GetUnit", "UpdateAllAuras", "SetEditModePrevie
     "SetAuraSlotEnabled", "SetAuraSlotFilterString", "SetAuraSlotCandidateFilters", "AddAuraGroup",
     "SetAuraGroupEnabled", "SetAuraGroupFilterString", "SetAuraGroupMaxFrameCount", "SetAuraGroupLayout",
     "SetAuraGroupCandidateFilters",
-    "SetFlowLayoutAxis", "SetFlowLayoutAnchorPoint", "SetFlowLayoutGrowthDirection" }
+    "SetFlowLayoutAxis", "SetFlowLayoutAnchorPoint", "SetFlowLayoutGrowthDirection", "SetFlowLayoutMaximumLineSize" }
 
 -- Test mode's debuffs: the unit frames' samples (dispel types Magic,
 -- Curse, Poison, Disease, then one without).
@@ -335,7 +335,8 @@ end
 
 local function rowLayout(size)
     local spacing = Pixel.Snap(CellAuras.ROW_SPACING)
-    return { elementWidth = size, elementHeight = size, elementSpacing = spacing, lineSpacing = spacing }
+    return { elementWidth = size, elementHeight = size, elementSpacing = spacing, lineSpacing = spacing,
+        groupSpacing = spacing, groupLineSpacing = spacing }
 end
 
 -- The row's groups, in the row's order (layoutIndex): boss debuffs (gold
@@ -345,7 +346,9 @@ end
 -- (the row before 0.83). Each group is made the first time it is wanted.
 -- The client caps each group on its own, not the row: boss debuffs and
 -- crowd control come on top of debuffCount, at most ROW_BOSS_MAX and
--- ROW_CC_MAX of them (the row wraps upwards when they do not fit).
+-- ROW_CC_MAX of them. The row is as long as the cell is wide at most
+-- (SetFlowLayoutMaximumLineSize): what does not fit goes on a line above,
+-- inside the cell, never over the neighbour.
 CellAuras.ROW_BOSS_MAX, CellAuras.ROW_CC_MAX = 2, 1
 CellAuras.BOSS_BORDER = { 1, 0.82, 0 }
 CellAuras.ROW_GROUPS = {
@@ -456,6 +459,10 @@ CellAuras.AddPart({
         container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
         container:SetFlowLayoutAnchorPoint("BOTTOMLEFT")
         container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Up)
+        local inset = Pixel.Snap(CellAuras.ROW_INSET)
+        -- The profile's cell width, not the health bar's: a cell may not
+        -- have its size yet when this runs (a header sizes it later).
+        container:SetFlowLayoutMaximumLineSize(math.max(rowSize(), Pixel.Snap(get("cellWidth")) - 2 * inset))
         return refused
     end,
     -- As many plain icons as the row can hold.

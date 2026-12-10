@@ -408,14 +408,25 @@ local function presetRow(page, layout)
     end })
     apply:SetPoint("LEFT", row.button, "RIGHT", GAP, 0)
     apply:SetEnabled(false)
-    local setEnabled = row.SetEnabled
+    -- Takes the last preset (or template) back (Raid/Templates.lua).
+    local undo = Widgets.Button(row, { text = L.RAID_TEMPLATE_UNDO, width = COPY_W, onClick = function()
+        if ns.RaidTemplates.Undo() then ns.Print(L.RAID_TEMPLATE_UNDONE) end
+        row:Refresh()
+    end })
+    undo:SetPoint("LEFT", apply, "RIGHT", layout.clearGap, 0)
+    local setEnabled, refresh = row.SetEnabled, row.Refresh
     function row:SetEnabled(on)
         local any = #ns.RaidClickPresets.For() > 0
         self.enabled = on and any
         setEnabled(self, on and any)
         apply:SetEnabled(on and any and pending ~= nil)
+        undo:SetEnabled(on and ns.RaidTemplates.CanUndo())
     end
-    page.clickPresetRow, page.clickPresetButton = row, apply
+    function row:Refresh()
+        refresh(self)
+        undo:SetEnabled(self.enabled ~= false and ns.RaidTemplates.CanUndo())
+    end
+    page.clickPresetRow, page.clickPresetButton, page.clickPresetUndo = row, apply, undo
     row.key = "clickPreset"
     return row
 end

@@ -29,10 +29,30 @@ function ClickCast.CardLines()
     return lines
 end
 
+local function wanted(frame)
+    return ns.RaidConfig.Profile() ~= nil and get("clickCard") == true and ClickCast.On() and ClickCast.Takes(frame)
+end
+
+-- Blizzard's unit tooltip builds itself again every moment while the mouse
+-- stays (UnitFrame_UpdateTooltip sets frame.UpdateTooltip, GameTooltip's
+-- OnUpdate calls it): the card goes on again each time, through our own
+-- function in that field. OnLeave (UnitFrame_OnLeave) clears it.
+local function refresh(frame)
+    UnitFrame_UpdateTooltip(frame)
+    if frame.UpdateTooltip then frame.UpdateTooltip = refresh end
+    if wanted(frame) then ClickCast.AddCard(frame) end
+end
+
 function ClickCast.ShowCard(frame)
-    if not (ns.RaidConfig.Profile() and get("clickCard") == true and ClickCast.On() and ClickCast.Takes(frame)) then
-        return
+    if not wanted(frame) then return end
+    if rawget(_G, "UnitFrame_UpdateTooltip") and frame.UpdateTooltip == UnitFrame_UpdateTooltip then
+        frame.UpdateTooltip = refresh
     end
+    ClickCast.AddCard(frame)
+end
+
+-- The card's lines into the tooltip (owned by frame, or made so).
+function ClickCast.AddCard(frame)
     local lines = ClickCast.CardLines()
     if #lines == 0 then return end
     if not GameTooltip:IsOwned(frame) then

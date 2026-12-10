@@ -26,6 +26,8 @@ H.check("default: boss and crowd control first", RC.Get("r10", "debuffRowMode"),
 RC.Set("r10", "debuffRow", true)
 local boss, cc, rest = c._groups.debuffsBoss, c._groups.debuffsCC, c._groups[CellAuras.ROW_GROUP]
 H.check("boss group first", boss.layout.layoutIndex, 1)
+H.check("no wider than the cell", c._flow.lineSize, RC.Get("r10", "cellWidth") - 2)
+H.check("groups a pixel apart", boss.layout.groupSpacing, 1)
 H.check("crowd control second", cc.layout.layoutIndex, 2)
 H.check("the rest last", rest.layout.layoutIndex, 3)
 H.check("boss: only boss debuffs", shows("debuffsBoss"), tostring(BOSS))
