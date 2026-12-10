@@ -1,7 +1,8 @@
--- The framed theme Goblin (LibForeverThemes 10): a material frame outside
--- the ring with the ornaments on its corners, light outlined texts; no
--- banner on a unit frame, but its stripes on the Smart Buffs window.
--- Classic afterwards: no frame, no banner.
+-- The framed themes Goblin (LibForeverThemes 10) and Classic 2.0 (14): a
+-- material frame outside the ring with the ornaments on its corners, light
+-- outlined texts; no banner on a unit frame, but on the Smart Buffs window
+-- (Goblin's stripes, Classic 2.0's stretched band). Classic afterwards: no
+-- frame, no banner.
 local M = H.M
 local ns = H.LoadAddon()
 _G.ForeverUnitFramesDB = nil
@@ -47,6 +48,40 @@ H.check("goblin: no banner on a unit frame", f.themeBanner, nil)
 H.check("goblin: rivets", file(f.themeOrnaments[1]), "Rivet")
 H.check("goblin: light name, outlined", select(3, f.texts.title:GetFont()), "OUTLINE")
 
+-- Classic 2.0: hammered gold frame as wide as Goblin's, gold corners 1.4
+-- times Goblin's, a 1 px ring in its rim colour, Friz, its own bar.
+for _, name in ipairs({ "Classic2Frame", "Classic2Banner", "Classic2Corner", "Classic2Back" }) do
+    H.checkTrue("classic 2.0: " .. name .. ".tga shipped", H.ReadFile("Libs/LibForeverThemes/Media/Themes/" .. name .. ".tga"))
+end
+local NAMES = { enUS = { "Classic 2.0", "Gold" }, deDE = { "Klassisch 2.0", "Gold" }, esES = { "Clásico 2.0", "Oro" },
+    frFR = { "Classique 2.0", "Or" }, koKR = { "클래식 2.0", "골드" } }
+for code, n in pairs(NAMES) do
+    local L = ns.Locales[code]
+    H.check(code .. " classic 2.0: named", L.ENUM_theme_CLASSIC2 .. "/" .. L.RAID_ENUM_cellTheme_CLASSIC2 .. "/"
+        .. L.THEME_COLOR_CLASSIC2_GOLD, n[1] .. "/" .. n[1] .. "/" .. n[2])
+end
+H.checkTrue("classic 2.0: switch", Themes.Switch("CLASSIC2"))
+restyle()
+framed = 0
+for _, strip in ipairs(f.themeFrame) do
+    if strip:IsShown() and file(strip) == "Classic2Frame" then framed = framed + 1 end
+end
+H.check("classic 2.0: gold frame on four sides", framed, 4)
+extent = ns.Border.Extent("player")
+_, _, _, x, y = f.themeFrame[1]:GetPoint(1)
+H.check("classic 2.0: frame as wide as Goblin's", x .. "/" .. y, -(extent + 5) .. "/" .. (extent + 5))
+local corners = 0
+for _, o in ipairs(f.themeOrnaments) do
+    if o:IsShown() and file(o) == "Classic2Corner" and o:GetWidth() == 13 then corners = corners + 1 end
+end
+H.check("classic 2.0: four gold corners, 13 px", corners, 4)
+local C = ns.Config
+H.check("classic 2.0: ring", C.Get("player", "borderStyle") .. " " .. C.Get("player", "borderSize") .. " "
+    .. table.concat(C.Get("player", "borderColor"), ","), "FLAT 1 0.55,0.4,0.16,1")
+H.check("classic 2.0: Friz", C.Get("player", "fontFace"), "Friz Quadrata")
+H.check("classic 2.0: its bar", ns.Media.StatusBar(C.Get("player", "barTexture")):match("[^\\]+$"), "Classic2Bar")
+H.check("classic 2.0: no banner on a unit frame", f.themeBanner, nil)
+
 H.checkTrue("classic: switch", Themes.Switch("CLASSIC"))
 restyle()
 H.check("classic: no frame", f.themeFrame[1]:IsShown(), false)
@@ -69,6 +104,16 @@ H.check("window goblin: title in place, light", select(4, Win.title:GetPoint(1))
     .. rgb({ Win.title:GetTextColor() }), Win.PADDING .. " 0.900,0.900,0.900")
 H.check("window goblin: the rule", Win.rule:IsShown(), true)
 H.check("window goblin: blocks where they were", Win.Top(), plainTop)
+-- Classic 2.0: its slate band stretched over the whole header, the
+-- title gold on it, the blocks below it.
+RC.Set("general", "cellTheme", "CLASSIC2")
+M.Tick(1)
+H.check("window classic 2.0: band stretched, full header high", file(banner.band) .. " " .. banner.band:GetHeight()
+    .. " " .. tostring(banner.band._horizTile), "Classic2Banner " .. (Win.HEADER_H + 2 * Win.PADDING) .. " false")
+H.check("window classic 2.0: no ends", banner.ends[1]:IsShown(), false)
+H.check("window classic 2.0: title gold", rgb({ Win.title:GetTextColor() }), "1.000,0.820,0.000")
+H.check("window classic 2.0: no rule", Win.rule:IsShown(), false)
+H.check("window classic 2.0: blocks below the band", Win.Top(), plainTop + Win.PADDING)
 RC.Set("general", "cellTheme", "OWN")
 M.Tick(1)
 H.check("window classic: no banner", banner.band:IsShown() or banner.ends[1]:IsShown(), false)

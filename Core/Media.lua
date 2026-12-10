@@ -28,7 +28,8 @@ local builtin = {
 local Lib = LibForeverThemes
 -- Console and Pitwall use Swiss's bar: their dashed and LED bars looked broken here.
 local THEME_BARS = {}
-for _, name in ipairs({ "Wood", "Tech", "Parchment", "Stone", "Glass", "Comic", "Frost", "Pixel", "Swiss" }) do
+for _, name in ipairs({ "Wood", "Tech", "Parchment", "Stone", "Glass", "Comic", "Frost", "Pixel", "Swiss",
+    "Classic2" }) do
     THEME_BARS["FUF " .. name] = name .. "Bar"
 end
 local function themed(kind, name)

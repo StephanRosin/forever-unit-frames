@@ -143,6 +143,18 @@ Themes.SPECS = Lib.Specs({
             shadowEnabled = true, shadowAlpha = 60, shadowSize = 8, fontOutline = "OUTLINE" },
         art = { ornamentSize = 9, ornamentInset = 0, frameSize = 5 },
     },
+    -- Classic 2.0: the gold options windows' look. Slate in a band of
+    -- hammered gold with gold corner brackets (Goblin's frame and corners,
+    -- the corners 1.4 times as large); the title on its slate band where
+    -- Goblin has its stripes (Raid/BuffWatchWindow.lua), and on the raid
+    -- panels' titles.
+    CLASSIC2 = {
+        bar = "FUF Classic2",
+        look = { borderShow = true, borderStyle = "FLAT", borderSize = 1, borderColor = Lib.THEMES.CLASSIC2.rim,
+            borderPadding = 3, cornerRadius = 0, backgroundColor = { 0, 0, 0, 0 }, titleBackground = false,
+            shadowEnabled = true, shadowAlpha = 60, shadowSize = 8, fontOutline = "OUTLINE" },
+        art = { ornamentSize = 13, ornamentInset = 0, frameSize = 5 },
+    },
 }, true)
 -- Glass HD is there to show its glass: the dark fill over it at 60 % (Glass: 90 %).
 Themes.SPECS.GLASS_HD.look.backgroundColor[4] = 0.6

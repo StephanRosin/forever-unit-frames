@@ -40,14 +40,14 @@ Panel.others[#Panel.others + 1] = Window
 
 local function general(key) return ns.RaidConfig.Get("general", key) end
 
--- The title on a theme's swallowtail banner (banner with bannerEnd,
+-- The title on a theme's banner (Classic 2.0's slate band,
 -- ThemeArt.Banner): gold, as on the quest log's.
 local BANNER_GOLD = { 1, 0.82, 0 }
 
 -- Whether the cells' theme puts the title on a banner (not mere stripes).
 local function bannered()
     local art = ns.Themes.Spec(ns.RaidCell.Theme()).art
-    return art ~= nil and art.banner ~= nil and art.bannerEnd ~= nil
+    return art ~= nil and art.banner ~= nil and art.bannerTile ~= true
 end
 
 -- Where the blocks start: below the header, or below the banner (title

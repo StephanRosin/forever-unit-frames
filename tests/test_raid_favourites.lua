@@ -50,5 +50,15 @@ local tab = ns.RaidSchema.TABS[8]
 H.check("its section", tab.sections[4].id, "favourites")
 H.check("its list first", tab.sections[4].keys[1], "favouriteNames")
 H.check("the list's words", ns.RaidSchema.Label("favouriteNames"), "Names")
+-- Classic 2.0 puts the block's title on its slate band, stretched, as high as the title.
+RC.Set("general", "cellTheme", "CLASSIC2")
+M.RunTimers()
+local band = P.decor[1].themeBanner and P.decor[1].themeBanner.band
+H.check("classic 2.0: title on its band", band and band:IsShown() and (band._texture:match("[^\\]+$") .. " "
+    .. band:GetHeight() .. " " .. tostring(band._horizTile)), "Classic2Banner " .. ns.Pixel.Snap(ns.RaidPanel.TITLE_HEIGHT)
+    .. " false")
+RC.Set("general", "cellTheme", "UNITS")
+M.RunTimers()
+H.check("classic: no band", band:IsShown(), false)
 H.check("nothing blocked", #M.blocked, 0)
 H.check("no error", #M.errors, 0)
