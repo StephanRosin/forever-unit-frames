@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.86.0"] = {
+        lines = { "NEWS_0_86_0_ICONS" },
+    },
     ["0.85.2"] = {
         lines = { "NEWS_0_85_2_KEY" },
     },

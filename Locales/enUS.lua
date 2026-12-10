@@ -1873,6 +1873,7 @@ L.NEWS_0_85_0_BACK = "Try it now, or pick it later under General > Theme. You ca
 L.NEWS_0_85_1_MENU = "Click-casting: \"Open the menu\" now works on any click, not only the plain right click (e.g. Ctrl-right or the middle button)."
 L.NEWS_0_85_1_TOTEMS = "Totems: a hunter's Summon Hawk and other summons of a non-shaman show in combat again."
 L.NEWS_0_85_2_KEY = "Raid window: the page with the smart buff key opens again (a Lua error since 0.84.0)."
+L.NEWS_0_86_0_ICONS = "Options window: many more sections have an icon of their own: health bar, buffs and debuffs, shields, incoming heals, mana, click-casting, PvP, elite marker, range, totems, combo points and more."
 L.NEWS_TRY_CLASSIC2 = "Try Classic 2.0"
 L.NEWS_OPEN_WIZARD = "Open the wizard"
 L.NEWS_OPEN_THEME = "Open the theme"

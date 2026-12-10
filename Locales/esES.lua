@@ -1845,6 +1845,7 @@ L.NEWS_0_85_0_BACK = "Pruébalo ahora o elígelo más tarde en General > Tema. P
 L.NEWS_0_85_1_MENU = "Lanzar con clic: «Abrir el menú» funciona ahora con cualquier clic, no solo con el clic derecho simple (p. ej. Ctrl-derecho o el botón central)."
 L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras invocaciones de clases que no son chamán vuelven a mostrarse en combate."
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
+L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_TRY_CLASSIC2 = "Probar Clásico 2.0"
 L.NEWS_OPEN_WIZARD = "Abrir el asistente"
 L.NEWS_OPEN_THEME = "Abrir el tema"

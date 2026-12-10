@@ -1844,6 +1844,7 @@ L.NEWS_0_85_0_BACK = "Essayez-le maintenant ou choisissez-le plus tard dans Gén
 L.NEWS_0_85_1_MENU = "Sorts au clic : « Ouvrir le menu » marche désormais sur n'importe quel clic, pas seulement le clic droit simple (p. ex. Ctrl-droit ou le bouton du milieu)."
 L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les autres invocations hors chaman s'affichent de nouveau en combat."
 L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
+L.NEWS_0_86_0_ICONS = "Fenêtre d'options : bien plus de sections ont leur propre icône : barre de vie, améliorations et affaiblissements, boucliers, soins entrants, mana, sorts au clic, JcJ, marqueur d'élite, portée, totems, points de combo, etc."
 L.NEWS_TRY_CLASSIC2 = "Essayer Classique 2.0"
 L.NEWS_OPEN_WIZARD = "Ouvrir l'assistant"
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
