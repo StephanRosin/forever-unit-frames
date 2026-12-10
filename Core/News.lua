@@ -276,6 +276,9 @@ News.ENTRIES = {
     ["0.83.1"] = {
         lines = { "NEWS_0_83_1_TIMEOUT" },
     },
+    ["0.84.0"] = {
+        lines = { "NEWS_0_84_0_GOLD", "NEWS_0_84_0_DRAG" },
+    },
 }
 
 -- The version this client loaded (## Version in the TOC).
