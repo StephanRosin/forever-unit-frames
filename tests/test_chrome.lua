@@ -39,6 +39,15 @@ local saved = Chrome.TitleBar(frame, { onDragStop = function() order[#order + 1]
 saved:GetScript("OnDragStart")(saved)
 saved:GetScript("OnDragStop")(saved)
 H.check("drag order", table.concat(order, ","), "start,stop,saved")
+-- The gold frame's rim (four strips on the window) drags it the same way.
+local rim
+for _, kid in ipairs(kids(frame)) do
+    if kid ~= saved and kid:GetScript("OnDragStart") and kid:GetWidth() == ns.Style.RIM then rim = kid end
+end
+order = {}
+rim:GetScript("OnDragStart")(rim)
+rim:GetScript("OnDragStop")(rim)
+H.check("rim drags like the bar", table.concat(order, ","), "start,stop,saved")
 
 -- Without options: no sub-title, no cross; titleSize.
 local plain = Chrome.TitleBar(frame, { titleSize = 14 })

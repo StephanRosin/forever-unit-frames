@@ -91,6 +91,8 @@ function Chrome.TitleBar(frame, opts)
         if opts.sub ~= true then bar.sub:SetText(opts.sub) end
     end
     if opts.onClose then bar.close = Chrome.CloseCross(bar, opts.onClose) end
+    -- The gold frame's rim moves the window too.
+    Style.DragRim(frame, bar)
     return bar
 end
 

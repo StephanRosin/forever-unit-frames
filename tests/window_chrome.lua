@@ -1,6 +1,6 @@
 -- The four windows' chrome (tests/chrome.lua), written from the gold
 -- windows (Options/Chrome.lua: gold frame, title bar slice, round close
--- button, footer on the sidebar tile). A change here must be meant.
+-- button, footer on the sidebar tile, the rim that drags). A change here must be meant.
 return {
     unit = {
         "titleBar Frame pts=TOPLEFT:window:TOPLEFT:15.000:-15.000 TOPRIGHT:window:TOPRIGHT:-15.000:-15.000 _attr={} _drag={LeftButton} _h=30.000 _level=2.000 _mouse=true _shown=true _w=0.000 close=titleBar.6 sub=titleBar.5 title=titleBar.4 scripts=OnDragStart,OnDragStop",
@@ -95,8 +95,12 @@ return {
         "footer.7.11.8 Texture pts=TOPLEFT:footer.7.11:BOTTOMLEFT:5.000:5.000 BOTTOMRIGHT:footer.7.11:BOTTOMRIGHT:-19.000:0.000 _attr={} _color={0.850,0.850,0.850} _h=0.000 _layer=BACKGROUND _level=5.000 _shown=true _texCoord={0.039,0.723,0.531,0.688} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Dropdown _w=0.000 _wrap={} scripts=",
         "footer.7.11.9 Texture pts=TOPLEFT:footer.7.11:BOTTOMRIGHT:-19.000:5.000 BOTTOMRIGHT:footer.7.11:BOTTOMRIGHT:0.000:0.000 _attr={} _color={0.850,0.850,0.850} _h=0.000 _layer=BACKGROUND _level=5.000 _shown=true _texCoord={0.723,0.871,0.531,0.688} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Dropdown _w=0.000 _wrap={} scripts=",
         "footer.7.11.10 FontString pts=LEFT:footer.7.11:LEFT:8.000:0.000 RIGHT:footer.7.11:RIGHT:-24.000:0.000 _attr={} _color={0.930,0.890,0.800,1.000} _font={Fonts\\FRIZQT__.TTF,12.000,} _h=0.000 _justifyH=LEFT _layer=OVERLAY _level=5.000 _shadow={1.000,-1.000} _shown=true _sublevel=0.000 _text=Copy from… _w=0.000 scripts=",
-        "window.5 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:0.000 BOTTOMLEFT:footer:TOPLEFT:0.000:0.000",
-        "window.6 pts=TOPLEFT:titleBar:BOTTOMLEFT:170.000:0.000 BOTTOMRIGHT:footer:TOPRIGHT:0.000:0.000",
+        "window.4 pts=TOPLEFT TOPRIGHT",
+        "window.5 pts=BOTTOMLEFT BOTTOMRIGHT",
+        "window.6 pts=TOPLEFT BOTTOMLEFT",
+        "window.7 pts=TOPRIGHT BOTTOMRIGHT",
+        "window.9 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:0.000 BOTTOMLEFT:footer:TOPLEFT:0.000:0.000",
+        "window.10 pts=TOPLEFT:titleBar:BOTTOMLEFT:170.000:0.000 BOTTOMRIGHT:footer:TOPRIGHT:0.000:0.000",
     },
     raid = {
         "titleBar Frame pts=TOPLEFT:window:TOPLEFT:15.000:-15.000 TOPRIGHT:window:TOPRIGHT:-15.000:-15.000 _attr={} _drag={LeftButton} _h=30.000 _level=2.000 _mouse=true _shown=true _w=0.000 close=titleBar.6 sub=titleBar.5 title=titleBar.4 scripts=OnDragStart,OnDragStop",
@@ -158,8 +162,12 @@ return {
         "footer.5.8 Texture pts=TOPLEFT:footer.5:BOTTOMLEFT:6.500:6.500 BOTTOMRIGHT:footer.5:BOTTOMRIGHT:-6.500:0.000 _attr={} _color={1.000,1.000,1.000} _h=0.000 _layer=BACKGROUND _level=4.000 _shown=true _texCoord={0.051,0.605,0.547,0.750} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Button _w=0.000 _wrap={} scripts=",
         "footer.5.9 Texture pts=TOPLEFT:footer.5:BOTTOMRIGHT:-6.500:6.500 BOTTOMRIGHT:footer.5:BOTTOMRIGHT:0.000:0.000 _attr={} _color={1.000,1.000,1.000} _h=0.000 _layer=BACKGROUND _level=4.000 _shown=true _texCoord={0.605,0.656,0.547,0.750} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Button _w=0.000 _wrap={} scripts=",
         "footer.5.10 FontString pts=CENTER _attr={} _color={0.930,0.890,0.800,1.000} _font={Fonts\\FRIZQT__.TTF,12.000,} _h=0.000 _layer=OVERLAY _level=4.000 _shadow={1.000,-1.000} _shown=true _sublevel=0.000 _text=Unit frames… _w=0.000 scripts=",
-        "window.4 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:0.000 TOPRIGHT:titleBar:BOTTOMRIGHT:0.000:0.000",
-        "window.6 pts=TOPLEFT:window.4:BOTTOMLEFT:0.000:0.000 BOTTOMRIGHT:footer:TOPRIGHT:0.000:0.000",
+        "window.4 pts=TOPLEFT TOPRIGHT",
+        "window.5 pts=BOTTOMLEFT BOTTOMRIGHT",
+        "window.6 pts=TOPLEFT BOTTOMLEFT",
+        "window.7 pts=TOPRIGHT BOTTOMRIGHT",
+        "window.8 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:0.000 TOPRIGHT:titleBar:BOTTOMRIGHT:0.000:0.000",
+        "window.10 pts=TOPLEFT:window.8:BOTTOMLEFT:0.000:0.000 BOTTOMRIGHT:footer:TOPRIGHT:0.000:0.000",
     },
     news = {
         "titleBar Frame pts=TOPLEFT:window:TOPLEFT:15.000:-15.000 TOPRIGHT:window:TOPRIGHT:-15.000:-15.000 _attr={} _drag={LeftButton} _h=30.000 _level=2.000 _mouse=true _shown=true _w=0.000 close=titleBar.6 sub=titleBar.5 title=titleBar.4 scripts=OnDragStart,OnDragStop",
@@ -197,9 +205,13 @@ return {
         "footer.4.9 Texture pts=TOPLEFT:footer.4:BOTTOMRIGHT:-6.500:6.500 BOTTOMRIGHT:footer.4:BOTTOMRIGHT:0.000:0.000 _attr={} _color={1.000,1.000,1.000} _h=0.000 _layer=BACKGROUND _level=4.000 _shown=true _texCoord={0.605,0.656,0.547,0.750} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Button _w=0.000 _wrap={} scripts=",
         "footer.4.10 FontString pts=CENTER _attr={} _color={0.930,0.890,0.800,1.000} _font={Fonts\\FRIZQT__.TTF,12.000,} _h=0.000 _layer=OVERLAY _level=4.000 _shadow={1.000,-1.000} _shown=true _sublevel=0.000 _text=Open raid options _w=0.000 scripts=",
         "footer.5 FontString pts=LEFT:footer:LEFT:16.000:0.000 RIGHT:footer.4:LEFT:-8.000:0.000 _attr={} _color={0.620,0.580,0.500,1.000} _font={Fonts\\FRIZQT__.TTF,11.000,} _h=0.000 _justifyH=LEFT _layer=OVERLAY _level=3.000 _shadow={1.000,-1.000} _shown=true _sublevel=0.000 _text=/fuf news shows this again. _w=0.000 _wordWrap=true scripts=",
-        "window.5 pts=BOTTOMLEFT:footer:TOPLEFT BOTTOMRIGHT:footer:TOPRIGHT",
-        "window.6 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:-16.000",
-        "window.7 pts=TOPRIGHT:window.6:TOPRIGHT:-4.000:-0.000",
+        "window.4 pts=TOPLEFT TOPRIGHT",
+        "window.5 pts=BOTTOMLEFT BOTTOMRIGHT",
+        "window.6 pts=TOPLEFT BOTTOMLEFT",
+        "window.7 pts=TOPRIGHT BOTTOMRIGHT",
+        "window.9 pts=BOTTOMLEFT:footer:TOPLEFT BOTTOMRIGHT:footer:TOPRIGHT",
+        "window.10 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:-16.000",
+        "window.11 pts=TOPRIGHT:window.10:TOPRIGHT:-4.000:-0.000",
     },
     wizard = {
         "titleBar Frame pts=TOPLEFT:window:TOPLEFT:15.000:-15.000 TOPRIGHT:window:TOPRIGHT:-15.000:-15.000 _attr={} _drag={LeftButton} _h=30.000 _level=2.000 _mouse=true _shown=true _w=0.000 title=titleBar.4 scripts=OnDragStart,OnDragStop",
@@ -253,7 +265,11 @@ return {
         "footer.5.8 Texture pts=TOPLEFT:footer.5:BOTTOMLEFT:6.500:6.500 BOTTOMRIGHT:footer.5:BOTTOMRIGHT:-6.500:0.000 _attr={} _color={0.600,0.600,0.600} _h=0.000 _layer=BACKGROUND _level=4.000 _shown=true _texCoord={0.051,0.605,0.547,0.750} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Button _w=0.000 _wrap={} scripts=",
         "footer.5.9 Texture pts=TOPLEFT:footer.5:BOTTOMRIGHT:-6.500:6.500 BOTTOMRIGHT:footer.5:BOTTOMRIGHT:0.000:0.000 _attr={} _color={0.600,0.600,0.600} _h=0.000 _layer=BACKGROUND _level=4.000 _shown=true _texCoord={0.605,0.656,0.547,0.750} _texture=Interface\\AddOns\\ForeverUnitFrames\\Media\\Gold\\Button _w=0.000 _wrap={} scripts=",
         "footer.5.10 FontString pts=CENTER _attr={} _color={0.620,0.580,0.500,1.000} _font={Fonts\\FRIZQT__.TTF,12.000,} _h=0.000 _layer=OVERLAY _level=4.000 _shadow={1.000,-1.000} _shown=true _sublevel=0.000 _text=Back _w=0.000 scripts=",
-        "window.4 pts=TOPLEFT:titleBar:BOTTOMLEFT:16.000:-10.000",
-        "window.6 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:-30.000 BOTTOMRIGHT:footer:TOPRIGHT:0.000:0.000",
+        "window.4 pts=TOPLEFT TOPRIGHT",
+        "window.5 pts=BOTTOMLEFT BOTTOMRIGHT",
+        "window.6 pts=TOPLEFT BOTTOMLEFT",
+        "window.7 pts=TOPRIGHT BOTTOMRIGHT",
+        "window.8 pts=TOPLEFT:titleBar:BOTTOMLEFT:16.000:-10.000",
+        "window.10 pts=TOPLEFT:titleBar:BOTTOMLEFT:0.000:-30.000 BOTTOMRIGHT:footer:TOPRIGHT:0.000:0.000",
     },
 }
