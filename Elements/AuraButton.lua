@@ -267,13 +267,14 @@ function AuraButton.SetCasterBorder(button, color)
     if not button.isDebuff then paintBorder(button, color or button.plainBorder or { 0, 0, 0 }) end
 end
 
--- Test mode: sample = { icon, count, duration, dispel }, started at start.
+-- Test mode: sample = { icon, count, duration, dispel, border (a debuff's
+-- own border colour: a boss debuff's gold) }, started at start.
 function AuraButton.ShowSample(button, sample, start)
     forget(button)
     button.icon:SetTexture(sample.icon)
     button.count:SetText((sample.count or 0) > 1 and ("%d"):format(sample.count) or "")
     button.cooldown:SetCooldown(start, sample.duration)
-    if button.isDebuff then paintBorder(button, AuraButton.DISPEL_COLORS[sample.dispel or "NONE"]) end
+    if button.isDebuff then paintBorder(button, sample.border or AuraButton.DISPEL_COLORS[sample.dispel or "NONE"]) end
     button:Show()
 end
 

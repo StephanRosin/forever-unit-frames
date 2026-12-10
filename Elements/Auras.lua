@@ -49,6 +49,13 @@ Auras.SAMPLES = {
         { icon = "Interface\\Icons\\Spell_Magic_PolymorphChicken", duration = 90, dispel = "Disease" },
         { icon = "Interface\\Icons\\INV_Misc_QuestionMark", duration = 600 },
     },
+    -- Boss debuffs and crowd control, shown first where they lead
+    -- (debuffsPriority; Raid/CellAuras.lua takes them too).
+    priority = {
+        { icon = "Interface\\Icons\\Spell_Shadow_ShadowFury", duration = 30, boss = true,
+            border = AuraContainers.PRIORITY.bossBorder },
+        { icon = "Interface\\Icons\\Spell_Frost_Stun", duration = 6, cc = true },
+    },
     dispels = {
         { icon = "Interface\\Icons\\Spell_Shadow_Teleport", duration = 300, dispel = "Magic" },
         { icon = "Interface\\Icons\\INV_Misc_Bone_Skull_02", duration = 240, dispel = "Curse" },
@@ -320,6 +327,10 @@ local function readSettings(frame, group)
     if not group.isDebuff and ns.ShieldWatch then
         group.blockSet = ns.AuraBlocklist.Merge(group.blockSet, ns.ShieldWatch.HiddenSet(frame.key))
     end
+    -- Boss debuffs and crowd control first (the party): two container
+    -- groups of their own lead (Elements/AuraContainers.lua Priority).
+    group.priority = group.key == "debuffs" and AuraContainers.PriorityApplies(frame.key)
+        and ns.Config.Get(frame.key, "debuffsPriority") == true
     group.enabled = get(frame, group, "Enabled")
     -- Only dispellable debuffs, and those moved out: nothing is left.
     if moved and dispellableOnly then group.enabled = false end
@@ -392,6 +403,14 @@ local function showSamples(frame)
     sampleStart = sampleStart or GetTime()
     for _, key in ipairs(ORDER) do
         local group, samples = frame.auras[key], Auras.SAMPLES[key]
+        -- Boss and crowd control in front, as the containers put them.
+        local lead = group.priority and #Auras.SAMPLES.priority or 0
+        if lead > 0 then
+            local list = {}
+            for _, s in ipairs(Auras.SAMPLES.priority) do list[#list + 1] = s end
+            for _, s in ipairs(samples) do list[#list + 1] = s end
+            samples = list
+        end
         local count = group.enabled and group.max or 0
         -- The first samples pass for yours, so "mine first" and borders by
         -- caster can be seen.

@@ -38,6 +38,9 @@ H.check("party aura sections", sectionIds("party"):match("^[^,]*,[^,]*,[^,]*,[^,
     "auraIcons,buffs,buffsOwn,debuffs,debuffsOwn,dispels")
 
 -- Containers ---------------------------------------------------------------------
+-- Boss and crowd control first off: the filters below are the plain ones
+-- (tests/test_party_debuff_priority.lua has them on).
+C.Set("party", "debuffsPriority", false)
 M.units.party1 = { name = "Ann", health = 5, healthMax = 10 }
 M.SetGroup({ "party1" })
 local b = ns.Party.buttons[1]

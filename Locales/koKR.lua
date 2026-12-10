@@ -1957,3 +1957,17 @@ for key, name in pairs({ titleText = "왼쪽 텍스트", titleTextCenter = "가�
     L["HINT_" .. key .. "X"] = "텍스트를 제자리에서 픽셀 단위로 옮깁니다"
     L["HINT_" .. key .. "Y"] = "텍스트를 제자리에서 픽셀 단위로 옮깁니다"
 end
+
+-- The party's healer helpers (the raid cells' words where they fit).
+L.SETTING_hotPrediction = L.RAID_SETTING_hotPrediction
+L.HINT_hotPrediction = "내 지속 치유가 앞으로 회복할 양을 들어오는 치유 뒤에 표시; 전투 밖에서 학습"
+L.SETTING_hotColor = L.RAID_SETTING_hotColor
+L.SECTION_lowMana = L.RAID_SECTION_lowMana
+L.SETTING_lowManaWarn = L.RAID_SETTING_lowManaWarn
+L.HINT_lowManaWarn = L.RAID_HINT_lowManaWarn
+L.SETTING_lowManaBelow = L.RAID_SETTING_lowManaBelow
+L.HINT_lowManaBelow = L.RAID_HINT_lowManaBelow
+L.SETTING_lowManaPulse = L.RAID_SETTING_lowManaPulse
+L.HINT_lowManaPulse = L.RAID_HINT_lowManaPulse
+L.SETTING_debuffsPriority = "우두머리와 군중 제어 먼저"
+L.HINT_debuffsPriority = "우두머리 약화 효과(금색 테두리)와 군중 제어를 나머지보다 먼저 표시"

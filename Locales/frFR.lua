@@ -2019,3 +2019,17 @@ for key, name in pairs({ titleText = "Texte gauche", titleTextCenter = "Texte ce
     L["HINT_" .. key .. "X"] = "Déplace le texte de sa place, en pixels"
     L["HINT_" .. key .. "Y"] = "Déplace le texte de sa place, en pixels"
 end
+
+-- The party's healer helpers (the raid cells' words where they fit).
+L.SETTING_hotPrediction = L.RAID_SETTING_hotPrediction
+L.HINT_hotPrediction = "Ce que vos HoT vont encore soigner, après les soins entrants ; appris hors combat"
+L.SETTING_hotColor = L.RAID_SETTING_hotColor
+L.SECTION_lowMana = L.RAID_SECTION_lowMana
+L.SETTING_lowManaWarn = L.RAID_SETTING_lowManaWarn
+L.HINT_lowManaWarn = L.RAID_HINT_lowManaWarn
+L.SETTING_lowManaBelow = L.RAID_SETTING_lowManaBelow
+L.HINT_lowManaBelow = L.RAID_HINT_lowManaBelow
+L.SETTING_lowManaPulse = L.RAID_SETTING_lowManaPulse
+L.HINT_lowManaPulse = L.RAID_HINT_lowManaPulse
+L.SETTING_debuffsPriority = "Boss et contrôle d'abord"
+L.HINT_debuffsPriority = "Affaiblissements de boss (bord doré) et contrôle avant les autres"

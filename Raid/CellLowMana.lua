@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Low mana on raid cells (lowManaWarn): the power strip turns red while a
+-- Low mana on raid cells and party frames (lowManaWarn): the power strip turns red while a
 -- mana user's mana is below lowManaBelow percent, pulsing (lowManaPulse).
 -- Other members' power is secret, so the share is never read: a step curve
 -- (1 below the line, 0 at or above it) goes to UnitPowerPercent, and the
@@ -14,8 +14,9 @@ local _, ns = ...
 local LowMana = { name = "RaidLowMana", unitEvents = { "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER" } }
 ns.RaidLowMana = LowMana
 
-local Cell, Secrets = ns.RaidCell, ns.Secrets
-local get = Cell.Get
+local Cell, Secrets, Config = ns.RaidCell, ns.Secrets, ns.Config
+
+local function opt(frame, key) return Config.Get(frame.key, key) end
 
 LowMana.MANA = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
 LowMana.COLOR = { 1, 0.1, 0.1 }
@@ -35,7 +36,8 @@ local function lowCurve(below)
 end
 
 function LowMana.Build(frame)
-    if not Cell.Is(frame) or not frame.power then return end
+    -- Raid cells (not pets) and the party.
+    if not (frame.key == Cell.KEY or frame.key == ns.Party.KEY) or not frame.power then return end
     local holder = CreateFrame("Frame", nil, frame.power)
     holder:SetAllPoints(frame.power)
     local layer = holder:CreateTexture(nil, "OVERLAY")
@@ -56,34 +58,34 @@ end
 
 -- Whether the layer may show at all: on, a strip to lie on, a mana user.
 local function applies(frame)
-    return get("lowManaWarn") == true and frame.power:IsShown() and manaUser(frame)
+    return opt(frame, "lowManaWarn") == true and frame.power:IsShown() and manaUser(frame)
 end
 
 -- The opacity from the client, or nil when it refuses (then nothing shows).
-local function clientAlpha(unit)
-    local ok, value = pcall(UnitPowerPercent, unit, LowMana.MANA, false, lowCurve(get("lowManaBelow")))
+local function clientAlpha(frame)
+    local ok, value = pcall(UnitPowerPercent, frame.unit, LowMana.MANA, false, lowCurve(opt(frame, "lowManaBelow")))
     if not ok or type(value) == "nil" then return nil end
     return value
 end
 
 -- alpha may be secret: its presence is asked with type(), it goes to
 -- SetAlpha as it is.
-local function show(lm, alpha)
+local function show(frame, lm, alpha)
     local shown = type(alpha) ~= "nil"
     lm.holder:SetShown(shown)
     if shown then lm.holder:SetAlpha(alpha) end
-    ns.Pulse.Set({ lm.layer }, shown and get("lowManaPulse") == true)
+    ns.Pulse.Set({ lm.layer }, shown and opt(frame, "lowManaPulse") == true)
 end
 
 function LowMana.Update(frame)
     local lm = frame.raidLowMana
     if not lm then return end
     if lm.preview then
-        show(lm, (applies(frame) and frame.sample and frame.sample.lowMana) and 1 or nil)
+        show(frame, lm, (applies(frame) and frame.sample and frame.sample.lowMana) and 1 or nil)
         return
     end
-    if not (frame.unit and applies(frame)) then return show(lm, nil) end
-    show(lm, clientAlpha(frame.unit))
+    if not (frame.unit and applies(frame)) then return show(frame, lm, nil) end
+    show(frame, lm, clientAlpha(frame))
 end
 
 function LowMana.Style(frame)

@@ -137,7 +137,11 @@ local RULES = {
         "classColorSHAMAN", "classColorMAGE", "classColorWARLOCK", "classColorDRUID" } },
     { on("petColorsCustom"), { "petColorHunter", "petColorImp", "petColorVoidwalker", "petColorSuccubus",
         "petColorFelhunter", "petColorIncubus", "petColorFelguard", "petColorDoomguard", "petColorInfernal" } },
-    { on("healPrediction"), { "healOverflow", "healBeyond", "healMyColor", "healOtherColor", "powerMatchesHealth" } },
+    { on("healPrediction"), { "healOverflow", "healBeyond", "healMyColor", "healOtherColor", "powerMatchesHealth",
+        "hotPrediction" } },
+    { on("hotPrediction"), { "hotColor" } },
+    { on("lowManaWarn"), { "lowManaBelow", "lowManaPulse" } },
+    { on("debuffsEnabled"), { "debuffsPriority" } },
     -- Units/Single.lua: the lane only with heal prediction and overflow.
     { on("healOverflow"), { "powerMatchesHealth" } },
     -- Vertical: no room past the frame, and the lane takes height, not width.

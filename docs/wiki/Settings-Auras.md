@@ -82,6 +82,7 @@ The **Auras** tab on each frame's page in `/fuf`. The last column says which fra
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
 <tr><td><b>Show debuffs</b></td><td></td><td>On, Off</td><td>Player, Target, Focus, Pet, Party, Boss: On; Target of Target: Off</td><td>all</td></tr>
+<tr><td><b>Boss and crowd control first</b></td><td>Boss debuffs (gold border) and crowd control before the rest</td><td>On, Off</td><td>On</td><td>Party</td></tr>
 <tr><td><b>Only mine</b></td><td>Cast by you or your pet</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Only dispellable</b></td><td>Debuffs you can remove</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Hide permanent</b></td><td>Everything without a duration, e.g. an enemy's aura on you</td><td>On, Off</td><td>Off</td><td>all</td></tr>

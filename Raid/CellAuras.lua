@@ -79,8 +79,7 @@ CellAuras.METHODS = { "SetUnit", "GetUnit", "UpdateAllAuras", "SetEditModePrevie
 -- Two more for the debuff row's order: a boss debuff and a stun (6, 7).
 CellAuras.SAMPLES = {}
 for i, sample in ipairs(ns.Auras.SAMPLES.debuffs) do CellAuras.SAMPLES[i] = sample end
-CellAuras.SAMPLES[#CellAuras.SAMPLES + 1] = { icon = "Interface\\Icons\\Spell_Shadow_ShadowFury", duration = 30, boss = true }
-CellAuras.SAMPLES[#CellAuras.SAMPLES + 1] = { icon = "Interface\\Icons\\Spell_Frost_Stun", duration = 6, cc = true }
+for _, sample in ipairs(ns.Auras.SAMPLES.priority) do CellAuras.SAMPLES[#CellAuras.SAMPLES + 1] = sample end
 
 -- part.Apply(frame, container, auras) configures the part out of combat;
 -- it returns true when a button refused to be restyled. Optional, for
@@ -349,8 +348,9 @@ end
 -- ROW_CC_MAX of them. The row is as long as the cell is wide at most
 -- (SetFlowLayoutMaximumLineSize): what does not fit goes on a line above,
 -- inside the cell, never over the neighbour.
-CellAuras.ROW_BOSS_MAX, CellAuras.ROW_CC_MAX = 2, 1
-CellAuras.BOSS_BORDER = { 1, 0.82, 0 }
+local PRIORITY = ns.AuraContainers.PRIORITY
+CellAuras.ROW_BOSS_MAX, CellAuras.ROW_CC_MAX = PRIORITY.bossMax, PRIORITY.ccMax
+CellAuras.BOSS_BORDER = PRIORITY.bossBorder
 CellAuras.ROW_GROUPS = {
     { key = "debuffsBoss", index = 1, boss = true, modes = { PRIORITY = true, IMPORTANT = true },
         filter = function() return "HARMFUL" end, candidates = { isBossAura = true },

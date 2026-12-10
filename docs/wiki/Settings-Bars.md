@@ -6,7 +6,7 @@ Colors and textures of the bars, shields (the player's shield watch too), incomi
 
 The **Bars** tab on each frame's page in `/fuf`. The last column says which frames have the option; a default that differs per frame is listed per frame.
 
-**On this page:** [Health bar](#health-bar) · [Textures](#textures) · [Absorb shields](#absorb-shields) · [Incoming heals](#incoming-heals) · [Power colors](#power-colors) · [Spell cost](#spell-cost) · [Druid mana](#druid-mana) · [Five-second rule](#five-second-rule)
+**On this page:** [Health bar](#health-bar) · [Textures](#textures) · [Absorb shields](#absorb-shields) · [Incoming heals](#incoming-heals) · [Low mana](#low-mana) · [Power colors](#power-colors) · [Spell cost](#spell-cost) · [Druid mana](#druid-mana) · [Five-second rule](#five-second-rule)
 
 ## Health bar
 
@@ -57,6 +57,19 @@ The **Bars** tab on each frame's page in `/fuf`. The last column says which fram
 <tr><td><b>Power bar matches health bar</b></td><td>With the overheal lane: the power bar ends where the health bar ends</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Your heals color</b></td><td></td><td>Color</td><td><code>#4df273</code>, 65 % opaque</td><td>all</td></tr>
 <tr><td><b>Other heals color</b></td><td></td><td>Color</td><td><code>#26a64d</code>, 55 % opaque</td><td>all</td></tr>
+<tr><td><b>Your HoTs</b></td><td>Your HoTs still to come after the incoming heals, learned out of combat</td><td>On, Off</td><td>On</td><td>Party</td></tr>
+<tr><td><b>Your HoTs color</b></td><td></td><td>Color</td><td><code>#8cff73</code>, 55 % opaque</td><td>Party</td></tr>
+</tbody>
+</table>
+
+## Low mana
+
+<table>
+<thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
+<tbody>
+<tr><td><b>Warn on low mana</b></td><td>The power strip of a mana user turns red</td><td>On, Off</td><td>On</td><td>Party</td></tr>
+<tr><td><b>Below (%)</b></td><td>Mana share that starts the warning</td><td>5 – 60</td><td>20</td><td>Party</td></tr>
+<tr><td><b>Pulse</b></td><td>The red strip fades in and out</td><td>On, Off</td><td>On</td><td>Party</td></tr>
 </tbody>
 </table>
 

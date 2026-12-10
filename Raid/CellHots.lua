@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- hotPrediction: on a raid cell's health bar, right after the incoming
+-- hotPrediction: on a raid cell's or a party frame's health bar, right after the incoming
 -- heals, a segment for the healing that the player's own heal-over-time
 -- spells will still do. The client's prediction counts cast heals only,
 -- and a member's auras cannot be read in combat; so each own HoT cast is
@@ -27,8 +27,20 @@ local _, ns = ...
 local Hots = { name = "RaidHots", unitEvents = { "UNIT_MAXHEALTH", "UNIT_HEALTH" } }
 ns.RaidHots = Hots
 
-local Cell, Secrets = ns.RaidCell, ns.Secrets
-local get = Cell.Get
+local Cell, Secrets, Config = ns.RaidCell, ns.Secrets, ns.Config
+
+-- The frames that have it: raid cells (not pets) and the party. A party
+-- frame shown in a raid (partyN) misses HoTs recorded under raidN.
+-- shortcut: party frames hide in a raid by default; look a frame's
+-- record up by name if someone keeps them on and asks.
+local function takes(frame)
+    return frame.key == Cell.KEY or frame.key == ns.Party.KEY
+end
+
+local function opt(frame, key) return Config.Get(frame.key, key) end
+
+-- Unit test mode (party): this share of maximum health.
+Hots.SAMPLE = 0.12
 
 -- The HoTs by the spell ID of their first rank (any rank's name is the
 -- same) and the seconds between two ticks.
@@ -87,7 +99,7 @@ end
 -- Building and drawing ----------------------------------------------------------------
 
 function Hots.Build(frame)
-    if not Cell.Is(frame) or not frame.healClip then return end
+    if not takes(frame) or not frame.healClip then return end
     local bar = CreateFrame("StatusBar", nil, frame.healClip)
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(0)
@@ -105,8 +117,8 @@ function Hots.Style(frame)
     local Layout = ns.Layout
     local fill, from = Layout.FillOf(frame.key), frame.healAll:GetStatusBarTexture()
     bar:SetFrameLevel(frame.healClip:GetFrameLevel() + Hots.LEVELS)
-    bar:SetStatusBarTexture(ns.Media.StatusBar(get("barTexture")))
-    local c = get("hotColor")
+    bar:SetStatusBarTexture(ns.Media.StatusBar(opt(frame, "barTexture")))
+    local c = opt(frame, "hotColor")
     bar:SetStatusBarColor(c[1], c[2], c[3], c[4])
     bar:SetOrientation(fill.orientation)
     bar:SetReverseFill(fill.reverse)
@@ -131,19 +143,27 @@ end
 function Hots.Update(frame)
     local bar = frame.raidHots
     if not bar then return end
-    if not (get("hotPrediction") == true and get("healPrediction") == true) then return bar:Hide() end
-    -- Test mode: the pretend member's share of maximum health.
+    if not (opt(frame, "hotPrediction") == true and opt(frame, "healPrediction") == true) then return bar:Hide() end
+    -- Test mode: the pretend member's share of maximum health (raid), the
+    -- sample share (party).
     if frame.sample then return show(frame, frame.sample.hot or 0, 1) end
+    if frame.hotsPreview then return show(frame, Hots.SAMPLE, 1) end
     local unit = frame.unit
     if not unit then return bar:Hide() end
     show(frame, Hots.Remaining(unit, GetTime()), UnitHealthMax(unit))
 end
 
--- Every cell showing unit (or every cell, unit nil) draws again.
+function Hots.Preview(frame, on)
+    if not frame.raidHots then return end
+    frame.hotsPreview = on or nil
+    Hots.Update(frame)
+end
+
+-- Every frame showing unit (or every one, unit nil) draws again.
 local function redraw(unit)
-    for _, cell in ipairs(Cell.buttons or {}) do
-        if cell.raidHots and (unit == nil or cell.unit == unit) then Hots.Update(cell) end
-    end
+    ns.Units.ForEachFrame(function(frame)
+        if frame.raidHots and (unit == nil or frame.unit == unit) then Hots.Update(frame) end
+    end)
 end
 
 -- Running HoTs shrink on a ticker that stops once none is left.
@@ -235,12 +255,16 @@ function Hots.Start(unit, spellID, now)
     C_Timer.After(Hots.LEARN_DELAY, function() learn(unit, spellID, name, period, now) end)
 end
 
--- The unit of the live raid cell under the mouse, or nil.
+-- The unit of the live raid cell or party frame under the mouse, or nil.
 function Hots.UnitUnderMouse()
-    for _, cell in ipairs(Cell.buttons) do
-        if cell.unit and not cell.sample and cell:IsVisible() and cell:IsMouseOver() then return cell.unit end
-    end
-    return nil
+    local found
+    ns.Units.ForEachFrame(function(frame)
+        if not found and frame.raidHots and frame.unit and not frame.sample and not frame.hotsPreview
+            and frame:IsVisible() and frame:IsMouseOver() then
+            found = frame.unit
+        end
+    end)
+    return found
 end
 
 ns.On("UNIT_SPELLCAST_SENT", function(_, unit, name, castGUID)

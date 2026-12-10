@@ -2048,3 +2048,17 @@ for key, name in pairs({ titleText = "Left text", titleTextCenter = "Centre text
     L["HINT_" .. key .. "X"] = "Moves the text from its place, in pixels"
     L["HINT_" .. key .. "Y"] = "Moves the text from its place, in pixels"
 end
+
+-- The party's healer helpers (the raid cells' words where they fit).
+L.SETTING_hotPrediction = L.RAID_SETTING_hotPrediction
+L.HINT_hotPrediction = "Your HoTs still to come after the incoming heals, learned out of combat"
+L.SETTING_hotColor = L.RAID_SETTING_hotColor
+L.SECTION_lowMana = L.RAID_SECTION_lowMana
+L.SETTING_lowManaWarn = L.RAID_SETTING_lowManaWarn
+L.HINT_lowManaWarn = L.RAID_HINT_lowManaWarn
+L.SETTING_lowManaBelow = L.RAID_SETTING_lowManaBelow
+L.HINT_lowManaBelow = L.RAID_HINT_lowManaBelow
+L.SETTING_lowManaPulse = L.RAID_SETTING_lowManaPulse
+L.HINT_lowManaPulse = L.RAID_HINT_lowManaPulse
+L.SETTING_debuffsPriority = "Boss and crowd control first"
+L.HINT_debuffsPriority = "Boss debuffs (gold border) and crowd control before the rest"

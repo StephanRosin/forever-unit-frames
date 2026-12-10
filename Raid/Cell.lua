@@ -125,6 +125,13 @@ local MAPPED = {
     absorbEnabled = function() return get("absorbs") end,
     combatFeedback = function() return get("combatText") end,
     healMyColor = function() return get("healMyColor") end,
+    hotPrediction = function() return get("hotPrediction") end,
+    hotColor = function() return get("hotColor") end,
+    lowManaWarn = function() return get("lowManaWarn") end,
+    lowManaBelow = function() return get("lowManaBelow") end,
+    lowManaPulse = function() return get("lowManaPulse") end,
+    -- The cells' own debuff row orders itself (debuffRowMode).
+    debuffsPriority = function() return false end,
     healOtherColor = function() return get("healOtherColor") end,
     absorbColor = function() return get("absorbColor") end,
     healthMissingCustom = function() return get("healthMissingCustom") end,

@@ -69,8 +69,10 @@ for _, id in ipairs(ns.Settings.TRACKING_SPELLS) do AuraContainers.TRACKING_SET[
 -- full duration exceeds it, and auras without one.
 function AuraContainers.CandidateFilters(group)
     local exclude = ns.AuraBlocklist.Merge(group.hideTracking and AuraContainers.TRACKING_SET or nil, group.blockSet)
-    if not (group.hidePermanent or exclude or group.hideLonger) then return nil end
+    if not (group.hidePermanent or exclude or group.hideLonger or group.priority) then return nil end
     local filters = {}
+    -- Boss debuffs lead in their own group (Priority): not again here.
+    if group.priority then filters.isBossAura = false end
     if group.hidePermanent then filters.maxDuration = AuraContainers.ANY_DURATION end
     if group.hideLonger then filters.maxDuration = group.hideLonger end
     if exclude then filters.excludeSpellIDs = exclude end
@@ -118,6 +120,41 @@ local function describe(group, enabled, filter, size, newLine)
     }
 end
 
+-- Boss debuffs and crowd control first (debuffsPriority, the party's
+-- debuffs): two groups lead the container, "boss" (isBossAura, gold
+-- border, at most bossMax) and "cc" (CROWD_CONTROL, at most ccMax); every
+-- other group of it leaves both out (!CROWD_CONTROL, isBossAura false), so
+-- none shows twice. They come on top of the group's maximum. With the
+-- setting off every filter is as it was. The raid cells' debuff row
+-- (Raid/CellAuras.lua) takes the same caps and border.
+AuraContainers.PRIORITY = { bossMax = 2, ccMax = 1, bossBorder = { 1, 0.82, 0 }, parts = { "boss", "cc" } }
+
+function AuraContainers.PriorityApplies(scope)
+    return ns.Settings.AppliesTo(ns.Settings.Get("debuffsPriority"), scope)
+end
+
+-- A filter of the rest: crowd control left out while it leads.
+local function rest(group, filter)
+    if filter and group.priority then return filter .. "|!CROWD_CONTROL" end
+    return filter
+end
+
+function AuraContainers.PriorityPart(group, part)
+    local P, boss = AuraContainers.PRIORITY, part == "boss"
+    local saved = group.priority
+    group.priority = false
+    local base = AuraContainers.CandidateFilters(group)
+    group.priority = saved
+    local candidates = {}
+    for k, v in pairs(base or {}) do candidates[k] = v end
+    candidates.isBossAura = boss
+    local p = describe(group, group.enabled and group.priority == true, boss and group.filter or group.filter .. "|CROWD_CONTROL",
+        group.size, false)
+    p.max = math.min(boss and P.bossMax or P.ccMax, group.max)
+    p.candidateFilters = candidates
+    return p
+end
+
 -- One container group: shown or not, filter, maximum and layout. Split
 -- (yours first, or borders by caster): "own" takes the PLAYER filter,
 -- "other" the rest (nothing when only yours are shown); with "mine first"
@@ -131,18 +168,18 @@ function AuraContainers.Part(group, part, apart)
     -- Out of sight the client knows no casters: "PLAYER" and "!PLAYER" both take every aura.
     local split = (group.highlightOwn or group.casterBorder) and not group.far
     if part == "own" then
-        return describe(group, group.enabled and split and not apart, group.ownFilter, group.ownSize, false)
+        return describe(group, group.enabled and split and not apart, rest(group, group.ownFilter), group.ownSize, false)
     elseif split then
-        return describe(group, group.enabled and group.otherFilter ~= nil, group.otherFilter or group.filter,
+        return describe(group, group.enabled and group.otherFilter ~= nil, rest(group, group.otherFilter or group.filter),
             group.size, group.highlightOwn and not group.ownSameRow and not apart)
     end
-    return describe(group, group.enabled, group.filter, group.size, false)
+    return describe(group, group.enabled, rest(group, group.filter), group.size, false)
 end
 
 -- The one group of the container for yours placed freely: yours at the
 -- own size; off unless they are placed freely.
 function AuraContainers.FreePart(group)
-    return describe(group, group.enabled and group.ownFree and not group.far, group.ownFilter, group.ownSize, false)
+    return describe(group, group.enabled and group.ownFree and not group.far, rest(group, group.ownFilter), group.ownSize, false)
 end
 
 -- The player's buffs' "lead" group: on while the weapon enchants sit in
@@ -218,16 +255,25 @@ end
 
 -- entry = { frame, key, isDebuff, buttons }; own: the button belongs to
 -- the "own" group (drawn at the own size).
-function AuraContainers.InitButton(entry, own, button)
+-- boss: a boss debuff (Priority): drawn as a buff is, so the gold
+-- border holds instead of the dispel type's colour (as Raid/CellAuras.lua).
+local function borderOf(group, record)
+    if record.boss then return AuraContainers.PRIORITY.bossBorder end
+    return AuraContainers.CasterBorder(group, record.own)
+end
+
+function AuraContainers.InitButton(entry, own, button, boss)
     local AuraButton = ns.AuraButton
     local group = entry.frame.auras[entry.key]
     local size = own and group.ownSize or group.size
-    AuraButton.Decorate(button, entry.isDebuff)
-    button.casterBorder = AuraContainers.CasterBorder(group, own)
+    local record = { button = button, own = own, boss = boss }
+    local debuffLook = entry.isDebuff and not boss
+    AuraButton.Decorate(button, debuffLook)
+    button.casterBorder = borderOf(group, record)
     -- Fonts before the count is registered: the client writes it at once.
     AuraButton.Style(button, entry.frame.key, size, group.showTime)
-    entry.buttons[#entry.buttons + 1] = { button = button, own = own }
-    AuraContainers.Wire(button, entry.isDebuff)
+    entry.buttons[#entry.buttons + 1] = record
+    AuraContainers.Wire(button, debuffLook)
     AuraContainers.Clicks(button, entry.frame, entry.isDebuff)
 end
 
@@ -282,6 +328,18 @@ local function create(frame, key, made)
             candidateFilters = p.candidateFilters, initializeFrame = AuraContainers.InitSpacer })
         container:SetAuraGroupEnabled("lead", p.enabled)
         entry.lead = true
+    end
+    -- Boss debuffs and crowd control lead the party's debuffs (on or off
+    -- by setting, apply).
+    if key == "debuffs" and AuraContainers.PriorityApplies(frame.key) then
+        for _, part in ipairs(AuraContainers.PRIORITY.parts) do
+            local p, boss = AuraContainers.PriorityPart(group, part), part == "boss"
+            container:AddAuraGroup(part, p.filter, { maxFrameCount = p.max, layout = p.layout,
+                candidateFilters = p.candidateFilters,
+                initializeFrame = function(button) AuraContainers.InitButton(entry, false, button, boss) end })
+            container:SetAuraGroupEnabled(part, p.enabled)
+        end
+        entry.priority = true
     end
     for _, part in ipairs(AuraContainers.PARTS) do
         local p, own = AuraContainers.Part(group, part), part == "own"
@@ -338,7 +396,7 @@ local function restyle(entry, group)
     local refused = false
     for _, record in ipairs(entry.buttons) do
         local size = record.own and group.ownSize or group.size
-        record.button.casterBorder = AuraContainers.CasterBorder(group, record.own)
+        record.button.casterBorder = borderOf(group, record)
         if not pcall(ns.AuraButton.Style, record.button, entry.frame.key, size, group.showTime)
             or not pcall(AuraContainers.Clicks, record.button, entry.frame, entry.isDebuff) then
             refused = true
@@ -448,6 +506,11 @@ local function apply(frame)
         setFlow(container, flow, lineSize(frame, key, flow))
         for _, part in ipairs(AuraContainers.PARTS) do setPart(container, part, AuraContainers.Part(group, part, entry.apart)) end
         if entry.lead then setPart(container, "lead", AuraContainers.LeadPart(frame)) end
+        if entry.priority then
+            for _, part in ipairs(AuraContainers.PRIORITY.parts) do
+                setPart(container, part, AuraContainers.PriorityPart(group, part))
+            end
+        end
         if own then
             local ownFlow = AuraContainers.Flow(group.free)
             setFlow(own, ownFlow, ownFlow.lineSize)

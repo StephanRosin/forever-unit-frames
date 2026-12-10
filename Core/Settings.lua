@@ -1268,6 +1268,22 @@ Settings.Define({ key = "playerFadeGroup", code = "WG", scope = "frame", only = 
 Settings.Define({ key = "playerFadePet", code = "WP", scope = "frame", only = { player = true }, type = "bool",
     default = false })
 
+-- The party's healer helpers, as the raid cells have them (the raid
+-- registry's settings of the same names, Raid/Cell.lua maps them there):
+-- your HoTs still to come after the incoming heals (Raid/CellHots.lua),
+-- the power bar red below a mana share (Raid/CellLowMana.lua), boss
+-- debuffs and crowd control first among the debuffs (Elements/
+-- AuraContainers.lua).
+local PARTY = { party = true }
+Settings.Define({ key = "hotPrediction", code = "YJ", scope = "frame", only = PARTY, type = "bool", default = true })
+Settings.Define({ key = "hotColor", code = "YK", scope = "frame", only = PARTY, type = "color",
+    default = { 0.55, 1, 0.45, 0.55 } })
+Settings.Define({ key = "lowManaWarn", code = "YM", scope = "frame", only = PARTY, type = "bool", default = true })
+Settings.Define({ key = "lowManaBelow", code = "YN", scope = "frame", only = PARTY, type = "int", min = 5, max = 60,
+    default = 20 })
+Settings.Define({ key = "lowManaPulse", code = "YO", scope = "frame", only = PARTY, type = "bool", default = true })
+Settings.Define({ key = "debuffsPriority", code = "YQ", scope = "frame", only = PARTY, type = "bool", default = true })
+
 -- Dispel highlight (Elements/Dispel.lua): the border of the player and
 -- party frames tints while the unit has a debuff you can dispel.
 Settings.Define({ key = "dispelHighlight", code = "HD", scope = "frame", only = { player = true, party = true },
