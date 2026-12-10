@@ -76,7 +76,11 @@ CellAuras.METHODS = { "SetUnit", "GetUnit", "UpdateAllAuras", "SetEditModePrevie
 
 -- Test mode's debuffs: the unit frames' samples (dispel types Magic,
 -- Curse, Poison, Disease, then one without).
-CellAuras.SAMPLES = ns.Auras.SAMPLES.debuffs
+-- Two more for the debuff row's order: a boss debuff and a stun (6, 7).
+CellAuras.SAMPLES = {}
+for i, sample in ipairs(ns.Auras.SAMPLES.debuffs) do CellAuras.SAMPLES[i] = sample end
+CellAuras.SAMPLES[#CellAuras.SAMPLES + 1] = { icon = "Interface\\Icons\\Spell_Shadow_ShadowFury", duration = 30, boss = true }
+CellAuras.SAMPLES[#CellAuras.SAMPLES + 1] = { icon = "Interface\\Icons\\Spell_Frost_Stun", duration = 6, cc = true }
 
 -- part.Apply(frame, container, auras) configures the part out of combat;
 -- it returns true when a button refused to be restyled. Optional, for
@@ -334,66 +338,148 @@ local function rowLayout(size)
     return { elementWidth = size, elementHeight = size, elementSpacing = spacing, lineSpacing = spacing }
 end
 
-local function initRowButton(frame, row, button)
-    decorate(frame, button, rowSize())
-    row[#row + 1] = button
+-- The row's groups, in the row's order (layoutIndex): boss debuffs (gold
+-- border), then crowd control (stuns, fears; the client's CROWD_CONTROL
+-- tag), then the rest. debuffRowMode PRIORITY shows all three, IMPORTANT
+-- the first two, ALL only the last with every debuff in the client's order
+-- (the row before 0.83). Each group is made the first time it is wanted.
+-- The client caps each group on its own, not the row: boss debuffs and
+-- crowd control come on top of debuffCount, at most ROW_BOSS_MAX and
+-- ROW_CC_MAX of them (the row wraps upwards when they do not fit).
+CellAuras.ROW_BOSS_MAX, CellAuras.ROW_CC_MAX = 2, 1
+CellAuras.BOSS_BORDER = { 1, 0.82, 0 }
+CellAuras.ROW_GROUPS = {
+    { key = "debuffsBoss", index = 1, boss = true, modes = { PRIORITY = true, IMPORTANT = true },
+        filter = function() return "HARMFUL" end, candidates = { isBossAura = true },
+        max = function() return math.min(CellAuras.ROW_BOSS_MAX, get("debuffCount")) end },
+    { key = "debuffsCC", index = 2, modes = { PRIORITY = true, IMPORTANT = true },
+        filter = function() return "HARMFUL|CROWD_CONTROL" end, candidates = { isBossAura = false },
+        max = function() return math.min(CellAuras.ROW_CC_MAX, get("debuffCount")) end },
+    { key = CellAuras.ROW_GROUP, index = 3, modes = { PRIORITY = true, ALL = true },
+        filter = function()
+            return get("debuffRowMode") == "ALL" and CellAuras.ROW_FILTER or CellAuras.ROW_FILTER .. "|!CROWD_CONTROL"
+        end,
+        candidates = function() return get("debuffRowMode") ~= "ALL" and { isBossAura = false } or nil end,
+        max = function() return get("debuffCount") end },
+}
+
+-- A group's candidate filters with the hidden auras added; nil for none.
+local function rowCandidates(group, block)
+    local base = group.candidates
+    if type(base) == "function" then base = base() end
+    if not base and not block then return nil end
+    local filters = {}
+    for k, v in pairs(base or {}) do filters[k] = v end
+    filters.excludeSpellIDs = block
+    return filters
 end
 
--- The group is made the first time the row is switched on; its buttons
--- (a batch at a time, the client's choice) are recorded for restyling;
--- auras.row is set once the group exists, so a refused group leaves none.
+-- Boss debuffs: a gold border instead of the dispel colour (the client
+-- colours a debuff button's border, so these are styled as buffs are, with
+-- a fixed border colour).
+local function initRowButton(frame, buttons, group, button)
+    if group.boss then
+        AuraButton.Decorate(button, false)
+        button.casterBorder = CellAuras.BOSS_BORDER
+        AuraButton.Style(button, frame.key, rowSize(), false)
+        ns.AuraContainers.Wire(button, false)
+    else
+        decorate(frame, button, rowSize())
+    end
+    buttons[#buttons + 1] = button
+end
+
+-- Each group is made the first time it is wanted; its buttons (a batch at
+-- a time, the client's choice) are recorded for restyling; auras.rows[key]
+-- is set once the group exists, so a refused group leaves none.
+local function applyGroup(frame, container, auras, group, layout, block)
+    local key = group.key
+    local wanted = get("debuffRow") == true and group.modes[get("debuffRowMode")] == true
+    if not auras.rows[key] and not wanted then return false end
+    local filters, filter = rowCandidates(group, block), group.filter()
+    layout.layoutIndex = group.index
+    if not auras.rows[key] then
+        local buttons = {}
+        container:AddAuraGroup(key, filter, { maxFrameCount = group.max(), layout = layout,
+            candidateFilters = filters, initializeFrame = function(b) initRowButton(frame, buttons, group, b) end })
+        auras.rows[key] = buttons
+        auras.rowFilters[key] = filters
+    end
+    -- Given again only when they changed (the container then looks at
+    -- every aura again).
+    if not same(filters, auras.rowFilters[key]) then
+        container:SetAuraGroupCandidateFilters(key, filters)
+        auras.rowFilters[key] = filters
+    end
+    container:SetAuraGroupFilterString(key, filter)
+    container:SetAuraGroupMaxFrameCount(key, group.max())
+    container:SetAuraGroupLayout(key, layout)
+    container:SetAuraGroupEnabled(key, wanted)
+    local refused = false
+    for _, button in ipairs(auras.rows[key]) do
+        if not pcall(AuraButton.Style, button, frame.key, layout.elementWidth, false) then refused = true end
+    end
+    return refused
+end
+
+-- Test mode: the member's debuffs as the live row orders them.
+local function rowSamples(member)
+    local mode, list = get("debuffRowMode"), memberDebuffs(member)
+    if mode == "ALL" then return list end
+    local boss, cc, rest = {}, {}, {}
+    for _, sample in ipairs(list) do
+        if sample.boss then
+            if #boss < CellAuras.ROW_BOSS_MAX then boss[#boss + 1] = sample end
+        elseif sample.cc then
+            if #cc < CellAuras.ROW_CC_MAX then cc[#cc + 1] = sample end
+        elseif mode ~= "IMPORTANT" then
+            rest[#rest + 1] = sample
+        end
+    end
+    local count, ordered = get("debuffCount"), {}
+    for _, part in ipairs({ boss, cc }) do
+        for i = 1, math.min(#part, count) do ordered[#ordered + 1] = part[i] end
+    end
+    for i = 1, math.min(#rest, count) do ordered[#ordered + 1] = rest[i] end
+    return ordered
+end
+CellAuras.RowSamples = rowSamples
+
 CellAuras.AddPart({
     Apply = function(frame, container, auras)
-        local wanted, key = get("debuffRow") == true, CellAuras.ROW_GROUP
-        if not auras.row and not wanted then return false end
-        local size = rowSize()
-        local layout = rowLayout(size)
+        auras.rows, auras.rowFilters = auras.rows or {}, auras.rowFilters or {}
         local block = CellAuras.BlockSet()
-        local filters = block and { excludeSpellIDs = block } or nil
-        if not auras.row then
-            local row = {}
-            container:AddAuraGroup(key, CellAuras.ROW_FILTER, { maxFrameCount = get("debuffCount"), layout = layout,
-                candidateFilters = filters, initializeFrame = function(b) initRowButton(frame, row, b) end })
-            auras.row = row
-            auras.rowFilters = filters
-        end
-        -- Given again only when they changed (the container then looks
-        -- at every aura again).
-        if not same(filters, auras.rowFilters) then
-            container:SetAuraGroupCandidateFilters(key, filters)
-            auras.rowFilters = filters
+        local refused = false
+        for _, group in ipairs(CellAuras.ROW_GROUPS) do
+            if applyGroup(frame, container, auras, group, rowLayout(rowSize()), block) then refused = true end
         end
         container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
         container:SetFlowLayoutAnchorPoint("BOTTOMLEFT")
         container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Up)
-        container:SetAuraGroupFilterString(key, CellAuras.ROW_FILTER)
-        container:SetAuraGroupMaxFrameCount(key, get("debuffCount"))
-        container:SetAuraGroupLayout(key, layout)
-        container:SetAuraGroupEnabled(key, wanted)
-        local refused = false
-        for _, button in ipairs(auras.row) do
-            if not pcall(AuraButton.Style, button, frame.key, size, false) then refused = true end
-        end
         return refused
     end,
     -- As many plain icons as the row can hold.
     BuildSample = function(frame, samples)
         samples.row = {}
-        for i = 1, ns.RaidSettings.Get("debuffCount").max do samples.row[i] = AuraButton.Create(frame, true) end
+        local most = ns.RaidSettings.Get("debuffCount").max + CellAuras.ROW_BOSS_MAX + CellAuras.ROW_CC_MAX
+        for i = 1, most do samples.row[i] = AuraButton.Create(frame, true) end
     end,
-    -- Every debuff of the member, as the live row (the centre's one too).
     ShowSample = function(frame, samples, member, start)
-        local debuffs = memberDebuffs(member)
+        local debuffs = get("debuffRow") and rowSamples(member) or {}
         local size, inset = rowSize(), Pixel.Snap(CellAuras.ROW_INSET)
         local step = size + Pixel.Snap(CellAuras.ROW_SPACING)
-        local count = get("debuffRow") and get("debuffCount") or 0
         for i, button in ipairs(samples.row) do
             button:SetFrameLevel(frame:GetFrameLevel() + CellAuras.LEVELS)
             button:ClearAllPoints()
             button:SetPoint("BOTTOMLEFT", frame.health, "BOTTOMLEFT", inset + (i - 1) * step, inset)
             AuraButton.Style(button, frame.key, size, false)
-            if i <= count and debuffs[i] then
-                AuraButton.ShowSample(button, debuffs[i], start)
+            local sample = debuffs[i]
+            if sample then
+                AuraButton.ShowSample(button, sample, start)
+                if sample.boss then
+                    local c = CellAuras.BOSS_BORDER
+                    button.border:SetVertexColor(c[1], c[2], c[3], 1)
+                end
             else
                 AuraButton.Clear(button)
             end

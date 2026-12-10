@@ -37,7 +37,7 @@ local slot = c._slots.indicatorTOPLEFT
 local row = c._groups.debuffs
 H.check("empty lists: indicator shows", table.concat(M.AuraContainerShows(c, "indicatorTOPLEFT", true), ","),
     tostring(RENEW))
-H.check("empty lists: the row has no filter", row.candidateFilters, nil)
+H.check("empty lists: the row hides no spell", exclude(row.candidateFilters), "")
 H.check("empty lists: the row shows all", table.concat(M.AuraContainerShows(c, "debuffs"), ","),
     FOOD .. "," .. SATED .. "," .. CURSE)
 
@@ -67,6 +67,6 @@ M.RunTimers()
 H.check("after combat: only the account's", exclude(row.candidateFilters), tostring(FOOD))
 C.Set("general", "auraBlockAccount", "")
 M.RunTimers()
-H.check("both empty: no filter", row.candidateFilters, nil)
+H.check("both empty: no spell hidden", exclude(row.candidateFilters), "")
 H.check("indicator: back to its spells", exclude(slot.candidateFilters), "")
 H.check("no errors", #M.errors, 0)

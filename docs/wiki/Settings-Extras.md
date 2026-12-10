@@ -23,6 +23,7 @@ The **Extras** tab on each frame's page in `/fuf`. The last column says which fr
 <tr><td><b>Text size</b></td><td></td><td>8 – 48</td><td>18</td><td>Player</td></tr>
 <tr><td><b>Text color</b></td><td></td><td>Color</td><td><code>#5999ff</code></td><td>Player</td></tr>
 <tr><td><b>Pulse</b></td><td></td><td>On, Off</td><td>On</td><td>Player</td></tr>
+<tr><td><b>Screen edges</b></td><td>A glow along the screen edges with it</td><td>On, Off</td><td>Off</td><td>Player</td></tr>
 <tr><td><b>Fade in and out</b></td><td></td><td>On, Off</td><td>On</td><td>Player</td></tr>
 <tr><td><b>Fade time (1/10 s)</b></td><td></td><td>1 – 30</td><td>3</td><td>Player</td></tr>
 <tr><td><b>Tell the group when it comes up</b></td><td>A line in party or raid chat; at most every 30 s, never solo</td><td>On, Off</td><td>Off</td><td>Player</td></tr>

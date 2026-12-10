@@ -18,7 +18,7 @@ H.check("member 12 like member 2", table.concat(members[12].debuffs, ","), "1,2"
 H.check("member 1: none", #members[1].debuffs, 0)
 local centre, rest = CellAuras.SampleDebuffs(members[9])
 H.check("centre: the first with a type", centre.dispel, "Disease")
-H.check("the rest", #rest, 2)
+H.check("the rest", #rest, 3)
 
 ns.RaidTestMode.Set(true)
 local f1, f2, f3, f9 = Cell.fakes[1], Cell.fakes[2], Cell.fakes[3], Cell.fakes[9]
@@ -54,8 +54,12 @@ local s9 = f9.raidAuras.samples
 local shown9 = 0
 for i = 1, 3 do shown9 = shown9 + (s9.row[i]:IsShown() and 1 or 0) end
 H.check("member 9: three in the row", shown9, 3)
+H.check("member 9: the boss debuff first, gold", s9.row[1].border._color[1] .. "," .. s9.row[1].border._color[2],
+    CellAuras.BOSS_BORDER[1] .. "," .. CellAuras.BOSS_BORDER[2])
+H.checkTrue("member 9: the boss debuff on top of the three", s9.row[4]:IsShown())
 RC.Set("r10", "debuffCount", 1)
-H.check("count 1: one", s9.row[2]:IsShown(), false)
+H.checkTrue("count 1: the boss debuff and one more", s9.row[2]:IsShown())
+H.check("count 1: no third", s9.row[3]:IsShown(), false)
 RC.Set("r10", "dispelIcon", false)
 H.check("no centre icon", s2.icon:IsShown(), false)
 H.checkTrue("the row stays", s2.row[1]:IsShown())

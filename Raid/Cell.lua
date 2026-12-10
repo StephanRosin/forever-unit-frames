@@ -54,7 +54,7 @@ local get = Cell.Get
 local FIXED = {
     titlePercent = 0, portraitMode = "OFF", castbarEnabled = false,
     buffsEnabled = false, debuffsEnabled = false, threatGlow = false,
-    titleClassIcon = false, healBeyond = false, shadowEnabled = false, groupResurrect = false, groupRole = false,
+    titleClassIcon = false, healBeyond = false, shadowEnabled = false, groupRole = false,
     textHealthLeft = "NAME", textPowerLeft = "NONE", textPowerRight = "NONE",
     titleTextCenter = "NONE", textHealthCenter = "NONE", textPowerCenter = "NONE",
     borderPadding = 0,
@@ -71,7 +71,7 @@ end
 -- The icons a cell places on their own (Elements/GroupIcons.lua asks):
 -- point and offsets, nil while the icon is off.
 Cell.ICON_KEYS = { leader = "leaderIcon", looter = "looterIcon", ready = "readyCheckIcon", role = "roleIcon",
-    summon = "summonIcon", phase = "phaseIcon" }
+    summon = "summonIcon", phase = "phaseIcon", rez = "resurrectIcon" }
 function Cell.IconPoint(_, name)
     local key = Cell.ICON_KEYS[name]
     if not key or not get(key) then return nil end
@@ -155,6 +155,7 @@ local MAPPED = {
     groupLeader = function() return get("leaderIcon") end,
     groupReadyCheck = function() return get("readyCheckIcon") end,
     groupSummon = function() return get("summonIcon") end,
+    groupResurrect = function() return get("resurrectIcon") end,
     groupPhase = function() return get("phaseIcon") end,
     hoverHighlight = function() return get("hoverHighlight") end,
     groupIconSize = function() return get("iconSize") end,

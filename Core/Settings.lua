@@ -1233,6 +1233,8 @@ manaWarn({ key = "manaWarnSize", code = "MK", type = "int", min = 16, max = 128,
 manaWarn({ key = "manaWarnFontSize", code = "ML", type = "int", min = 8, max = 48, default = 18 })
 manaWarn({ key = "manaWarnColor", code = "MM", type = "color", default = { 0.35, 0.6, 1, 1 } })
 manaWarn({ key = "manaWarnPulse", code = "MN", type = "bool", default = true })
+-- A glow along the screen's edges, in the warning's colour, with it.
+manaWarn({ key = "manaWarnEdge", code = "EG", type = "bool", default = false })
 -- Fading in and out, over manaWarnFadeTime tenths of a second.
 manaWarn({ key = "manaWarnFade", code = "QA", type = "bool", default = true })
 manaWarn({ key = "manaWarnFadeTime", code = "QB", type = "int", min = 1, max = 30, default = 3 })

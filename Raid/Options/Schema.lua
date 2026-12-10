@@ -45,7 +45,7 @@ end
 -- slots, then the keys (each key and its binding).
 local function clickCastSections()
     -- The party's switch is the unit frames' clickCast now (decision 76).
-    local list = { { id = "clickCastGeneral", keys = { "clickCast" } } }
+    local list = { { id = "clickCastGeneral", keys = { "clickCast", "clickCard" } } }
     for _, b in ipairs(ns.Raid.CLICK_BUTTONS) do
         local keys = {}
         for _, slot in ipairs(ns.Raid.CLICK_SLOTS) do
@@ -91,6 +91,7 @@ Schema.TABS = {
             "cellCornerRadius" } },
         { id = "heals", keys = { "healPrediction", "healMyColor", "healOtherColor", "overheal", "absorbs", "absorbColor",
             "combatText" } },
+        { id = "lowMana", keys = { "lowManaWarn", "lowManaBelow", "lowManaPulse" } },
     } },
     { id = "texts", sections = {
         { id = "texts", keys = { "nameClassColor", "nameColor", "secondLine", "secondLineColor" } },
@@ -99,7 +100,7 @@ Schema.TABS = {
     { id = "debuffs", sections = {
         { id = "dispel", keys = { "dispelIcon", "dispelFilter", "dispelStyle", "dispelIconSize", "dispelSquarePoint",
             "dispelSquareSize", "dispelTint", "dispelBorder", "dispelBorderSize", "dispelPulse" } },
-        { id = "debuffRow", keys = { "debuffRow", "debuffCount", "debuffSize" } },
+        { id = "debuffRow", keys = { "debuffRow", "debuffRowMode", "debuffCount", "debuffSize" } },
         -- The spells this size hides (with the unit frames' account list).
         { id = "auraBlock", keys = { "auraBlock" } },
     } },
@@ -115,6 +116,7 @@ Schema.TABS = {
         icon("looter", "looterIcon"),
         icon("readyCheck", "readyCheckIcon"),
         icon("summon", "summonIcon"),
+        icon("resurrect", "resurrectIcon"),
         icon("phase", "phaseIcon"),
         { id = "states", keys = { "rangeFade", "rangeAlpha", "aggroBorder", "targetBorder", "hoverHighlight" } },
     } },
@@ -169,7 +171,8 @@ for _, ind in ipairs(ns.Raid.INDICATORS) do
         SHARED["indicator" .. ind.name .. part] = "indicator" .. part
     end
 end
-for _, key in ipairs({ "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon", "phaseIcon" }) do
+for _, key in ipairs({ "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon",
+    "resurrectIcon", "phaseIcon" }) do
     SHARED[key], SHARED[key .. "Point"] = "iconShow", "iconPoint"
 end
 local PANEL_WORDS = { Show = "panelShow", Title = "panelTitle", PerLine = "cellsPerLine", Growth = "cellGrowth",

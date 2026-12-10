@@ -36,6 +36,10 @@ ManaWarning.ICON = ns.Settings.Get("manaWarnIcon").icon
 ManaWarning.CHAT_GAP = 30
 -- Test mode: the share the sample shows.
 ManaWarning.SAMPLE_PERCENT = 15
+-- The screen's edges (manaWarnEdge): a glow this many pixels deep, in the
+-- warning's colour, fading towards the middle.
+ManaWarning.EDGE_DEPTH = 64
+ManaWarning.EDGE_ALPHA = 0.6
 
 local function setting(scope, key) return Config.Get(scope, key) end
 local setShown, syncClick
@@ -80,6 +84,14 @@ function ManaWarning.Build(frame)
     end)
     -- Both strokes: SecureActionButton_OnClick acts on the one the player
     -- casts on (ActionButtonUseKeyDown), as Raid/Tools.lua.
+    -- The screen's edges hang on the block: they come, go, fade and take
+    -- a secret share's opacity with it.
+    local edge = CreateFrame("Frame", nil, holder)
+    edge:SetAllPoints(UIParent)
+    edge:EnableMouse(false)
+    mw.edge = edge
+    mw.edges = {}
+    for i = 1, 4 do mw.edges[i] = edge:CreateTexture(nil, "BACKGROUND") end
     local click = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
     click:RegisterForClicks("AnyUp", "AnyDown")
     click:Hide()
@@ -205,6 +217,36 @@ local function layout(frame)
     mw.text:SetText(ns.L.MANA_WARN_TEXT)
 end
 
+-- Four glows along the screen's edges, each opaque at the edge and clear
+-- towards the middle (manaWarnEdge).
+local function layoutEdges(frame)
+    local mw, scope = frame.manaWarning, frame.key
+    local c, depth = setting(scope, "manaWarnColor"), Pixel.Snap(ManaWarning.EDGE_DEPTH)
+    local solid, clear = CreateColor(c[1], c[2], c[3], ManaWarning.EDGE_ALPHA), CreateColor(c[1], c[2], c[3], 0)
+    local top, bottom, left, right = mw.edges[1], mw.edges[2], mw.edges[3], mw.edges[4]
+    for _, t in ipairs(mw.edges) do
+        t:ClearAllPoints()
+        t:SetColorTexture(1, 1, 1, 1)
+    end
+    top:SetPoint("TOPLEFT", mw.edge, "TOPLEFT")
+    top:SetPoint("TOPRIGHT", mw.edge, "TOPRIGHT")
+    top:SetHeight(depth)
+    top:SetGradient("VERTICAL", clear, solid)
+    bottom:SetPoint("BOTTOMLEFT", mw.edge, "BOTTOMLEFT")
+    bottom:SetPoint("BOTTOMRIGHT", mw.edge, "BOTTOMRIGHT")
+    bottom:SetHeight(depth)
+    bottom:SetGradient("VERTICAL", solid, clear)
+    left:SetPoint("TOPLEFT", mw.edge, "TOPLEFT")
+    left:SetPoint("BOTTOMLEFT", mw.edge, "BOTTOMLEFT")
+    left:SetWidth(depth)
+    left:SetGradient("HORIZONTAL", solid, clear)
+    right:SetPoint("TOPRIGHT", mw.edge, "TOPRIGHT")
+    right:SetPoint("BOTTOMRIGHT", mw.edge, "BOTTOMRIGHT")
+    right:SetWidth(depth)
+    right:SetGradient("HORIZONTAL", clear, solid)
+    mw.edge:SetShown(setting(scope, "manaWarnEdge") == true)
+end
+
 -- Out of combat (the unit frames restyle there).
 function ManaWarning.Style(frame)
     local mw = frame.manaWarning
@@ -212,6 +254,7 @@ function ManaWarning.Style(frame)
     local scope = frame.key
     place(frame)
     layout(frame)
+    layoutEdges(frame)
     mw.holder:SetFrameLevel(frame:GetFrameLevel() + ns.Auras.LEVELS)
     mw.holder:EnableMouse(enabled(scope) and setting(scope, "manaWarnClick") == "CHAT")
     configureClick(frame)
@@ -368,7 +411,9 @@ function ManaWarning.Update(frame)
     setShown(mw, scope, low, secret)
     syncClick(mw, scope)
     if secret then mw.holder:SetAlpha(secretAlpha(mw, scope)) end
-    ns.Pulse.Set({ mw.icon, mw.text }, low and setting(scope, "manaWarnPulse") == true)
+    local pulsing = low and setting(scope, "manaWarnPulse") == true
+    ns.Pulse.Set({ mw.icon, mw.text }, pulsing)
+    ns.Pulse.Set(mw.edges, pulsing)
     -- Once each time it comes up.
     if low and not mw.low and not mw.preview then
         if setting(scope, "manaWarnChat") == true then ManaWarning.Announce(frame) end

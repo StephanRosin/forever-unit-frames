@@ -6,7 +6,7 @@ The size of a cell, its bars and colors (the power strip's height too), its bord
 
 The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in the top bar (General | 10 | 20 | 40 | Profiles). Each raid size (10, 20, 40) has a profile of its own: the size picked at the top is the one you edit; a default that differs per size is listed per size.
 
-**On this page:** [Size](#size) · [Bars](#bars) · [Power strip colors](#power-strip-colors) · [Border and corners](#border-and-corners) · [Heals and shields](#heals-and-shields)
+**On this page:** [Size](#size) · [Bars](#bars) · [Power strip colors](#power-strip-colors) · [Border and corners](#border-and-corners) · [Heals and shields](#heals-and-shields) · [Low mana](#low-mana)
 
 ## Size
 
@@ -75,6 +75,17 @@ The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in 
 <tr><td><b>Absorb shields</b></td><td></td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Absorb shield color</b></td><td>Stripes, the lit empty part and the glow when the shield runs past full health</td><td>Color</td><td><code>#ffffff</code>, 65 % opaque</td></tr>
 <tr><td><b>Damage and heal numbers</b></td><td>Shown briefly inside the cell</td><td>On, Off</td><td>Off</td></tr>
+</tbody>
+</table>
+
+## Low mana
+
+<table>
+<thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
+<tbody>
+<tr><td><b>Warn on low mana</b></td><td>The power strip of a mana user turns red</td><td>On, Off</td><td>On</td></tr>
+<tr><td><b>Below (%)</b></td><td>Mana share that starts the warning</td><td>5 – 60</td><td>20</td></tr>
+<tr><td><b>Pulse</b></td><td>The red strip fades in and out</td><td>On, Off</td><td>On</td></tr>
 </tbody>
 </table>
 

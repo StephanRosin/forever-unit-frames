@@ -28,7 +28,6 @@ for label, cell in pairs({ live = live, pretend = Cell.fakes[1] }) do
     H.check(label .. ": no class icon", cell.classIcon:IsShown() or cell.classRing:IsShown(), false)
     H.check(label .. ": no portrait", cell.portrait2D:IsShown() or cell.portrait3D:IsShown(), false)
     H.check(label .. ": no title row", cell.title:IsShown(), false)
-    H.check(label .. ": no resurrection icon", cell.groupIcons.rez:IsShown(), false)
     H.check(label .. ": not a single frame", ns.Frames[cell.key], nil)
 end
 ns.RaidTestMode.Set(false)

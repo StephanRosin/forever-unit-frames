@@ -27,7 +27,8 @@ local function anyOn(keys)
     end
 end
 
-local ICON_SWITCHES = { "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon", "phaseIcon" }
+local ICON_SWITCHES = { "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon",
+    "resurrectIcon", "phaseIcon" }
 
 -- { test, rows }: every test of a row must pass.
 local RULES = {
@@ -64,7 +65,9 @@ local RULES = {
     { on("healthMissingCustom"), { "healthMissingColor" } },
     -- Raid/Cell.lua: no strip, no height, no colours.
     { isNot("powerStrip", "OFF"), { "powerStripHeight", "powerFill", "powerColorMode", "powerColorMana", "powerColorRage",
-        "powerColorFocus", "powerColorEnergy" } },
+        "powerColorFocus", "powerColorEnergy", "lowManaWarn", "lowManaBelow", "lowManaPulse" } },
+    -- Raid/CellLowMana.lua: the red layer lies on the strip.
+    { on("lowManaWarn"), { "lowManaBelow", "lowManaPulse" } },
     -- Raid/CellAuras.lua: the tint and the border are switches of their
     -- own and take the filter too.
     { on("dispelIcon"), { "dispelStyle", "dispelIconSize", "dispelSquarePoint", "dispelSquareSize" } },
@@ -73,10 +76,11 @@ local RULES = {
     { anyOn({ "dispelTint", "dispelBorder" }), { "dispelPulse" } },
     { is("dispelStyle", "ICON"), { "dispelIconSize" } },
     { is("dispelStyle", "SQUARE"), { "dispelSquarePoint", "dispelSquareSize" } },
-    { on("debuffRow"), { "debuffCount", "debuffSize" } },
+    { on("debuffRow"), { "debuffRowMode", "debuffCount", "debuffSize" } },
     -- Raid/BuffCells.lua: the buff square (a character switch) takes
     -- the icons' size too.
-    { anyOn({ "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon", "phaseIcon", "buffCellIcon" }),
+    { anyOn({ "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon", "resurrectIcon",
+        "phaseIcon", "buffCellIcon" }),
         { "iconSize" } },
     { on("roleIcon"), { "roleIconDamager" } },
     { on("rangeFade"), { "rangeAlpha" } },

@@ -580,6 +580,9 @@ local function checkCandidateFilters(filters)
         assert(type(filters.maxDuration) == "number" and filters.maxDuration >= 0,
             "maxDuration must be a non-negative number or nil.")
     end
+    if filters and filters.isBossAura ~= nil then
+        assert(type(filters.isBossAura) == "boolean", "isBossAura must be a boolean or nil.")
+    end
 end
 
 -- The client stores a securecopy of the filters: later edits of the
@@ -930,6 +933,8 @@ function M.PassesCandidateFilters(unit, aura, filters)
         local duration = M.Reveal(aura.duration) or 0
         if duration > filters.maxDuration or duration == 0 then return false end
     end
+    -- Blizzard_AuraContainerUtil.lua: compared as is (nil counts as false).
+    if filters.isBossAura ~= nil and (M.Reveal(aura.isBossAura) == true) ~= filters.isBossAura then return false end
     return true
 end
 
@@ -2750,7 +2755,7 @@ function M.Reset()
     -- Filter strings as the client reads them: "HELPFUL|PLAYER" and so on;
     -- a leading "!" negates a token ("!PLAYER": not cast by the player,
     -- AuraUtil.AuraFilterNegationPrefix). An unknown token raises.
-    local FILTER_TOKENS = { HELPFUL = true, HARMFUL = true, PLAYER = true, RAID = true }
+    local FILTER_TOKENS = { HELPFUL = true, HARMFUL = true, PLAYER = true, RAID = true, CROWD_CONTROL = true }
     local function auraMatches(a, filter)
         local want = {}
         for token in filter:gmatch("[^|]+") do
@@ -2761,7 +2766,7 @@ function M.Reset()
         end
         local helpful = M.Reveal(a.isHelpful) == true
         local has = { HELPFUL = helpful, HARMFUL = not helpful, PLAYER = M.Reveal(a.mine) == true,
-            RAID = M.Reveal(a.dispellable) == true }
+            RAID = M.Reveal(a.dispellable) == true, CROWD_CONTROL = M.Reveal(a.crowdControl) == true }
         for token, on in pairs(want) do
             if has[token] ~= on then return false end
         end
@@ -2890,6 +2895,8 @@ function M.Reset()
     M.tooltipLines = {}
     function GameTooltip:SetText(text) M.tooltipLines = { text }; self._shown = true end
     function GameTooltip:AddLine(text) M.tooltipLines[#M.tooltipLines + 1] = text end
+    -- A double line is recorded as "left | right".
+    function GameTooltip:AddDoubleLine(left, right) M.tooltipLines[#M.tooltipLines + 1] = left .. " | " .. right end
     -- Totem tooltips (M.tooltipTotem: the last slot asked for).
     M.tooltipTotem = nil
     function GameTooltip:SetTotem(slot)

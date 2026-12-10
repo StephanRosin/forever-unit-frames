@@ -67,15 +67,15 @@ Templates.ROLES = {
     { id = "healer", kind = "role", values = {
         cellWidth = BySize(120, 104, 92), cellHeight = BySize(48, 44, 40),
         secondLine = "DEFICIT", healPrediction = true, overheal = true, absorbs = true,
-        debuffRow = true, dispelIcon = true, dispelFilter = "MINE", dispelStyle = "ICON",
+        debuffRow = true, debuffRowMode = "PRIORITY", dispelIcon = true, dispelFilter = "MINE", dispelStyle = "ICON",
         rangeFade = true,
     }, extra = healerExtra },
-    -- No filter for boss debuffs exists: the row stays off, the centre
-    -- icon shows any dispellable debuff.
+    -- Only boss debuffs and crowd control in the row; the centre icon
+    -- shows any dispellable debuff.
     { id = "tank", kind = "role", values = {
         cellWidth = BySize(80, 72, 64), cellHeight = BySize(36, 32, 30),
         aggroBorder = true, mainTanksShow = true, mainTanksTitle = true,
-        debuffRow = false, dispelIcon = true, dispelFilter = "ALL",
+        debuffRow = true, debuffRowMode = "IMPORTANT", dispelIcon = true, dispelFilter = "ALL",
         healPrediction = false,
     } },
     { id = "dps", kind = "role", values = DPS },

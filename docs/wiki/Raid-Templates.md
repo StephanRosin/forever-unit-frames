@@ -19,6 +19,7 @@ Wider cells with the missing health, heals, overheal and shields, the debuff row
 <table>
 <thead><tr><th align="left" width="300">Setting</th><th align="left" width="596">Value</th></tr></thead>
 <tbody>
+<tr><td><b>Debuff row: Show</b></td><td>Boss and crowd control first</td></tr>
 <tr><td><b>Debuff row: Show the row</b></td><td>On</td></tr>
 <tr><td><b>Dispellable debuff: Show the debuff</b></td><td>On</td></tr>
 <tr><td><b>Dispellable debuff: Shown as</b></td><td>Icon in the center</td></tr>
@@ -40,7 +41,8 @@ Compact cells, the aggro border, the main tanks panel. No filter for boss debuff
 <table>
 <thead><tr><th align="left" width="300">Setting</th><th align="left" width="596">Value</th></tr></thead>
 <tbody>
-<tr><td><b>Debuff row: Show the row</b></td><td>Off</td></tr>
+<tr><td><b>Debuff row: Show</b></td><td>Only boss and crowd control</td></tr>
+<tr><td><b>Debuff row: Show the row</b></td><td>On</td></tr>
 <tr><td><b>Dispellable debuff: Show the debuff</b></td><td>On</td></tr>
 <tr><td><b>Dispellable debuff: Which debuffs</b></td><td>Any dispellable</td></tr>
 <tr><td><b>Heals and shields: Incoming heals</b></td><td>Off</td></tr>

@@ -238,6 +238,12 @@ RaidSettings.Define({ key = "powerStrip", code = "PS", scope = "frame", class = 
 -- Its height, in percent of the cell's; the health bar takes the rest.
 RaidSettings.Define({ key = "powerStripHeight", code = "PH", scope = "frame", class = "layout", type = "int", min = 5,
     max = 40, default = 10 })
+-- Low mana (Raid/CellLowMana.lua): the strip turns red, pulsing, while a
+-- mana user's mana is below lowManaBelow percent.
+RaidSettings.Define({ key = "lowManaWarn", code = "YB", scope = "frame", class = "behaviour", type = "bool", default = true })
+RaidSettings.Define({ key = "lowManaBelow", code = "YD", scope = "frame", class = "behaviour", type = "int", min = 5,
+    max = 60, default = 20 })
+RaidSettings.Define({ key = "lowManaPulse", code = "YE", scope = "frame", class = "behaviour", type = "bool", default = true })
 -- The line under the name: missing health, percent, current health, none.
 -- Dead, ghost, offline and AFK replace it.
 RaidSettings.Define({ key = "secondLine", code = "SL", scope = "frame", class = "behaviour", type = "enum",
@@ -288,9 +294,13 @@ RaidSettings.Define({ key = "dispelBorderSize", code = "DW", scope = "frame", cl
     default = 2 })
 -- Tint and border pulse (Elements/Pulse.lua); asked for on CurseForge.
 RaidSettings.Define({ key = "dispelPulse", code = "DU", scope = "frame", class = "behaviour", type = "bool", default = false })
--- A row along the bottom of the cell with every debuff ("HARMFUL"); the
--- one in the centre may show in it as well.
+-- A row along the bottom of the cell with the debuffs ("HARMFUL"); the
+-- one in the centre may show in it as well. debuffRowMode: boss debuffs
+-- and crowd control first (PRIORITY), only those (IMPORTANT), or every
+-- debuff in the client's order (ALL, the row before 0.83); Raid/CellAuras.lua.
 RaidSettings.Define({ key = "debuffRow", code = "DR", scope = "frame", class = "behaviour", type = "bool", default = false })
+RaidSettings.Define({ key = "debuffRowMode", code = "DK", scope = "frame", class = "behaviour", type = "enum",
+    values = { "PRIORITY", "IMPORTANT", "ALL" }, default = "PRIORITY" })
 RaidSettings.Define({ key = "debuffCount", code = "DC", scope = "frame", class = "behaviour", type = "int", min = 1, max = 6, default = 3 })
 RaidSettings.Define({ key = "debuffSize", code = "DS", scope = "frame", class = "layout", type = "int", min = 8, max = 32,
     default = { r5 = 14, r10 = 14, r20 = 13, _ = 12 } })
@@ -351,7 +361,8 @@ end
 -- on its own and placed on one of the cell's nine points (just inside
 -- it), all at one size per raid size: the assigned role (tank and
 -- healer; damage too when asked), the raid target marker, the group's
--- leader or an assistant, the master looter, the ready check.
+-- leader or an assistant, the master looter, the ready check, an incoming
+-- summon or resurrection, another phase.
 local POINTS = ns.Settings.POINTS
 for _, icon in ipairs({
     { key = "roleIcon", code = "RI", pointCode = "RP", point = "LEFT" },
@@ -360,6 +371,7 @@ for _, icon in ipairs({
     { key = "looterIcon", code = "MI", pointCode = "MP", point = "TOPRIGHT" },
     { key = "readyCheckIcon", code = "YI", pointCode = "YP", point = "CENTER" },
     { key = "summonIcon", code = "U8", pointCode = "U9", point = "CENTER" },
+    { key = "resurrectIcon", code = "RZ", pointCode = "RW", point = "CENTER" },
     { key = "phaseIcon", code = "V8", pointCode = "V9", point = "BOTTOM" },
 }) do
     RaidSettings.Define({ key = icon.key, code = icon.code, scope = "frame", class = "behaviour", type = "bool", default = true })
@@ -702,6 +714,8 @@ local function isKey(text) return Raid.ParseKey(text) == text end
 -- loaded. Stored by index: append only.
 RaidSettings.Define({ key = "clickCast", code = "HA", scope = "general", type = "enum",
     values = { "AUTO", "ON", "OFF" }, default = "AUTO" })
+-- Hovering a frame lists what each click and key casts (Raid/ClickCard.lua).
+RaidSettings.Define({ key = "clickCard", code = "YF", scope = "general", type = "bool", default = false })
 -- Retired (decision 76): the party frames' switch is the unit frames'
 -- clickCast now (Raid/Profiles.lua migrates a stored false once). Its
 -- code stays taken so old strings still read; the codec and Sanitise drop

@@ -21,7 +21,8 @@ local function cell(i) return Header.headers[1]:GetAttribute("child" .. i) end
 local ann, bob, cid = cell(1).groupIcons, cell(2).groupIcons, cell(3).groupIcons
 H.checkTrue("cells have group icons", ann)
 H.check("icon point: leader", table.concat({ Cell.IconPoint(cell(1), "leader") }, ","), "TOPLEFT,1,-1")
-H.check("icon point: unknown", Cell.IconPoint(cell(1), "rez"), nil)
+H.check("icon point: unknown", Cell.IconPoint(cell(1), "nothing"), nil)
+H.check("icon point: resurrection", table.concat({ Cell.IconPoint(cell(1), "rez") }, ","), "CENTER,0,0")
 
 -- Leader and assistant, at the top left, the profile's icon size.
 H.checkTrue("leader shown", ann.leader:IsShown())

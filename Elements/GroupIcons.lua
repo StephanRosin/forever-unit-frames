@@ -60,7 +60,7 @@ GroupIcons.ROLE_TEXTURE = { TANK = ns.Media.Icon("RoleTank"), HEALER = ns.Media.
     DAMAGER = ns.Media.Icon("RoleDamage") }
 GroupIcons.LOOTER_TEXTURE = "Interface\\AddOns\\ForeverUnitFrames\\Media\\MasterLooter.tga"
 -- The icons a raid cell places on their own.
-GroupIcons.OWN_POINTS = { "leader", "looter", "ready", "summon", "phase" }
+GroupIcons.OWN_POINTS = { "leader", "looter", "ready", "summon", "phase", "rez" }
 -- CUF_READY_CHECK_DECAY_TIME (CompactUnitFrame.lua).
 GroupIcons.READY_DECAY = 11
 -- Above the text overlay (+10) and the aura holders (+12), below the class

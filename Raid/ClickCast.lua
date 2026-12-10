@@ -80,6 +80,57 @@ function ClickCast.TypedValue(kind, text)
     return value
 end
 
+-- A macro's text aimed at the frame clicked: every /cast, /use,
+-- /castsequence and /castrandom clause without a unit of its own gets
+-- [@mouseover] (over our frames the mouse-over unit is the frame's), in
+-- each of its condition brackets or in front of it. Other lines stay.
+-- shortcut: the English slash commands only; a macro written with the
+-- client's translated ones (/zaubern) is left as it is and casts on the
+-- target, as before.
+ClickCast.AIMED_COMMANDS = { cast = true, use = true, castsequence = true, castrandom = true }
+local AIM = "@mouseover"
+local function aimClause(clause)
+    if clause:find("@", 1, true) or clause:find("target=", 1, true) then return clause end
+    local lead, rest = clause:match("^(%s*)(.-)$")
+    if rest == "" then return clause end
+    if rest:sub(1, 1) ~= "[" then return lead .. "[" .. AIM .. "] " .. rest end
+    local aimed = rest:gsub("%[(.-)%]", function(cond)
+        if cond:match("^%s*$") then return "[" .. AIM .. "]" end
+        return "[" .. AIM .. "," .. cond .. "]"
+    end)
+    return lead .. aimed
+end
+function ClickCast.AimMacro(body)
+    local lines = {}
+    for line in (body .. "\n"):gmatch("(.-)\r?\n") do
+        local command, rest = line:match("^%s*/(%a+)%s+(.*)$")
+        if command and ClickCast.AIMED_COMMANDS[command:lower()] then
+            local clauses = {}
+            for clause in (rest .. ";"):gmatch("(.-);") do clauses[#clauses + 1] = aimClause(clause) end
+            line = "/" .. command .. " " .. table.concat(clauses, ";")
+        end
+        lines[#lines + 1] = line
+    end
+    while lines[#lines] == "" do lines[#lines] = nil end
+    return table.concat(lines, "\n")
+end
+
+-- The character's and the account's macros: { name, body } in the
+-- client's order (account first); empty without the macro API.
+function ClickCast.Macros()
+    local list = {}
+    if not (GetNumMacros and GetMacroInfo) then return list end
+    local account, character = GetNumMacros()
+    local function add(index)
+        local name, _, body = GetMacroInfo(index)
+        if type(name) == "string" and type(body) == "string" then list[#list + 1] = { name = name, body = body } end
+    end
+    for i = 1, account or 0 do add(i) end
+    local first = rawget(_G, "MAX_ACCOUNT_MACROS") or 120
+    for i = first + 1, first + (character or 0) do add(i) end
+    return list
+end
+
 -- A stored spell (the value of "spell:<value>") as the click-casting
 -- tab's list has it (Spellbook.FriendlySpells; list: those spells, read
 -- anew when nil): a name (any case) as the spell book spells it, for the
@@ -314,6 +365,12 @@ end
 local function apply(frame, values, defaults)
     if ClickCast.On() and takes(frame) then
         write(frame, values, defaults)
+        -- The binding card (Raid/ClickCard.lua): hooked once, it asks its
+        -- own setting each time.
+        if not frame.fufClickCard and ClickCast.ShowCard then
+            frame.fufClickCard = true
+            frame:HookScript("OnEnter", function(f) ClickCast.ShowCard(f) end)
+        end
     elseif frame.clickCastNames then
         reset(frame, defaults)
     end

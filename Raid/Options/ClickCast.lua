@@ -127,6 +127,32 @@ local function spellControls(row, key, layout)
     })
 end
 
+-- The macro dropdown's first item: its name, picking nothing.
+local PICK = {}
+
+-- A macro of the client's list picked: its text, aimed at the frame
+-- clicked (ClickCast.AimMacro), into the binding.
+local function macroControls(row, key, layout)
+    row.macroDrop = Widgets.DropdownButton(row, {
+        width = layout.rankW,
+        items = function()
+            local items = { { value = PICK, text = L.RAID_CLICK_MACROS } }
+            for _, macro in ipairs(ns.ClickCast.Macros()) do items[#items + 1] = { value = macro.body, text = macro.name } end
+            return items
+        end,
+        get = function() return PICK end,
+        set = function(body)
+            if body == PICK then return true end
+            local value, why = ns.ClickCast.TypedValue("macro", ns.ClickCast.AimMacro(body))
+            if value == nil then
+                ns.Print(why)
+                return false
+            end
+            return set(key, "macro:" .. value)
+        end,
+    })
+end
+
 -- Whether the rank can be picked: a spell of the list with more than one
 -- rank.
 local function hasRanks(key)
@@ -137,14 +163,15 @@ end
 -- Places the value's controls for its mode, in valueWidth after the
 -- kind's button: the box alone; the spell (wide) and the rank (narrow);
 -- or Other... (narrow) and the box.
-local function placeValue(row, mode, valueWidth, rankW)
+local function placeValue(row, mode, valueWidth, rankW, macro)
     local box, spell, rank = row.value, row.spellDrop, row.rankDrop
     box:SetShown(mode ~= "list")
     spell:SetShown(mode ~= "text")
     rank:SetShown(mode == "list")
+    row.macroDrop:SetShown(macro)
     box:ClearAllPoints()
     if mode == "text" then
-        box:SetWidth(valueWidth)
+        box:SetWidth(macro and valueWidth - rankW - GAP or valueWidth)
         box:SetPoint("LEFT", row.button, "RIGHT", GAP, 0)
     elseif mode == "other" then
         spell:SetWidth(rankW)
@@ -179,11 +206,14 @@ local function bindingControls(row, key, x, valueWidth, layout)
         end,
     })
     spellControls(row, key, layout)
+    macroControls(row, key, layout)
     row.spellDrop:SetPoint("LEFT", button, "RIGHT", GAP, 0)
     row.rankDrop:SetPoint("LEFT", row.spellDrop, "RIGHT", GAP, 0)
+    row.macroDrop:SetPoint("LEFT", row.value, "RIGHT", GAP, 0)
     local function lock(on)
         local mode = valueMode(row, key)
-        placeValue(row, mode, valueWidth, layout.rankW)
+        placeValue(row, mode, valueWidth, layout.rankW, binding(key) == "macro")
+        row.macroDrop:SetUsable(on)
         row.value:SetEnabled(on and Raid.BindingHasValue((binding(key))))
         row.spellDrop:SetUsable(on)
         row.rankDrop:SetUsable(on and hasRanks(key), on and not hasRanks(key))
@@ -194,6 +224,7 @@ local function bindingControls(row, key, x, valueWidth, layout)
         if not self.value:HasFocus() then self.value.ShowValue() end
         self.spellDrop:Refresh()
         self.rankDrop:Refresh()
+        self.macroDrop:Refresh()
         lock(self.enabled ~= false)
     end
     function row:SetEnabled(on)
@@ -350,6 +381,50 @@ local function actionsRow(page, layout)
     return row
 end
 
+-- A preset of the class (Raid/ClickPresets.lua): pick it, then Apply. It
+-- fills empty slots only; a class without presets shows the row greyed.
+local function presetRow(page, layout)
+    local pending
+    local row, apply
+    row = Widgets.Dropdown(page, {
+        label = L.RAID_CLICK_PRESET, hint = L.RAID_CLICK_PRESET_HINT,
+        items = function() return ns.RaidClickPresets.For() end,
+        get = function() return pending end,
+        set = function(value)
+            pending = value
+            apply:SetEnabled(row.enabled ~= false)
+            return true
+        end,
+    })
+    row.button:ClearAllPoints()
+    row.button:SetPoint("LEFT", row, "LEFT", layout.controlX, 0)
+    row.button:SetWidth(layout.kindW)
+    fitLabel(row, layout.controlX)
+    apply = Widgets.Button(row, { text = L.RAID_CLICK_PRESET_APPLY, width = COPY_W, onClick = function()
+        if pending then ns.RaidClickPresets.Apply(pending) end
+        pending = nil
+        apply:SetEnabled(false)
+        row:Refresh()
+    end })
+    apply:SetPoint("LEFT", row.button, "RIGHT", GAP, 0)
+    apply:SetEnabled(false)
+    local setEnabled = row.SetEnabled
+    function row:SetEnabled(on)
+        local any = #ns.RaidClickPresets.For() > 0
+        self.enabled = on and any
+        setEnabled(self, on and any)
+        apply:SetEnabled(on and any and pending ~= nil)
+    end
+    page.clickPresetRow, page.clickPresetButton = row, apply
+    row.key = "clickPreset"
+    return row
+end
+
+-- The binding card's switch.
+local function cardRow(page)
+    return RaidOptions.SettingRow(page, "clickCard")
+end
+
 local function header(page, id)
     local h = Widgets.Header(page, Schema.SectionTitle(id))
     h.isSection = true
@@ -364,6 +439,8 @@ local function rows(page, tab, layout)
     list[1] = note
     list[#list + 1] = header(page, "clickCastGeneral")
     list[#list + 1] = modeRow(page, layout)
+    list[#list + 1] = cardRow(page)
+    list[#list + 1] = presetRow(page, layout)
     list[#list + 1] = actionsRow(page, layout)
     for _, b in ipairs(Raid.CLICK_BUTTONS) do
         list[#list + 1] = header(page, "click" .. b.name)

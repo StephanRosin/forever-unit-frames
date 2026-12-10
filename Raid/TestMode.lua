@@ -38,19 +38,22 @@ Test.STATUS = { [3] = "DEAD", [7] = "OFFLINE" }
 -- Debuffs by place in the ten (indices into Raid/CellAuras.lua's
 -- samples): a magic one and a curse, a poison, a disease, one without a
 -- type and magic again.
-Test.DEBUFFS = { [2] = { 1, 2 }, [5] = { 3 }, [9] = { 4, 5, 1 } }
+Test.DEBUFFS = { [2] = { 1, 2 }, [5] = { 3, 7 }, [9] = { 4, 5, 1, 6 } }
 -- Out of range by place in the ten: the rogue.
 Test.OUT_OF_RANGE = { [4] = true }
 -- The first tank has aggro; member 2 is your target.
 Test.AGGRO = { [1] = true }
 Test.TARGET = 2
+-- The paladin is low on mana.
+Test.LOW_MANA = { [6] = true }
 -- Raid target markers by raid index: a skull on the first tank, a star.
 Test.MARKERS = { [1] = 8, [6] = 1 }
 -- Group icons by raid index: you lead and loot, member 2 assists; a ready
--- check under way.
+-- check under way; the dead member 3 is being resurrected.
 Test.GROUP_ICONS = {
     [1] = { leader = "leader", looter = true, ready = "ready" }, [2] = { leader = "assistant", ready = "ready" },
-    [4] = { ready = "notready" }, [5] = { ready = "waiting" }, [6] = { summon = "pending" }, [7] = { phase = true },
+    [4] = { ready = "notready" }, [5] = { ready = "waiting" }, [3] = { rez = true }, [6] = { summon = "pending" },
+    [7] = { phase = true },
 }
 
 local own = false    -- the raid window's switch
@@ -116,7 +119,7 @@ Test.PETS = { HUNTER = "RAID_TEST_PET_HUNTER", WARLOCK = "RAID_TEST_PET_WARLOCK"
 
 -- The pretend raid of a size: { subgroup, class, assignedRole, name,
 -- health, status, role, debuffs, marker, groupIcons, outOfRange, aggro,
--- target, powerType } per member, in raid order.
+-- target, powerType, lowMana } per member, in raid order.
 function Test.Members(size)
     local list = {}
     for i = 1, size do
@@ -130,6 +133,7 @@ function Test.Members(size)
             groupIcons = Test.GROUP_ICONS[i] or {},
             outOfRange = Test.OUT_OF_RANGE[(i - 1) % #Test.SAMPLES + 1] == true,
             aggro = Test.AGGRO[i] == true, target = i == Test.TARGET, powerType = Test.POWER[s[1]] or 0,
+            lowMana = Test.LOW_MANA[(i - 1) % #Test.SAMPLES + 1] == true,
         }
     end
     return list

@@ -93,6 +93,7 @@ Raid\CellAuras.lua
 Raid\Indicators.lua
 Raid\CellRole.lua
 Raid\CellStates.lua
+Raid\CellLowMana.lua
 Raid\Panel.lua
 Raid\Header.lua
 Raid\SpecialPanels.lua
@@ -101,6 +102,7 @@ Raid\Menu.lua
 Raid\TestMode.lua
 Raid\ClickCast.lua
 Raid\ClickKeys.lua
+Raid\ClickPresets.lua
 Raid\BuffWatch.lua
 Raid\SmartBuff.lua
 Raid\BuffCells.lua
@@ -126,6 +128,7 @@ Raid\MinimapButton.lua
 Raid\Options\Board.lua
 Raid\Options\Arrangement.lua
 Raid\Options\ClickCast.lua
+Raid\ClickCard.lua
 Raid\Options\Colors.lua
 Raid\Options\Buffs.lua
 Raid\Options\Dependencies.lua

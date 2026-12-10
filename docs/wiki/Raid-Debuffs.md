@@ -32,6 +32,7 @@ The **Debuffs** tab of the raid options window (`/fuf raid`), under a raid size 
 <thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
 <tbody>
 <tr><td><b>Show the row</b></td><td>Every debuff, along the bottom of the cell</td><td>On, Off</td><td>Off</td></tr>
+<tr><td><b>Show</b></td><td>Boss debuffs (gold border) and stuns first</td><td>Boss and crowd control first, Only boss and crowd control, All, unordered</td><td>Boss and crowd control first</td></tr>
 <tr><td><b>Number of icons</b></td><td></td><td>1 – 6</td><td>3</td></tr>
 <tr><td><b>Icon size</b></td><td></td><td>8 – 32</td><td>Party, 10 players: 14; 20 players: 13; 40 players: 12</td></tr>
 </tbody>

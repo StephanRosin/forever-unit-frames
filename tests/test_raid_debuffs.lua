@@ -21,7 +21,8 @@ H.checkTrue("off: the container anchored all the same",
 RC.Set("r10", "debuffRow", true)
 local group = c._groups[CellAuras.ROW_GROUP]
 H.checkTrue("on: a group", group)
-H.check("every debuff", group.filter, "HARMFUL")
+H.check("the rest: no crowd control", group.filter, "HARMFUL|!CROWD_CONTROL")
+H.check("the rest: no boss debuffs", group.candidateFilters.isBossAura, false)
 H.check("three", group.max, 3)
 H.check("icons of the 10 profile", group.layout.elementWidth, 14)
 H.check("a pixel apart", group.layout.elementSpacing, 1)
@@ -32,8 +33,8 @@ H.check("flow: rightwards, then up", c._flow.horizontal .. "," .. c._flow.vertic
 local p, rel, relPoint, x, y = c:GetPoint(1)
 H.checkTrue("on the health bar's bottom left", p == "BOTTOMLEFT" and rel == cell.health and relPoint == "BOTTOMLEFT")
 H.check("a pixel in", x .. "," .. y, "1,1")
-H.check("a batch of buttons", #cell.raidAuras.row, M.AURA_BATCH)
-local b = cell.raidAuras.row[1]
+H.check("a batch of buttons", #cell.raidAuras.rows[CellAuras.ROW_GROUP], M.AURA_BATCH)
+local b = cell.raidAuras.rows[CellAuras.ROW_GROUP][1]
 H.check("button size", b:GetWidth(), 14)
 H.check("icon registered", b._icon, b.icon)
 H.check("border by dispel type", b._dispelTextures[1].texture, b.border)
@@ -41,9 +42,9 @@ H.check("the centre icon stays", c._slots.dispel.enabled, true)
 
 -- Every debuff, whatever the centre icon shows: it shows one at most.
 RC.Set("r10", "dispelFilter", "ALL")
-H.check("all dispellable in the centre: every debuff", group.filter, "HARMFUL")
+H.check("all dispellable in the centre: the same row", group.filter, "HARMFUL|!CROWD_CONTROL")
 RC.Set("r10", "dispelIcon", false)
-H.check("no centre icon: every debuff", group.filter, "HARMFUL")
+H.check("no centre icon: the same row", group.filter, "HARMFUL|!CROWD_CONTROL")
 RC.Set("r10", "dispelIcon", true)
 RC.Set("r10", "dispelFilter", "MINE")
 
@@ -66,5 +67,5 @@ RC.Set("general", "sizeMode", "AUTO")
 -- Off again: the group stays, disabled.
 RC.Set("r10", "debuffRow", false)
 H.check("off: disabled", group.enabled, false)
-H.check("still one group", #c._groupOrder, 1)
+H.check("still three groups", #c._groupOrder, 3)
 H.check("no errors", #M.errors, 0)
