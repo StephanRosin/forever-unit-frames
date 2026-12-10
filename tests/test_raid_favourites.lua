@@ -76,9 +76,28 @@ H.check("classic 2.0: the ornament right, band high", tostring(orn:IsShown()) ..
     .. orn._texture:match("[^\\]+$"), "true TOPRIGHT true " .. ornW .. "x" .. band:GetHeight() .. " Classic2BannerOrnament")
 H.check("classic 2.0: the title clear of it on both sides", select(4, P.decor[1].title:GetPoint(1)) .. " "
     .. select(4, P.decor[1].title:GetPoint(2)), ornW .. " " .. -ornW)
+-- The panel's large corners, on its ring only (else they lie on the cells).
+local corners = P.panel.themeCorners
+local function cornersShown()
+    local n = 0
+    for _, c in ipairs(corners or {}) do
+        if c:IsShown() and c._texture:match("[^\\]+$") == "Classic2CornerLarge" and c:GetWidth() == 18 then n = n + 1 end
+    end
+    return n
+end
+H.check("classic 2.0: four large corners on the panel's ring", cornersShown(), 4)
+local extent = ns.Border.Extent(P.panelScope)
+H.check("classic 2.0: at the ring's outer corner", select(4, corners[1]:GetPoint(1)) .. "," .. select(5, corners[1]:GetPoint(1)),
+    -extent .. "," .. extent)
+RC.Set("r10", "panelBorder", false)
+M.RunTimers()
+H.check("classic 2.0: no ring, no corners", cornersShown(), 0)
+RC.Set("r10", "panelBorder", true)
+M.RunTimers()
 RC.Set("general", "cellTheme", "UNITS")
 M.RunTimers()
 H.check("classic: no band", band:IsShown(), false)
+H.check("classic: no large corners", cornersShown(), 0)
 H.check("classic: no band ornament", orn ~= nil and orn:IsShown(), false)
 H.check("nothing blocked", #M.blocked, 0)
 H.check("no error", #M.errors, 0)

@@ -308,6 +308,9 @@ function Panel.New(spec)
         else
             Border.Hide(P.panel)
         end
+        -- A theme's large corners on the ring only: without it they would lie on the cells.
+        local extent = Border.Extent(P.panelScope)
+        ns.ThemeArt.WindowCorners(P.panel, Cell.Theme(), extent, width > 0 and extent > 0)
         -- What hangs beside it follows (the raid tools bar, docked).
         ns.Fire("RAID_PANEL_PLACED", P)
         return positions, s

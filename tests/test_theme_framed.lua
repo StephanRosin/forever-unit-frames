@@ -116,18 +116,9 @@ H.check("window classic 2.0: no rule", Win.rule:IsShown(), false)
 H.check("window classic 2.0: blocks below the band", Win.Top(), plainTop + Win.PADDING)
 -- The band's ornamented end stays off: the gear sits there.
 H.check("window classic 2.0: no band ornament under the gear", banner.ornament ~= nil and banner.ornament:IsShown(), false)
--- Below 120 px it is a small frame: no large corners; from there on a
--- window with them, arms as wide as the frame (a priest's three buffs make
--- 100 px: the bar lowered to that for the test).
-H.checkTrue("window classic 2.0: small", w:GetHeight() < Win.CORNERS_MIN_H)
-H.check("window classic 2.0: small, no large corners", w.themeCorners ~= nil and w.themeCorners[1]:IsShown(), false)
-M.known[14752], M.known[976] = true, true
-RC.Set("general", "buffShadowProtection", true)
-M.Tick(1)
-local minH = Win.CORNERS_MIN_H
-Win.CORNERS_MIN_H = w:GetHeight()
-Win.Refresh()
-H.check("window classic 2.0: three buffs, 100 px", w:GetHeight(), 100)
+-- A window: the large corners at every height (here one buff, 60 px),
+-- arms as wide as the frame.
+H.check("window classic 2.0: one buff", w:GetHeight(), 60)
 local large = 0
 for i, c in ipairs(w.themeCorners) do
     if c:IsShown() and file(c) == "Classic2CornerLarge" and c:GetWidth() == 18 then large = large + 1 end
@@ -138,7 +129,6 @@ H.check("window classic 2.0: corners untinted", table.concat(w.themeCorners[1]._
 RC.Set("general", "cellTheme", "GOBLIN")
 M.Tick(1)
 H.check("window goblin: no large corners", w.themeCorners[1]:IsShown(), false)
-Win.CORNERS_MIN_H = minH
 RC.Set("general", "cellTheme", "OWN")
 M.Tick(1)
 H.check("window classic: no banner", banner.band:IsShown() or banner.ends[1]:IsShown(), false)

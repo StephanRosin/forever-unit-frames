@@ -33,8 +33,6 @@ Window.NAME_LINE_H, Window.NAME_SIZE = 14, 11
 Window.NAMES_INDENT = Window.ICON + Window.GAP
 -- Rows made at most (a paladin's six blessings).
 Window.MAX_ROWS = 6
--- From this height on it counts as a window: a theme's large corners (ThemeArt.WindowCorners).
-Window.CORNERS_MIN_H = 120
 Window.POSITION_KEYS = { buffWatchX = "x", buffWatchY = "y" }
 Window.rows = {}
 -- Its position shows in the raid window like a panel's.
@@ -316,8 +314,9 @@ local function applyTheme()
     local id = ns.RaidCell.Theme()
     local spec = ns.Themes.Spec(id)
     placeHeader(id)
-    ns.ThemeArt.WindowCorners(Window.frame, id, ns.Border.Extent(Panel.PANEL_SCOPE),
-        Window.frame:GetHeight() >= Window.CORNERS_MIN_H)
+    -- A window (title bar, content) at every height: corners coming and going
+    -- with its rows would look like a fault.
+    ns.ThemeArt.WindowCorners(Window.frame, id, ns.Border.Extent(Panel.PANEL_SCOPE), true)
     local bg = Window.bg
     bg:SetVertexColor(1, 1, 1, 1)
     if spec.art and spec.art.back then
