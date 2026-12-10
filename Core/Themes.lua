@@ -153,7 +153,10 @@ Themes.SPECS = Lib.Specs({
         look = { borderShow = true, borderStyle = "FLAT", borderSize = 1, borderColor = Lib.THEMES.CLASSIC2.rim,
             borderPadding = 3, cornerRadius = 0, backgroundColor = { 0, 0, 0, 0 }, titleBackground = false,
             shadowEnabled = true, shadowAlpha = 60, shadowSize = 8, fontOutline = "OUTLINE" },
-        art = { ornamentSize = 13, ornamentInset = 0, frameSize = 5 },
+        -- Windows (the Smart Buffs window) take the options windows' large
+        -- corners, their arms as wide as the 5 px frame (5 / ornamentLargeArm = 18);
+        -- titles without buttons the band's ornamented end (ThemeArt.Banner).
+        art = { ornamentSize = 13, ornamentInset = 0, frameSize = 5, windowCorners = 18, titleOrnament = true },
     },
 }, true)
 -- Glass HD is there to show its glass: the dark fill over it at 60 % (Glass: 90 %).

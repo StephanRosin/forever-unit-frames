@@ -315,11 +315,14 @@ function ThemeArt.Update() end
 -- warning stripes) under theme id, along owner's top, made on first use.
 -- The swallowtail banner is height high, the title on it; the stripes
 -- only STRIPE_H high, in the window's padding (text on them is
--- unreadable), and only where stripes is true. Returns the banner ends'
--- width (the title moves in by it), 0 for stripes, nil for none.
+-- unreadable), and only where stripes is true. width (owner's, where no
+-- buttons sit at its right end): the band's ornamented end there under a
+-- theme with titleOrnament (Classic 2.0), if a centred title keeps room.
+-- Returns the banner ends' width (the title moves in by it), 0 for
+-- stripes, nil for none; then the ornament's width (0 without).
 -- Never 0 high: SetHeight(0) draws a texture at its file's height in game.
 local STRIPE_H, BANNER_END = 5, 0.5
-function ThemeArt.Banner(owner, id, height, stripes)
+function ThemeArt.Banner(owner, id, height, stripes, width)
     local art = ns.Themes.Spec(id).art
     local tiled = art and art.banner and art.bannerTile == true
     local shown = art and art.banner and height > 0 and (stripes or not tiled)
@@ -328,6 +331,7 @@ function ThemeArt.Banner(owner, id, height, stripes)
         if b then
             b.band:Hide()
             for _, e in ipairs(b.ends) do e:Hide() end
+            if b.ornament then b.ornament:Hide() end
         end
         return nil
     end
@@ -359,7 +363,41 @@ function ThemeArt.Banner(owner, id, height, stripes)
     band:SetHorizTile(tiled)
     band:SetVertTile(tiled)
     band:Show()
-    return w
+    local ow = (width and art.titleOrnament and not tiled) and math.floor(h * art.bannerOrnamentAspect + 0.5) or 0
+    -- A narrow block: the title needs the room more.
+    if width and width < 4 * ow then ow = 0 end
+    if ow > 0 and not b.ornament then b.ornament = owner:CreateTexture(nil, "BORDER", nil, 1) end
+    if b.ornament then
+        b.ornament:SetShown(ow > 0)
+        if ow > 0 then
+            b.ornament:ClearAllPoints()
+            b.ornament:SetPoint("TOPRIGHT", owner, "TOPRIGHT", 0, 0)
+            b.ornament:SetSize(ow, h)
+            b.ornament:SetTexture(Lib.Texture(art.bannerOrnament))
+        end
+    end
+    return w, ow
+end
+
+-- A window's large corners (art.windowCorners: their size, Classic 2.0's
+-- ornamentLarge) on the outer corners of owner's ring (extent its reach),
+-- untinted, over everything of owner's; only where shown. Made on first use.
+local ALL_CORNERS, UNTINTED = { true, true, true, true }, { 1, 1, 1, 1 }
+function ThemeArt.WindowCorners(owner, id, extent, shown)
+    local art = ns.Themes.Spec(id).art
+    local size = shown and art and art.windowCorners
+    local pieces = owner.themeCorners
+    if not size then
+        for _, p in ipairs(pieces or {}) do p:Hide() end
+        return
+    end
+    if not pieces then
+        pieces = {}
+        for i = 1, 4 do pieces[i] = owner:CreateTexture(nil, "OVERLAY", nil, 7) end
+        owner.themeCorners = pieces
+    end
+    placeOrnamentSet(pieces, owner, { ornament = art.ornamentLarge, ornamentSize = size }, ALL_CORNERS, extent, UNTINTED)
+    for _, p in ipairs(pieces) do p:Show() end
 end
 
 ns.RegisterElement(ThemeArt)

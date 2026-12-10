@@ -57,8 +57,28 @@ local band = P.decor[1].themeBanner and P.decor[1].themeBanner.band
 H.check("classic 2.0: title on its band", band and band:IsShown() and (band._texture:match("[^\\]+$") .. " "
     .. band:GetHeight() .. " " .. tostring(band._horizTile)), "Classic2Banner " .. ns.Pixel.Snap(ns.RaidPanel.TITLE_HEIGHT)
     .. " false")
+-- The band's ornamented end at its right (no buttons there), only where a
+-- centred title keeps room: not over a block one cell wide.
+local orn = P.decor[1].themeBanner.ornament
+local ornW = math.floor(band:GetHeight() * LibForeverThemes.THEMES.CLASSIC2.bannerOrnamentAspect + 0.5)
+H.checkTrue("classic 2.0: one cell is narrow", P.decor[1]:GetWidth() < 4 * ornW)
+H.check("classic 2.0: no ornament on a narrow block", orn ~= nil and orn:IsShown(), false)
+H.check("classic 2.0: the title over the whole block", select(4, P.decor[1].title:GetPoint(1)), 0)
+Lists.Add("favourites", "Ann")
+Lists.Add("favourites", "Bob")
+RC.Set("r10", "favouritesGrowth", "RIGHT")
+M.RunTimers()
+orn = P.decor[1].themeBanner.ornament
+H.checkTrue("classic 2.0: three cells are wide", P.decor[1]:GetWidth() >= 4 * ornW)
+local point, rel = orn:GetPoint(1)
+H.check("classic 2.0: the ornament right, band high", tostring(orn:IsShown()) .. " " .. point .. " "
+    .. tostring(rel == P.decor[1]) .. " " .. orn:GetWidth() .. "x" .. orn:GetHeight() .. " "
+    .. orn._texture:match("[^\\]+$"), "true TOPRIGHT true " .. ornW .. "x" .. band:GetHeight() .. " Classic2BannerOrnament")
+H.check("classic 2.0: the title clear of it on both sides", select(4, P.decor[1].title:GetPoint(1)) .. " "
+    .. select(4, P.decor[1].title:GetPoint(2)), ornW .. " " .. -ornW)
 RC.Set("general", "cellTheme", "UNITS")
 M.RunTimers()
 H.check("classic: no band", band:IsShown(), false)
+H.check("classic: no band ornament", orn ~= nil and orn:IsShown(), false)
 H.check("nothing blocked", #M.blocked, 0)
 H.check("no error", #M.errors, 0)

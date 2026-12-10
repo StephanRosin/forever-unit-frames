@@ -122,15 +122,17 @@ local function setAttributes(header, attributes, filter)
 end
 
 -- A title row across the top of frame: the cells' font, gold, centred;
--- on the theme's banner where it has one (ThemeArt.Banner).
-local function styleTitle(title, frame, height, text)
+-- on the theme's banner where it has one (ThemeArt.Banner), clear of the
+-- banner's ornamented end (frame width wide) on both sides.
+local function styleTitle(title, frame, height, text, width)
     local C = ns.Config
-    ns.ThemeArt.Banner(frame, Cell.Theme(), height, false)
+    local _, orn = ns.ThemeArt.Banner(frame, Cell.Theme(), height, false, width)
+    orn = orn or 0
     ns.Texts.SetFont(title, ns.Media.Font(C.Get(Cell.KEY, "fontFace")), Panel.TITLE_SIZE,
         C.Get(Cell.KEY, "fontOutline"))
     title:ClearAllPoints()
-    title:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    title:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+    title:SetPoint("TOPLEFT", frame, "TOPLEFT", orn, 0)
+    title:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -orn, 0)
     title:SetHeight(height)
     title:SetJustifyH("CENTER")
     title:SetWordWrap(false)
@@ -146,7 +148,7 @@ local function styleBlockTitle(d, block, s)
         ns.ThemeArt.Banner(d, ns.Themes.CLASSIC, 0)
         return
     end
-    styleTitle(d.title, d, s.titleHeight, Layout.Title(block))
+    styleTitle(d.title, d, s.titleHeight, Layout.Title(block), d:GetWidth())
 end
 
 -- The cells' part of the numbers Raid/Layout.lua works with, on the
@@ -326,7 +328,7 @@ function Panel.New(spec)
         local row = Pixel.Snap(Panel.TITLE_HEIGHT)
         for _, pos in pairs(positions) do pos.y = pos.y - row end
         P.title = P.title or P.panel:CreateFontString(nil, "OVERLAY")
-        styleTitle(P.title, P.panel, row, text)
+        styleTitle(P.title, P.panel, row, text, width)
         return height + row
     end
 
