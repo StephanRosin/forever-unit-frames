@@ -71,10 +71,10 @@ H.check("macro stored", RC.Get("general", "click1Shift"), "macro:/cast [@mouseov
 pick(shift, "focus")
 H.check("focus: no value", RC.Get("general", "click1Shift"), "focus")
 H.check("box empty and locked", shift.value:GetText() .. tostring(shift.value:IsEnabled()), "false")
--- The menu only on the plain left and right clicks (Blizzard's click
--- bindings stop it elsewhere).
-H.check("shift-left: no menu to pick", pick(shift, "menu"), false)
-H.check("still focus", RC.Get("general", "click1Shift"), "focus")
+-- The menu on any click (CurseForge 10.12.2026).
+H.check("shift-left: the menu to pick", pick(shift, "menu"), true)
+H.check("shift-left: menu", RC.Get("general", "click1Shift"), "menu")
+pick(shift, "focus")
 H.check("plain left: the menu offered", pick(plain, "menu"), true)
 H.check("left: menu", RC.Get("general", "click1"), "menu")
 pick(plain, "target")

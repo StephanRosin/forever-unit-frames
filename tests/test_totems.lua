@@ -479,7 +479,7 @@ do
     M.FireEvent("PLAYER_REGEN_DISABLED")
     M.combat = true
     M.totemsSecret = true
-    M.FireEvent("PLAYER_TOTEM_UPDATE", 1)
+    M.FireEvent("PLAYER_TOTEM_UPDATE")
     for i, s in ipairs(t.slots) do
         H.check("priest, secret: slot hidden " .. i, s.art:IsShown(), false)
         H.check("priest, secret: not armed " .. i, s.click:IsShown(), false)
@@ -493,6 +493,46 @@ do
     for _, s in ipairs(t.slots) do if s.slot == 2 then shown = s.art:IsShown() end end
     H.check("priest: readable totem after combat", shown, true)
     M.totems[2] = nil
+end
+
+-- A hunter's Summon Hawk in combat (CurseForge 10.12.2026: gone since
+-- the priest's fix): the slot a totem event names shows with secret
+-- data, the others stay hidden; so does a slot that held a totem when
+-- last readable.
+do
+    local ns = boot("HUNTER")
+    local t = ns.Frames.player.totems
+    local function slot(n)
+        for _, s in ipairs(t.slots) do if s.slot == n then return s end end
+    end
+    M.totems[3] = { name = "Owl", start = 1000, duration = 60, icon = 7 }
+    M.FireEvent("PLAYER_TOTEM_UPDATE", 3)
+    H.check("hunter: readable totem", slot(3).art:IsShown(), true)
+    M.FireEvent("PLAYER_REGEN_DISABLED")
+    M.combat = true
+    M.totemsSecret = true
+    M.totems[1] = { name = "Hawk", start = 1010, duration = 30, icon = 5 }
+    M.FireEvent("PLAYER_TOTEM_UPDATE", 1)
+    H.check("hunter, secret: the hawk's slot", slot(1).art:IsShown(), true)
+    H.check("hunter, secret: the earlier totem stays", slot(3).art:IsShown(), true)
+    H.check("hunter, secret: an untouched slot hidden", slot(2).art:IsShown(), false)
+    H.check("hunter, secret: the other untouched slot hidden", slot(4).art:IsShown(), false)
+    M.totemsSecret = false
+    M.combat = false
+    M.totems[1], M.totems[3] = nil, nil
+    M.FireEvent("PLAYER_REGEN_ENABLED")
+    M.RunTimers()
+    H.check("after combat: readable, gone", slot(1).art:IsShown(), false)
+    -- Readable and empty: the slot is no longer counted on.
+    M.FireEvent("PLAYER_REGEN_DISABLED")
+    M.combat = true
+    M.totemsSecret = true
+    M.FireEvent("PLAYER_TOTEM_UPDATE")
+    H.check("next fight: the hawk's slot hidden again", slot(1).art:IsShown(), false)
+    M.totemsSecret = false
+    M.combat = false
+    M.FireEvent("PLAYER_REGEN_ENABLED")
+    M.RunTimers()
 end
 
 -- Test mode disarms real totems' click areas: a right-click on a sample

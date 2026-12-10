@@ -76,8 +76,16 @@ local function ours(frame)
     return false
 end
 
-function FrameMenu.Modify(_, root, contextData)
+-- The frame a menu was opened from: a click-cast menu opens from the
+-- frame's menu button (Raid/ClickCast.lua), which names its frame.
+function FrameMenu.Owner(contextData)
     local frame = contextData and contextData.ownerFrame
+    if type(frame) == "table" and frame.menuFor then return frame.menuFor end
+    return frame
+end
+
+function FrameMenu.Modify(_, root, contextData)
+    local frame = FrameMenu.Owner(contextData)
     if ours(frame) and FrameMenu.CanAdd(contextData) then FrameMenu.AddEdit(root, frame) end
 end
 

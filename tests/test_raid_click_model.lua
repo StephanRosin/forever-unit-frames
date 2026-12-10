@@ -44,7 +44,10 @@ local function attrs(values, xml)
     return table.concat(out, " ")
 end
 H.check("the defaults: as the XML", attrs({}, true), "*type1=target *type2=togglemenu")
-H.check("every slot's attributes named", #CC.Plan({}), 40 * 4)
+H.check("every slot's attributes named", #CC.Plan({}), 40 * 5)
+H.check("the menu on the middle: the frame's menu button", attrs({ click3 = "menu" }, true),
+    "*clickbutton3=menuButton *type1=target *type2=togglemenu *type3=click")
+H.check("the menu on the plain left: itself", attrs({ click1 = "menu", click2 = "" }, true), "*type1=togglemenu")
 H.check("a spell on shift-left", attrs({ click1Shift = "spell:Flash Heal" }, true),
     "*type1=target *type2=togglemenu shift-spell1=Flash Heal shift-type1=spell")
 H.check("ctrl-shift order", attrs({ click1 = "", click1ShiftCtrl = "focus" }), "*type2=togglemenu ctrl-shift-type1=focus")

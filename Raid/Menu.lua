@@ -45,7 +45,7 @@ end
 -- Options (Options/FrameMenu.lua), on a pretend cell too; then our list
 -- entries under our title.
 function RaidMenu.Modify(_, root, contextData)
-    local cell = contextData and contextData.ownerFrame
+    local cell = ns.FrameMenu.Owner(contextData)
     if not (type(cell) == "table" and Cell.Is(cell)) or not ns.FrameMenu.CanAdd(contextData) then return end
     ns.FrameMenu.AddEdit(root, cell)
     local name = ours(cell) and Lists.UnitName(contextData.unit)

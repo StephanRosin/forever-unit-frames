@@ -2,8 +2,8 @@
 -- come first on a unit button: a target or menu click only acts when the
 -- click is bound to an interaction there, and the default profile binds
 -- only the plain left and right clicks. So Target on any other click is
--- written as a macro, and the menu is offered on the plain left and right
--- clicks only (Raid/ClickCast.lua, Raid/Settings.lua).
+-- written as a macro, and the menu anywhere else goes through the frame's
+-- own menu button (Raid/ClickCast.lua, Raid/Settings.lua).
 local M = H.M
 local ns = H.LoadAddon()
 local RC, RS, Header, Cell = ns.RaidConfig, ns.RaidSettings, ns.RaidHeader, ns.RaidCell
@@ -36,7 +36,7 @@ local function click(mouseButton, shift)
 end
 
 -- The client, as modelled: plain left and right act; a modified click
--- that falls back to target or the menu does nothing, so an empty
+-- that falls back to target or the menu would do nothing, so an empty
 -- modified left click targets by the macro (CurseForge 19.11.2026).
 H.check("left targets", click("LeftButton"), "target")
 H.check("right: the menu", click("RightButton"), "togglemenu")
@@ -71,34 +71,54 @@ RC.Set("general", "click1Shift", "focus")
 H.check("shift-left focuses", cell:GetAttribute("shift-type1"), "focus")
 H.check("the macro cleared", cell:GetAttribute("shift-macrotext1"), nil)
 
--- The menu only on the plain left and right clicks.
+-- The menu on any click (CurseForge 10.12.2026: only the plain right
+-- click opened it).
 H.check("menu on the plain right", RS.Validate(RS.Get("click2"), "menu"), "menu")
 H.check("menu on the plain left", RS.Validate(RS.Get("click1"), "menu"), "menu")
 H.check("menu on shift-right too", RS.Validate(RS.Get("click2Shift"), "menu"), "menu")
-H.check("no menu on shift-left", RS.Validate(RS.Get("click1Shift"), "menu"), nil)
-H.check("no menu on the middle", RS.Validate(RS.Get("click3"), "menu"), nil)
+H.check("menu on shift-left", RS.Validate(RS.Get("click1Shift"), "menu"), "menu")
+H.check("menu on the middle", RS.Validate(RS.Get("click3"), "menu"), "menu")
 H.check("target anywhere", RS.Validate(RS.Get("click4CtrlAlt"), "target"), "target")
 local function kinds(key)
     return table.concat(ns.Raid.SlotKinds(ns.Raid.CLICK_SLOT_BY_KEY[key]), ",")
 end
 H.check("plain left's kinds", kinds("click1"), ",target,focus,assist,menu,spell,item,macro")
-H.check("shift-left's kinds", kinds("click1Shift"), ",target,focus,assist,spell,item,macro")
+H.check("shift-left's kinds", kinds("click1Shift"), ",target,focus,assist,menu,spell,item,macro")
 H.check("ctrl-alt-right's kinds", kinds("click2CtrlAlt"), ",target,focus,assist,menu,spell,item,macro")
 
--- The menu on Ctrl-Alt-right (a CurseForge request): it acts once
--- Blizzard's "Open menu" is moved there; the plain right click is free
--- for a cast.
+-- The menu on Ctrl-Alt-right (a CurseForge request), the plain right
+-- click free for a cast: a click on the cell's menu button, which opens
+-- the menu for the cell's unit without Blizzard's check.
 RC.Set("general", "click2CtrlAlt", "menu")
 RC.Set("general", "click2", "assist")
-H.check("ctrl-alt-right: the menu", cell:GetAttribute("alt-ctrl-type2"), "togglemenu")
+H.check("ctrl-alt-right: a click", cell:GetAttribute("alt-ctrl-type2"), "click")
+local delegate = cell:GetAttribute("alt-ctrl-clickbutton2")
+H.check("on the cell's menu button", delegate, cell.fufMenuButton)
+H.check("the button belongs to the cell", delegate and delegate:GetParent(), cell)
+H.check("it opens the menu", delegate and delegate:GetAttribute("type"), "togglemenu")
+H.check("for its parent's unit", delegate and delegate:GetAttribute("useparent-unit"), true)
+H.check("on the release", delegate and delegate:GetAttribute("useOnKeyDown"), false)
+H.check("never under the mouse", delegate and delegate._mouse, false)
 local function ctrlAlt(mouseButton)
     M.ctrlDown, M.altDown = true, true
     local ran = M.SecureClick(cell, mouseButton)
     M.ctrlDown, M.altDown = false, false
     return ran
 end
-H.check("Blizzard's menu still on the plain right: blocked", ctrlAlt("RightButton"), nil)
+M.menu = nil
+H.check("ctrl-alt-right opens the menu", ctrlAlt("RightButton"), "click")
+H.check("the cell's unit", M.menu and M.menu.contextData.unit, cell:GetAttribute("unit"))
+H.check("the menu's frame is the cell", ns.FrameMenu.Owner(M.menu and M.menu.contextData), cell)
 M.clickBindings[2] = { button = "RightButton", modifiers = 6, type = 3, interaction = 2 }
-H.check("moved: ctrl-alt-right opens the menu", ctrlAlt("RightButton"), "togglemenu")
+M.menu = nil
+H.check("Blizzard's binding moved there: still the menu", ctrlAlt("RightButton"), "click")
+H.checkTrue("opened", M.menu)
+-- One menu button per frame, however often the bindings are written.
+ns.ClickCast.ApplyAll()
+H.check("the same menu button", cell:GetAttribute("alt-ctrl-clickbutton2"), delegate)
+-- Gone with the binding.
+RC.Set("general", "click2CtrlAlt", "")
+H.check("cleared: type", cell:GetAttribute("alt-ctrl-type2"), nil)
+H.check("cleared: button", cell:GetAttribute("alt-ctrl-clickbutton2"), nil)
 H.check("the plain right casts", click("RightButton"), "assist")
 H.check("nothing blocked", #M.blocked, 0)

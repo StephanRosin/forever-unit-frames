@@ -3444,6 +3444,12 @@ local SECURE_ACTIONS = {
     item = function(_, attr) table.insert(M.secureUsed, { "item", attr("item") }) end,
     macro = function(_, attr) table.insert(M.secureUsed, { "macro", attr("macrotext") }) end,
     togglemenu = toggleMenu,
+    -- SECURE_ACTIONS.click: the "clickbutton" frame's Click with the same
+    -- mouse button (an up stroke).
+    click = function(_, attr, mouseButton)
+        local delegate = attr("clickbutton")
+        if type(delegate) == "table" then M.secureStroke(delegate, mouseButton, false) end
+    end,
     -- SECURE_ACTIONS.raidtarget.
     raidtarget = function(_, attr)
         local marker = tonumber(attr("marker"))
@@ -3517,6 +3523,15 @@ local function secureStroke(button, mouseButton, down)
             if v == "" then return nil end
             if v ~= nil then return v end
         end
+        -- useparent-<name>: the parent's value (unit, unitsuffix).
+        local parent = button._attr["useparent-" .. name] and button:GetParent()
+        if parent then
+            local outer = button
+            button = parent
+            local v = attr(name)
+            button = outer
+            return v
+        end
         return nil
     end
     -- SecureButton_GetButtonSuffix.
@@ -3560,12 +3575,13 @@ local function secureStroke(button, mouseButton, down)
     local action = kind and SECURE_ACTIONS[kind]
     if action then
         M.secureDepth = M.secureDepth + 1
-        local ok, err = pcall(action, button, attr)
+        local ok, err = pcall(action, button, attr, mouseButton)
         M.secureDepth = M.secureDepth - 1
         if not ok then error(err, 0) end
     end
     return kind
 end
+M.secureStroke = secureStroke
 -- Secure handlers (SecureHandlerTemplates.xml, SecureHandlers.lua):
 -- SetFrameRef only out of combat (it sets attributes), and a click
 -- template's OnClick runs its "_onclick" snippet in secure code. The

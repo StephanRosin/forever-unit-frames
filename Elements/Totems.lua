@@ -229,15 +229,16 @@ end
 
 -- One slot from the client's data. Returns true (a totem), false (none)
 -- or nil (unknown: the values are secret).
--- Unknown slots show for a shaman only: for everyone else the time left did
--- not hide the empty slots, four black boxes stood until combat ended
--- (Stephan's priest, 09.12.2026). shortcut: a non-shaman's item totem with
--- secret data shows only after combat; revisit if someone misses one.
+-- For everyone but a shaman an unknown slot shows only once it may hold
+-- something (s.touched: it held a totem when last readable, or a totem
+-- event named it): the time left did not hide the empty slots, four
+-- black boxes stood until combat ended (Stephan's priest, 09.12.2026);
+-- showing none hid a hunter's Summon Hawk (CurseForge 10.12.2026).
 local function showSlot(s, shaman)
     local art, slot = s.art, s.slot
     art.sample = nil
     local ok, have, _, start, duration, icon = pcall(GetTotemInfo, slot)
-    if ok and Secrets.IsSecret(have) and not shaman then
+    if ok and Secrets.IsSecret(have) and not shaman and not s.touched then
         AuraButton.Clear(art)
         return nil
     end
@@ -252,8 +253,10 @@ local function showSlot(s, shaman)
     local d = Secrets.Number(duration)
     if not ok or have ~= true or (d ~= nil and d <= 0) then
         AuraButton.Clear(art)
+        s.touched = nil
         return false
     end
+    s.touched = true
     art.icon:SetTexture(icon)
     showDuration(art, slot, start, duration)
     seenBy(art, true)
@@ -309,9 +312,14 @@ local function playerTotems()
     return frame, frame and frame.totems
 end
 
-ns.On("PLAYER_TOTEM_UPDATE", function()
-    local frame = playerTotems()
-    if frame then Totems.Refresh(frame) end
+ns.On("PLAYER_TOTEM_UPDATE", function(_, slot)
+    local frame, t = playerTotems()
+    if not frame then return end
+    slot = Secrets.Number(slot)
+    for _, s in ipairs(t and t.slots or {}) do
+        if s.slot == slot then s.touched = true end
+    end
+    Totems.Refresh(frame)
 end)
 
 -- Usually fires before lockdown takes effect (Options/TestMode.lua relies

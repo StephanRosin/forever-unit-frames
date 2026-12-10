@@ -18,7 +18,7 @@ local Raid, L = ns.Raid, ns.L
 
 -- The attributes a slot may set, beside its type.
 local VALUE_ATTRIBUTE = { spell = "spell", item = "item", macro = "macrotext" }
-local ATTRIBUTES = { "type", "spell", "item", "macrotext" }
+local ATTRIBUTES = { "type", "spell", "item", "macrotext", "clickbutton" }
 -- The client's action types (SECURE_ACTIONS) per kind.
 local ACTION_TYPE = { target = "target", focus = "focus", assist = "assist", menu = "togglemenu", spell = "spell",
     item = "item", macro = "macro" }
@@ -230,6 +230,32 @@ end
 -- a slot's interaction): the clicked cell is the one under the mouse.
 ClickCast.TARGET_MACRO = "/target [@mouseover]"
 
+-- The menu on a click Blizzard's click bindings would stop (any but the
+-- plain left and right): a "click" on the frame's menu button, a child
+-- SecureActionButton that opens the menu for its parent's unit and knows
+-- no such check. Stands for that button in a plan; write() puts in the
+-- frame's own.
+ClickCast.MENU_BUTTON = "menuButton"
+
+local function menuButton(frame)
+    if frame.fufMenuButton then return frame.fufMenuButton end
+    local b = CreateFrame("Button", nil, frame, "SecureActionButtonTemplate")
+    b:SetAttribute("type", "togglemenu")
+    b:SetAttribute("useparent-unit", true)
+    b:SetAttribute("useparent-unitsuffix", true)
+    -- Click() is a release: with the key-down CVar on it would do nothing.
+    b:SetAttribute("useOnKeyDown", false)
+    b:EnableMouse(false)
+    b:SetSize(1, 1)
+    b:SetPoint("CENTER")
+    b:SetAlpha(0)
+    -- Our menu entries ask the menu's owner (FrameMenu.Owner).
+    b.menuFor = frame
+    frame.fufMenuButton = b
+    return b
+end
+ClickCast.MenuButton = menuButton
+
 -- One slot's attribute values: { attribute = value } (nothing for a
 -- binding that does nothing, a kind without its value included).
 local function slotAttributes(slot, binding)
@@ -237,6 +263,9 @@ local function slotAttributes(slot, binding)
     if not kind or kind == "" then return {} end
     if kind == "target" and not slot.interaction then
         return { type = ACTION_TYPE.macro, macrotext = ClickCast.TARGET_MACRO }
+    end
+    if kind == "menu" and not slot.interaction then
+        return { type = "click", clickbutton = ClickCast.MENU_BUTTON }
     end
     local attr = VALUE_ATTRIBUTE[kind]
     if attr then
@@ -268,6 +297,8 @@ function ClickCast.Plan(values, xml)
         -- "*type"; a "target" there needs Blizzard's interaction binding,
         -- which only the plain click has: so it targets by the macro
         -- (CurseForge 19.11.2026: Shift/Ctrl/Alt-click did not target).
+        -- The menu does not follow: Shift-right over the auras is the
+        -- blocklist's own menu (Elements/AuraBlockMenu.lua).
         if not xml and binding == "" and slot.prefix ~= "*" and bindingOf("click" .. slot.button) == "target" then
             binding = "target"
         end
@@ -346,6 +377,7 @@ local function write(frame, values, defaults)
         end
     end
     for name, value in pairs(values) do
+        if value == ClickCast.MENU_BUTTON and name:find("clickbutton", 1, true) then value = menuButton(frame) end
         frame:SetAttribute(name, value)
         touched[name] = true
     end

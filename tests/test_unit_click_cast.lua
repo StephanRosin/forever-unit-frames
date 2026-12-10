@@ -58,6 +58,24 @@ end
 RC.Set("general", "click1Ctrl", "assist")
 M.RunTimers()
 for _, key in ipairs(ALL) do H.check(key .. ": the binding", frameOf(key):GetAttribute("ctrl-type1"), "assist") end
+
+-- The menu on Ctrl-right (CurseForge 10.12.2026: only the plain right
+-- click opened it): the frame's menu button opens the frame's menu, our
+-- "Edit Frame" included.
+RC.Set("general", "click2Ctrl", "menu")
+M.RunTimers()
+for _, key in ipairs({ "player", "party" }) do
+    local f = frameOf(key)
+    M.menu = nil
+    M.ctrlDown = true
+    H.check(key .. ": ctrl-right a click", M.SecureClick(f, "RightButton"), "click")
+    M.ctrlDown = false
+    H.check(key .. ": the frame's unit menu", M.menu and M.menu.contextData.unit, f:GetAttribute("unit"))
+    local last = M.menu and M.menu.elements[#M.menu.elements]
+    H.check(key .. ": Edit Frame there too", last and last.text, L.MENU_EDIT_FRAME)
+end
+RC.Set("general", "click2Ctrl", "")
+M.RunTimers()
 -- Off on General: every frame back to its own attributes.
 C.Set("general", "clickCast", false)
 M.RunTimers()
