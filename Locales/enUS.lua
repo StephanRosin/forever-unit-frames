@@ -1868,6 +1868,9 @@ L.NEWS_0_83_0_PARTY = "Party frames get the same healer helpers: your HoTs on th
 L.NEWS_0_83_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when the raid size changes in a big raid."
 L.NEWS_0_84_0_GOLD = "Options: the unit and raid windows, What's New and the raid wizard in the golden Forever style, with icons and tabs."
 L.NEWS_0_84_0_DRAG = "Options: the windows also move by their gold frame, not only by the title bar."
+L.NEWS_0_85_0_CLASSIC2 = "New theme Classic 2.0: the golden look of the new options windows on your frames, with slate, hammered gold frames and ornate corners."
+L.NEWS_0_85_0_BACK = "Try it now, or pick it later under General > Theme. You can switch back any time."
+L.NEWS_TRY_CLASSIC2 = "Try Classic 2.0"
 L.NEWS_OPEN_WIZARD = "Open the wizard"
 L.NEWS_OPEN_THEME = "Open the theme"
 

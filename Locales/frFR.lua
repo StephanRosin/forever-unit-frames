@@ -1839,6 +1839,9 @@ L.NEWS_0_83_0_PARTY = "Les cadres de groupe reçoivent les mêmes aides aux soig
 L.NEWS_0_83_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » quand la taille d'un grand raid change."
 L.NEWS_0_84_0_GOLD = "Options : fenêtres des unités et du raid, Nouveautés et assistant de raid dans le style doré Forever, avec icônes et onglets."
 L.NEWS_0_84_0_DRAG = "Options : les fenêtres se déplacent aussi par leur cadre doré, pas seulement par la barre de titre."
+L.NEWS_0_85_0_CLASSIC2 = "Nouveau thème Classique 2.0 : le style doré des nouvelles fenêtres d’options sur vos cadres, avec ardoise, cadres en or martelé et coins ornés."
+L.NEWS_0_85_0_BACK = "Essayez-le maintenant ou choisissez-le plus tard dans Général > Thème. Vous pouvez revenir en arrière à tout moment."
+L.NEWS_TRY_CLASSIC2 = "Essayer Classique 2.0"
 L.NEWS_OPEN_WIZARD = "Ouvrir l'assistant"
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
 

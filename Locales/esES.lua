@@ -1840,6 +1840,9 @@ L.NEWS_0_83_0_PARTY = "Los marcos de grupo reciben las mismas ayudas para sanado
 L.NEWS_0_83_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al cambiar el tamaño de una banda grande."
 L.NEWS_0_84_0_GOLD = "Opciones: las ventanas de unidades y de banda, Novedades y el asistente de banda con el estilo dorado de Forever, con iconos y pestañas."
 L.NEWS_0_84_0_DRAG = "Opciones: las ventanas también se mueven por su marco dorado, no solo por la barra de título."
+L.NEWS_0_85_0_CLASSIC2 = "Nuevo tema Clásico 2.0: el aspecto dorado de las nuevas ventanas de opciones en tus marcos, con pizarra, marcos de oro martillado y esquinas ornamentadas."
+L.NEWS_0_85_0_BACK = "Pruébalo ahora o elígelo más tarde en General > Tema. Puedes volver cuando quieras."
+L.NEWS_TRY_CLASSIC2 = "Probar Clásico 2.0"
 L.NEWS_OPEN_WIZARD = "Abrir el asistente"
 L.NEWS_OPEN_THEME = "Abrir el tema"
 

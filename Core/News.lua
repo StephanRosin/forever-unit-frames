@@ -276,6 +276,16 @@ News.ENTRIES = {
     ["0.83.1"] = {
         lines = { "NEWS_0_83_1_TIMEOUT" },
     },
+    -- The new theme Classic 2.0: the button switches to it (through the hub
+    -- when the hub sets this addon's theme).
+    ["0.85.0"] = {
+        announce = true,
+        lines = { "NEWS_0_85_0_CLASSIC2", "NEWS_0_85_0_BACK" },
+        action = { text = "NEWS_TRY_CLASSIC2", run = function()
+            if ns.Themes.FollowsHub() then return ns.Themes.Hub().OpenOptions() end
+            ns.Themes.Switch("CLASSIC2")
+        end },
+    },
     ["0.84.0"] = {
         lines = { "NEWS_0_84_0_GOLD", "NEWS_0_84_0_DRAG" },
     },
