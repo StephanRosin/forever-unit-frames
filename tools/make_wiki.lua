@@ -780,13 +780,14 @@ do
             .. " shown (otherwise it waits for the next time). **Setup wizard** (**Open…**), the first row of the"
             .. " General tab and a row on the Profiles page, opens it at any time (not in combat). Its steps: your"
             .. " role template (suggested from your specialization's role, else your assigned role, else your class),"
-            .. " the layout (grouping, groups side by side or stacked, cell size), healing and warnings (the debuff"
+            .. " the layout (grouping, groups side by side or stacked, cell size), the indicators (your heals over"
+            .. " time on empty corners; a corner in use keeps its spells), healing and warnings (the debuff"
             .. " row, your HoTs on the health bar, the low mana warning), click-casting (a preset below: only empty"
             .. " slots are filled, a spell bound already is not bound again, a slot in use shows what it keeps; and"
             .. " the binding card), a look, which raid sizes, and a summary. A class without a preset skips the"
-            .. " click-casting step.", "",
-        "For untouched raid settings the wizard suggests: the role, the debuff row (boss and crowd control"
-            .. " first), every empty slot of the preset ticked, the binding card, all sizes. Once you have changed"
+            .. " click-casting step, a class without a heal over time the indicators step.", "",
+        "For untouched raid settings the wizard suggests the role and all sizes; with a healer or dispel role"
+            .. " also every empty slot of the preset, the corners and the binding card, ticked. Once you have changed"
             .. " anything, every choice starts at **Keep** (with what you have now), nothing is ticked, and the"
             .. " size you edit is picked. **Apply** sets all of it as one change, which **Undo** takes back."
             .. " Nothing is set or bound before Apply.", "",

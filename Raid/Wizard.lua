@@ -25,8 +25,11 @@ local Presets, Schema, RaidSettings = ns.RaidClickPresets, ns.RaidSchema, ns.Rai
 
 local WINDOW_NAME = "ForeverUnitFramesRaidWizard"
 local WIDTH, HEIGHT, TITLE_SIZE, INSET, GAP, BUTTON_W = 580, 500, 14, 16, 8, 110
-local TEXT_H, MAX_CLICKS = 48, 8
-Wizard.STEPS = { "role", "layout", "healing", "clicks", "look", "sizes", "summary" }
+local TEXT_H, MAX_CLICKS, MAX_CORNERS = 48, 8, 5
+Wizard.STEPS = { "role", "layout", "indicators", "healing", "clicks", "look", "sizes", "summary" }
+-- Roles whose click and corner suggestions start ticked (untouched
+-- profile only).
+local HEALING_ROLES = { healer = true, dispel = true }
 local KEEP = "KEEP"
 
 -- The layout and healing step's choices: a setting each (or a pick that
@@ -79,19 +82,47 @@ local function resetChoices()
     for _, list in pairs(Wizard.PICKS) do
         for _, pick in ipairs(list) do choice.picks[pick.id] = KEEP end
     end
-    if fresh then choice.picks.debuffs = "PRIORITY" end
-    -- An untouched profile: the preset's empty slots ticked (listed, to
-    -- untick); else none.
-    if fresh then
-        for _, pair in ipairs((Presets.Plan(choice.preset))) do choice.ticked[pair[1]] = true end
+    Wizard.DefaultTicks()
+end
+
+-- An untouched profile and a healing role: the preset's empty slots and
+-- the HoT corners ticked (listed, to untick); else none. Again when the
+-- role or the preset changes.
+function Wizard.DefaultTicks()
+    choice.ticked, choice.corners = {}, {}
+    if not (Wizard.Untouched() and HEALING_ROLES[choice.role]) then return end
+    for _, pair in ipairs((Presets.Plan(choice.preset))) do choice.ticked[pair[1]] = true end
+    for _, c in ipairs(Wizard.Corners()) do
+        if not c.taken then choice.corners[c.key] = true end
     end
 end
 
--- The steps for this class: click-casting only with a preset for it.
+-- The class's HoTs the spell book knows, one corner each (Raid/
+-- TemplateData.lua): { key ("indicatorTopLeft"), spell, ids, taken (the
+-- corner's spells in the size edited, when it has any) }.
+function Wizard.Corners()
+    local list = {}
+    for _, hot in ipairs(Templates.HOTS[Templates.PlayerClass()] or {}) do
+        local ids = Templates.SpellIDs(hot.spell)
+        if ids then
+            local key = "indicator" .. hot.indicator
+            local now = RaidConfig.Get(Raid.Scope(choice.size or ns.RaidOptions.Size()), key .. "Spells")
+            list[#list + 1] = { key = key, spell = hot.spell, ids = ids, taken = now ~= "" and now or nil }
+        end
+    end
+    return list
+end
+
+-- The choices so far (tests read them).
+function Wizard.Choice() return choice end
+
+-- The steps for this class: click-casting only with a preset for it,
+-- the corners only with a HoT it knows.
 function Wizard.Steps()
     local list = {}
     for _, id in ipairs(Wizard.STEPS) do
-        if id ~= "clicks" or #Presets.For() > 0 then list[#list + 1] = id end
+        local skip = (id == "clicks" and #Presets.For() == 0) or (id == "indicators" and #Wizard.Corners() == 0)
+        if not skip then list[#list + 1] = id end
     end
     return list
 end
@@ -109,8 +140,8 @@ end
 -- The preset's plan: { key, binding } for the empty slots, and the taken
 -- slots ({ key }).
 local function plan()
-    local list, taken = Presets.Plan(choice.preset)
-    return list, taken
+    local list, taken, _, bound = Presets.Plan(choice.preset)
+    return list, taken, bound
 end
 
 local function tickedBindings()
@@ -135,6 +166,22 @@ local function pickChanges()
     return changes
 end
 
+-- The ticked corners, per size, where the corner is still empty there.
+local function cornerChanges()
+    local changes = {}
+    for _, size in ipairs(sizes()) do
+        local scope, values = Raid.Scope(size), {}
+        for _, c in ipairs(Wizard.Corners()) do
+            if choice.corners[c.key] and RaidConfig.Get(scope, c.key .. "Spells") == "" then
+                values[#values + 1] = { c.key .. "Spells", c.ids }
+                values[#values + 1] = { c.key .. "Own", true }
+            end
+        end
+        if #values > 0 then changes[#changes + 1] = { scope = scope, values = values } end
+    end
+    return changes
+end
+
 local function clickChanges()
     local values = tickedBindings()
     if choice.card and RaidConfig.Get("general", "clickCard") ~= true then values[#values + 1] = { "clickCard", true } end
@@ -154,6 +201,7 @@ function Wizard.Changes()
         end
     end
     parts[#parts + 1] = pickChanges()
+    parts[#parts + 1] = cornerChanges()
     parts[#parts + 1] = clickChanges()
     return Templates.Merge(parts)
 end
@@ -209,6 +257,17 @@ function Wizard.SummaryLines()
         lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_SETTINGS:format(sizesText())
         for _, line in ipairs(picked) do lines[#lines + 1] = INDENT .. line end
     end
+    local corners = {}
+    for _, c in ipairs(Wizard.Corners()) do
+        if choice.corners[c.key] and not c.taken then
+            corners[#corners + 1] = INDENT .. L.RAID_WIZARD_SUMMARY_CLICK:format(Schema.SectionTitle(c.key),
+                ns.ClickCast.SpellName(c.spell) or tostring(c.spell))
+        end
+    end
+    if #corners > 0 then
+        lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_CORNERS:format(sizesText())
+        for _, line in ipairs(corners) do lines[#lines + 1] = line end
+    end
     local clicks = tickedBindings()
     if #clicks > 0 then
         lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_CLICKS:format(#clicks)
@@ -250,7 +309,10 @@ local function pickerPage(page, label, list, field)
         label = label,
         items = function() return templateItems(list) end,
         get = function() return choice[field] end,
-        set = function(v) choice[field] = v end,
+        set = function(v)
+            choice[field] = v
+            if field == "role" then Wizard.DefaultTicks() end
+        end,
     })
     placeRow(row, page, 1)
     return row
@@ -291,6 +353,46 @@ local function picksPage(page, step)
     return rows
 end
 
+-- The corner step: a row per HoT, ticked to put it on its corner; a
+-- corner in use shows what it keeps, without a box.
+local function cornerRows(page)
+    local rows = {}
+    for i = 1, MAX_CORNERS do
+        local row
+        row = Widgets.Checkbox(page, {
+            label = "",
+            get = function() return row.corner ~= nil and not row.corner.taken and choice.corners[row.corner.key] == true end,
+            set = function(on) choice.corners[row.corner.key] = on end,
+        })
+        row.spell = Style.Text(row, 12, "text")
+        row.spell:SetPoint("LEFT", row.box, "RIGHT", GAP, 0)
+        placeRow(row, page, i)
+        rows[i] = row
+    end
+    return rows
+end
+
+local function spellsText(list)
+    local ids = Raid.SpellList(list) or {}
+    return ids[1] and ns.ClickCast.SpellName(ids[1]) or list
+end
+
+local function renderCorners()
+    local list = Wizard.Corners()
+    for i, row in ipairs(Wizard.cornerRows) do
+        local c = list[i]
+        row.corner = c
+        row:SetShown(c ~= nil)
+        if c then
+            row:SetLabel(Schema.SectionTitle(c.key))
+            local name = ns.ClickCast.SpellName(c.spell) or tostring(c.spell)
+            row.spell:SetText(c.taken and L.RAID_WIZARD_TAKEN:format(spellsText(c.taken)) or name)
+            row:SetEnabled(not c.taken)
+            row:Refresh()
+        end
+    end
+end
+
 -- The click step: the preset, a row per slot it fills (ticked to bind) or
 -- leaves (taken: what it keeps, no box), the binding card.
 local function clickRows(page)
@@ -299,10 +401,10 @@ local function clickRows(page)
         items = function() return Presets.For() end,
         get = function() return choice.preset end,
         set = function(v)
-            choice.preset, choice.ticked = v, {}
-            if Wizard.Untouched() then
-                for _, pair in ipairs((plan())) do choice.ticked[pair[1]] = true end
-            end
+            choice.preset = v
+            local corners = choice.corners
+            Wizard.DefaultTicks()
+            choice.corners = corners
             Wizard.Render()
         end,
     })
@@ -330,7 +432,7 @@ local function clickRows(page)
 end
 
 local function renderClicks()
-    local list, taken = plan()
+    local list, taken, bound = plan()
     local shown = {}
     for _, pair in ipairs(list) do shown[#shown + 1] = { slot = pair[1], binding = pair[2] } end
     for _, key in ipairs(taken) do
@@ -354,7 +456,7 @@ local function renderClicks()
     placeRow(Wizard.cardBox, Wizard.pages.clicks, math.min(#shown, MAX_CLICKS) + 2)
     Wizard.cardBox:Refresh()
     local text = L.RAID_WIZARD_TEXT_clicks
-    if #list == 0 then text = #taken > 0 and L.RAID_WIZARD_TEXT_NO_CLICKS or L.RAID_WIZARD_TEXT_NO_SPELLS end
+    if #list == 0 then text = (#taken > 0 or #bound > 0) and L.RAID_WIZARD_TEXT_NO_CLICKS or L.RAID_WIZARD_TEXT_NO_SPELLS end
     Wizard.texts.clicks:SetText(text)
 end
 
@@ -368,6 +470,8 @@ local function renderStep()
         Wizard.texts.role:SetText(L.RAID_WIZARD_TEXT_role:format(L["RAID_TEMPLATE_" .. Templates.SuggestRole()]))
     elseif step == "clicks" then
         renderClicks()
+    elseif step == "indicators" then
+        renderCorners()
     elseif step == "summary" then
         Wizard.summary:SetText(table.concat(Wizard.SummaryLines(), "\n"))
     end
@@ -454,6 +558,8 @@ local function createPages(body)
     Wizard.texts.look:SetText(L.RAID_WIZARD_TEXT_look)
     Wizard.texts.layout:SetText(L.RAID_WIZARD_TEXT_layout)
     Wizard.texts.healing:SetText(L.RAID_WIZARD_TEXT_healing)
+    Wizard.texts.indicators:SetText(L.RAID_WIZARD_TEXT_indicators)
+    Wizard.cornerRows = cornerRows(Wizard.pages.indicators)
     Wizard.pickRows = { layout = picksPage(Wizard.pages.layout, "layout"),
         healing = picksPage(Wizard.pages.healing, "healing") }
     Wizard.texts.sizes:SetText(L.RAID_WIZARD_TEXT_sizes)

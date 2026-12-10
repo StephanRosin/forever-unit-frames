@@ -1,24 +1,25 @@
 local _, ns = ...
 
--- Your HoTs' healing still to come (hotPrediction), as a segment on a raid
--- cell's health bar right after the incoming heals. The client's heal
--- prediction leaves HoTs out, and other members' auras are secret in
--- combat, so the addon keeps its own record of what you cast:
--- * who: the raid cell under the mouse when the cast is sent (a click on
---   it, or a key over it) names the unit; otherwise the target name of
---   UNIT_SPELLCAST_SENT, when it is readable, matched to the group's names
---   (learned out of combat). UNIT_SPELLCAST_SUCCEEDED starts the HoT.
--- * how much: out of combat your own HoT's aura is readable: the heal per
---   tick (your +healing included) comes from its points, or else from its
---   tooltip's line with two numbers, one of them the tick's seconds (no
---   words read: any language). Learned per rank, kept per character
+-- hotPrediction: on a raid cell's health bar, right after the incoming
+-- heals, a segment for the healing that the player's own heal-over-time
+-- spells will still do. The client's prediction counts cast heals only,
+-- and a member's auras cannot be read in combat; so each own HoT cast is
+-- noted here when it lands:
+-- * on whom: the target name UNIT_SPELLCAST_SENT gives, when readable,
+--   looked up in the roster read out of combat; when it is secret or
+--   empty, the raid cell the mouse is over at that moment (a click on it,
+--   or a key over it). UNIT_SPELLCAST_SUCCEEDED starts the HoT.
+-- * how much per tick: out of combat the player's own aura can be read.
+--   Its tooltip holds a line with exactly two numbers, one of them the
+--   tick's seconds (no words read: any language), the other the heal with
+--   +healing included; the aura's points are the fallback. Learned per rank, kept per character
 --   (ForeverUnitFramesDB.raidHotAmounts), again with every cast out of
 --   combat; new gear forgets it (+healing may differ). A rank never seen
 --   out of combat shows nothing: no guessing.
 -- * how long: from the cast, ticking every PERIOD seconds of the spell.
 --   shortcut: a HoT dispelled or overwritten by another healer's in combat
 --   is not seen (its aura is secret); it stays until its time is up or the
---   unit dies. A roster change moves the HoTs to their owner's new unit by
+--   unit dies. A roster change moves the HoTs to their target's new unit by
 --   name (out of combat; in combat once it ends).
 -- The segment is a status bar on the same scale as the incoming heals (0 ..
 -- maximum health, which may be secret): only our own number is set as its
@@ -41,9 +42,9 @@ Hots.LEVELS = 3
 
 local active = {}   -- unit -> { [spellID] = { start, expires, tick, period } }
 local casts = {}    -- castGUID -> unit, the last cast sent only
-local owner = {}    -- unit -> the name it had when the HoT started
-local byName, nameOf = {}, {}  -- the group's names <-> units, out of combat
-local enteredAt = 0 -- the last loading screen's end
+local hotTarget = {}    -- unit -> the name it had when the HoT started
+local rosterUnit, rosterName = {}, {}  -- name -> unit, unit -> name (read out of combat)
+local loadedAt = 0 -- when the world last finished loading
 local ticker
 
 -- The periods by the client's spell name (the player's language), read
@@ -91,6 +92,11 @@ function Hots.Build(frame)
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(0)
     frame.raidHots = bar
+    -- Rounded with the frame, as the heal bars (Elements/HealPrediction.lua).
+    ns.Corners.Add(frame, function()
+        if frame.healBeyond then return nil end
+        return bar:GetStatusBarTexture()
+    end)
 end
 
 function Hots.Style(frame)
@@ -164,7 +170,7 @@ end
 
 local function begin(unit, spellID, start, known, period)
     active[unit] = active[unit] or {}
-    owner[unit] = nameOf[unit]
+    hotTarget[unit] = rosterName[unit]
     active[unit][spellID] = { start = start, expires = start + known.duration, tick = known.tick, period = period }
     startTicker()
     redraw(unit)
@@ -173,7 +179,7 @@ end
 -- Out of combat: the heal per tick and the duration of your HoT on unit,
 -- read from its aura, for that rank.
 -- The plain numbers in a text ("1,234" read as 1234).
-local function numbersIn(text)
+local function digitsOf(text)
     local list = {}
     for digits in text:gsub("(%d)[,.](%d%d%d)", "%1%2"):gmatch("%d+") do list[#list + 1] = tonumber(digits) end
     return list
@@ -184,7 +190,7 @@ end
 function Hots.TickFromLines(lines, period)
     for _, line in ipairs(lines or {}) do
         local text = Secrets.Plain(line.leftText, "string")
-        local n = text and numbersIn(text) or {}
+        local n = text and digitsOf(text) or {}
         if #n == 2 and (n[1] == period or n[2] == period) then
             return n[1] == period and n[2] or n[1]
         end
@@ -192,15 +198,20 @@ function Hots.TickFromLines(lines, period)
     return nil
 end
 
+-- The tooltip first (it says the heal per tick, as the player sees it);
+-- the aura's first positive point otherwise.
 local function tickOf(unit, aura, period)
+    local id = Secrets.Number(aura.auraInstanceID)
+    if id and C_TooltipInfo and C_TooltipInfo.GetUnitBuffByAuraInstanceID then
+        local ok, tip = pcall(C_TooltipInfo.GetUnitBuffByAuraInstanceID, unit, id)
+        local tick = ok and type(tip) == "table" and Hots.TickFromLines(tip.lines, period) or nil
+        if tick then return tick end
+    end
     for _, v in ipairs(type(aura.points) == "table" and aura.points or {}) do
         local n = Secrets.Number(v)
         if n and n > 0 then return n end
     end
-    local id = Secrets.Number(aura.auraInstanceID)
-    if not (id and C_TooltipInfo and C_TooltipInfo.GetUnitBuffByAuraInstanceID) then return nil end
-    local ok, tip = pcall(C_TooltipInfo.GetUnitBuffByAuraInstanceID, unit, id)
-    return ok and type(tip) == "table" and Hots.TickFromLines(tip.lines, period) or nil
+    return nil
 end
 
 local function learn(unit, spellID, name, period, start)
@@ -234,9 +245,15 @@ end
 
 ns.On("UNIT_SPELLCAST_SENT", function(_, unit, name, castGUID)
     if unit ~= "player" then return end
-    local guid, target = Secrets.Plain(castGUID, "string"), Hots.UnitUnderMouse()
+    local guid, target = Secrets.Plain(castGUID, "string"), nil
+    -- The cast's own target decides; the hovered cell only when it is not
+    -- readable (a target on the bar while the mouse rests elsewhere).
     name = Secrets.Plain(name, "string")
-    if not target and name then target = byName[name] or byName[name:match("^[^-]+") or ""] end
+    if name and name ~= "" then
+        target = rosterUnit[name] or rosterUnit[name:match("^[^-]+") or ""]
+    else
+        target = Hots.UnitUnderMouse()
+    end
     -- One cast at a time: a cast that never succeeded is forgotten here.
     casts = {}
     if guid and target then casts[guid] = target end
@@ -250,31 +267,36 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, castGUID, spellID)
     if target and id then Hots.Start(target, id, GetTime()) end
 end)
 
--- The group's names, out of combat.
-local function learnNames()
+-- The roster's names, out of combat: in a raid by raid token (the player
+-- too: the cells show raidN), in a party the player and party1-4.
+local function readRoster()
     if InCombatLockdown() then return end
-    byName, nameOf = {}, {}
-    local units = { "player" }
-    local prefix, count = IsInRaid() and "raid" or "party", IsInRaid() and 40 or 4
-    for i = 1, count do units[#units + 1] = prefix .. i end
+    rosterUnit, rosterName = {}, {}
+    local units = {}
+    if IsInRaid() then
+        for i = 1, 40 do units[i] = "raid" .. i end
+    else
+        units[1] = "player"
+        for i = 1, 4 do units[i + 1] = "party" .. i end
+    end
     for _, u in ipairs(units) do
         local n = Secrets.Plain(Secrets.Call(UnitName, u), "string")
         if n then
-            byName[n] = byName[n] or u
-            nameOf[u] = n
+            rosterUnit[n] = rosterUnit[n] or u
+            rosterName[u] = n
         end
     end
 end
 
--- Each HoT to its owner's unit now (by name); out of combat.
+-- Each HoT to its target's unit now (by name); out of combat.
 function Hots.Remap()
     if InCombatLockdown() then return end
-    learnNames()
-    local old, oldOwner = active, owner
-    active, owner = {}, {}
+    readRoster()
+    local old, oldTargets = active, hotTarget
+    active, hotTarget = {}, {}
     for unit, list in pairs(old) do
-        local now = oldOwner[unit] and byName[oldOwner[unit]]
-        if now then active[now], owner[now] = list, oldOwner[unit] end
+        local now = oldTargets[unit] and rosterUnit[oldTargets[unit]]
+        if now then active[now], hotTarget[now] = list, oldTargets[unit] end
     end
     redraw()
 end
@@ -289,14 +311,14 @@ end)
 ns.On("GROUP_ROSTER_UPDATE", Hots.Remap)
 ns.On("PLAYER_REGEN_ENABLED", Hots.Remap)
 ns.On("PLAYER_ENTERING_WORLD", function()
-    enteredAt = GetTime()
-    learnNames()
+    loadedAt = GetTime()
+    readRoster()
 end)
 -- New gear may change +healing: learned again with the next cast out of
 -- combat. The client reports gear during a loading screen too: not then.
 Hots.GEAR_GRACE = 5
 ns.On("PLAYER_EQUIPMENT_CHANGED", function()
-    if GetTime() - enteredAt < Hots.GEAR_GRACE then return end
+    if GetTime() - loadedAt < Hots.GEAR_GRACE then return end
     local t = learnedTable()
     for id in pairs(t) do t[id] = nil end
 end)

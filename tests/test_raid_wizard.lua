@@ -59,9 +59,14 @@ RO.Open(20, "profiles")
 click(ns.RaidTemplatesPage.wizardButton)
 H.check("the Profiles page's button opens it", W.IsOpen(), true)
 H.check("first step", W.step, 1)
-H.check("a priest: seven steps", #W.Steps(), 7)
-H.check("heading", W.frame.heading:GetText(), L.RAID_WIZARD_STEP:format(1, 7, L.RAID_WIZARD_STEP_role))
+H.check("a priest: eight steps", #W.Steps(), 8)
+H.check("heading", W.frame.heading:GetText(), L.RAID_WIZARD_STEP:format(1, 8, L.RAID_WIZARD_STEP_role))
 H.check("suggested role", W.rolePicker.button.text:GetText(), "Role: Healer")
+-- Not a healer: nothing ticked; a healer again: ticked again.
+pick(W.rolePicker, "Role: DPS")
+H.check("dps: no corner ticked", next(W.Choice().corners), nil)
+pick(W.rolePicker, "Role: Healer")
+H.check("healer: corner ticked", W.Choice().corners.indicatorTopLeft, true)
 H.check("the text names the role alone", W.texts.role:GetText(), L.RAID_WIZARD_TEXT_role:format("Healer"))
 H.check("no back on the first step", W.backButton:IsEnabled(), false)
 H.check("no apply before the summary", W.applyButton:IsShown(), false)
@@ -71,10 +76,20 @@ H.check("layout step", W.Current(), "layout")
 H.check("grouping kept", W.pickRows.layout.groupBy.button.text:GetText(), L.RAID_WIZARD_KEEP_NOW:format("Group"))
 H.check("size kept", W.pickRows.layout.cellSize.button.text:GetText(), L.RAID_WIZARD_KEEP_NOW:format("88 × 40"))
 pick(W.pickRows.layout.groupBy, "Role")
--- Step 3: healing; the debuff row suggested on an untouched profile.
+-- Step 3: the corners, for the HoTs the book knows: Renew, ticked (a
+-- healer on an untouched profile).
+click(W.nextButton)
+H.check("indicators step", W.Current(), "indicators")
+H.check("one HoT known", W.cornerRows[1]:IsShown() and not W.cornerRows[2]:IsShown(), true)
+H.check("its corner", W.cornerRows[1].label:GetText(), "Top left corner")
+H.check("its spell", W.cornerRows[1].spell:GetText(), "Renew")
+H.check("ticked", W.cornerRows[1].box:GetChecked(), true)
+-- Step 4: healing; every pick starts at keep (the role template decides).
 click(W.nextButton)
 H.check("healing step", W.Current(), "healing")
-H.check("debuffs suggested", W.pickRows.healing.debuffs.button.text:GetText(), "Boss and crowd control first")
+H.check("debuffs kept", W.pickRows.healing.debuffs.button.text:GetText(),
+    L.RAID_WIZARD_KEEP_NOW:format(L.RAID_WIZARD_VALUE_OFF))
+pick(W.pickRows.healing.debuffs, "Boss and crowd control first")
 H.check("HoTs kept (on)", W.pickRows.healing.hotPrediction.button.text:GetText(),
     L.RAID_WIZARD_KEEP_NOW:format(L.RAID_WIZARD_VALUE_ON))
 pick(W.pickRows.healing.lowManaWarn, L.RAID_WIZARD_VALUE_OFF)
@@ -110,6 +125,8 @@ H.check("summary", W.summary:GetText(), table.concat({
     "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format(L.RAID_WIZARD_PICK_groupBy, "Role"),
     "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format(L.RAID_WIZARD_PICK_debuffs, "Boss and crowd control first"),
     "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format(L.RAID_WIZARD_PICK_lowManaWarn, L.RAID_WIZARD_VALUE_OFF),
+    L.RAID_WIZARD_SUMMARY_CORNERS:format("20 players"),
+    "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format("Top left corner", "Renew"),
     L.RAID_WIZARD_SUMMARY_CLICKS:format(2),
     "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format("Left button, Shift-click", "Cast a spell: Flash Heal"),
     "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format("Right button, Alt-click", "Cast a spell: Dispel Magic"),
@@ -139,6 +156,7 @@ H.check("unticked binding left", RC.Get("general", "click2Shift"), "")
 H.check("ticked dispel", RC.Get("general", "click2Alt"), "spell:Dispel Magic")
 H.check("left click still targets", RC.Get("general", "click1"), "target")
 H.check("card on", RC.Get("general", "clickCard"), true)
+H.checkTrue("Renew on its corner", RC.Get("r20", "indicatorTopLeftSpells") ~= "")
 -- One change: the Templates section's Undo takes all of it back.
 local P = ns.RaidTemplatesPage
 H.check("undo offered in the Templates section", P.undoButton:IsEnabled(), true)
@@ -153,9 +171,13 @@ H.check("card undone", RC.Get("general", "clickCard"), false)
 -- Changed now: everything starts at keep, nothing ticked; a taken slot
 -- shows what it keeps.
 RC.Set("general", "click1Shift", "spell:Renew")
+RC.Set("r20", "indicatorTopLeftSpells", "17")
 click(ns.RaidTemplatesPage.wizardButton)
 H.check("touched: role kept", W.rolePicker.button.text:GetText(), L.RAID_WIZARD_KEEP)
 click(W.nextButton)
+click(W.nextButton)
+H.check("corner in use: kept", W.cornerRows[1].spell:GetText(), L.RAID_WIZARD_TAKEN:format("Power Word: Shield"))
+H.check("corner in use: no box", W.cornerRows[1].box:IsEnabled(), false)
 click(W.nextButton)
 H.check("touched: debuffs kept", W.pickRows.healing.debuffs.button.text:GetText(),
     L.RAID_WIZARD_KEEP_NOW:format(L.RAID_WIZARD_VALUE_OFF))
@@ -183,7 +205,7 @@ RO.Close()
 
 -- A class without presets: no click step.
 M.units.player.class = "WARRIOR"
-H.check("warrior: six steps", #W.Steps(), 6)
+H.check("warrior: six steps (no corners, no clicks)", #W.Steps(), 6)
 M.units.player.class = "PRIEST"
 
 -- A character who changed anything: never by itself.

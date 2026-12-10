@@ -7,12 +7,14 @@ M.units.player = { name = "Me", class = "PRIEST", isPlayer = true, health = 100,
 M.FireEvent("ADDON_LOADED", "ForeverUnitFrames")
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
-M.SetRaidRoster({ { name = "Ann", class = "WARRIOR", subgroup = 1 }, { name = "Bob", class = "MAGE", subgroup = 1 } })
+M.SetRaidRoster({ { name = "Ann", class = "WARRIOR", subgroup = 1 }, { name = "Bob", class = "MAGE", subgroup = 1 },
+    { name = "Me", class = "PRIEST", subgroup = 1 } })
 M.RunTimers()
 M.FireEvent("PLAYER_ENTERING_WORLD")
 M.Tick(10)
 
 local ann, bob = Header.headers[1]:GetAttribute("child1"), Header.headers[1]:GetAttribute("child2")
+local me = Header.headers[1]:GetAttribute("child3")
 M.units[ann.unit].healthMax = 1000
 M.units[ann.unit].health = 500
 H.check("on by default", RC.Get("r10", "hotPrediction"), true)
@@ -54,12 +56,23 @@ H.check("a stranger: nothing on Ann", Hots.Remaining(ann.unit, M.now), 0)
 -- Not a HoT: nothing.
 cast(ann, 2050, "g4")
 H.check("a direct heal: nothing", Hots.Remaining(ann.unit, M.now), 0)
+-- The cast's own target wins over the cell under the mouse.
+cast(ann, 6074, "g7", "Bob")
+H.check("named Bob, mouse on Ann: Bob", Hots.Remaining(bob.unit, M.now), 200)
+H.check("named Bob, mouse on Ann: not Ann", Hots.Remaining(ann.unit, M.now), 0)
+-- Yourself in a raid: your raid token, as your cell shows.
+cast(nil, 6074, "g8", "Me")
+H.check("yourself: on your cell's unit", Hots.Remaining(me.unit, M.now), 200)
+H.check("yourself: not on player", Hots.Remaining("player", M.now), 0)
 -- A death ends it.
 M.units[bob.unit].dead = true
 M.FireEvent("UNIT_HEALTH", bob.unit)
 H.check("dead: gone", Hots.Remaining(bob.unit, M.now), 0)
 M.units[bob.unit].dead = false
 M.combat = false
+-- Combat ends: the HoTs stay with their people.
+M.FireEvent("PLAYER_REGEN_ENABLED")
+H.checkTrue("after combat: still on your cell", Hots.Remaining(me.unit, M.now) > 0)
 
 -- Off: hidden.
 cast(ann, 6074, "g5")

@@ -82,13 +82,14 @@ local function layoutOf(id)
 end
 
 -- What a preset would write: { { key, binding } } in slot order, and the
--- slots it leaves because they are taken ({ key }), and the spells not
--- learned yet (their IDs). Nothing is written.
+-- slots it leaves because they are taken ({ key }), the spells not
+-- learned yet (their IDs), and the spells left out as bound already
+-- elsewhere (their bindings). Nothing is written.
 function Presets.Plan(id, class)
     class = class or playerClass()
     local spells, layout = Presets.SPELLS[class], layoutOf(id)
-    local plan, taken, missing = {}, {}, {}
-    if not (spells and layout) then return plan, taken, missing end
+    local plan, taken, missing, already = {}, {}, {}, {}
+    if not (spells and layout) then return plan, taken, missing, already end
     local count = #spells
     local res = RESURRECTS[class] and spells[count] or nil
     if res then count = count - 1 end
@@ -100,7 +101,7 @@ function Presets.Plan(id, class)
         if not binding then
             missing[#missing + 1] = type(entry) == "table" and entry[1] or entry
         elseif bound[binding] then
-            return
+            already[#already + 1] = binding
         elseif ns.RaidConfig.Get("general", key) ~= "" then
             taken[#taken + 1] = key
         else
@@ -109,7 +110,7 @@ function Presets.Plan(id, class)
     end
     for i = 1, math.min(count, #layout.slots) do place(layout.slots[i], spells[i]) end
     if res then place(layout.res, res) end
-    return plan, taken, missing
+    return plan, taken, missing, already
 end
 
 -- Writes a preset into the empty slots, out of combat (the settings lock
