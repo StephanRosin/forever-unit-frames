@@ -1826,6 +1826,13 @@ L.NEWS_0_81_3_CAST_NAME = "Zauberleisten zeigen den Anzeigenamen wie Blizzards e
 L.NEWS_0_82_0_INDICATORS = "Raid-Indikatoren: Gebet der Besserung wird erkannt, Ladungen stehen als Zahl in der Ecke, und statt der Farbe kann das Zaubersymbol erscheinen (Einstellung „Aussehen“)."
 L.NEWS_0_82_0_COPY = "Profile: „Zwischen Größen kopieren“ kann nur die Indikatoren übertragen („Nur Indikatoren“)."
 L.NEWS_0_82_1_TOTEMS = "Totems: Bei anderen Klassen als Schamanen stehen im Kampf keine leeren schwarzen Kästchen mehr neben dem Spielerrahmen."
+L.NEWS_0_83_0_WIZARD = "Raid-Frames: Ein Assistent führt durch Rolle, Anordnung, Heilen, Klickzauber und Aussehen (/fuf raid > Allgemein, erste Zeile). Er füllt nur, was leer ist, und „Rückgängig“ nimmt alles zurück."
+L.NEWS_0_83_0_DEBUFFS = "Debuffs auf Raid-Zellen: Boss-Debuffs (goldener Rand) und Kontrolleffekte stehen vorn. „Anzeigen“ im Reiter Debuffs bietet auch nur diese oder alle wie bisher."
+L.NEWS_0_83_0_HOTS = "Deine HoTs: Was sie noch heilen, steht auf dem Lebensbalken nach den eingehenden Heilungen. Gelernt wird es außerhalb des Kampfes, gezählt für Zauber auf eine Zelle."
+L.NEWS_0_83_0_MANA = "Wenig Mana: Der Ressourcenstreifen eines Heilers wird unter 20 Prozent rot und pulsiert (/fuf raid > Zelle). Deine eigene Manawarnung kann auch die Bildschirmränder leuchten lassen."
+L.NEWS_0_83_0_CLICK = "Klickzauber: Vorlagen je Klasse füllen nur leere Plätze, eine Karte zeigt deine Belegungen beim Überfahren einer Zelle, und Makros lassen sich aus deiner Makroliste wählen."
+L.NEWS_0_83_0_REZ = "Raid-Zellen zeigen eine kommende Wiederbelebung."
+L.NEWS_OPEN_WIZARD = "Assistent öffnen"
 L.NEWS_OPEN_THEME = "Theme öffnen"
 
 -- Themes (Core/Themes.lua)

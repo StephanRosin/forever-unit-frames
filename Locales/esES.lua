@@ -1827,6 +1827,13 @@ L.NEWS_0_81_3_CAST_NAME = "Las barras de lanzamiento muestran el nombre visible 
 L.NEWS_0_82_0_INDICATORS = "Indicadores de banda: se reconoce Rezo de alivio, las cargas aparecen como número en la esquina y el icono del hechizo puede sustituir al color (ajuste «Aspecto»)."
 L.NEWS_0_82_0_COPY = "Perfiles: copiar entre tamaños puede llevar solo los indicadores («Solo indicadores»)."
 L.NEWS_0_82_1_TOTEMS = "Tótems: las clases que no son chamán ya no ven casillas negras vacías junto al marco del jugador en combate."
+L.NEWS_0_83_0_WIZARD = "Marcos de banda: un asistente te guía por rol, disposición, sanación, clic para lanzar y aspecto (/fuf raid > General, primera fila). Solo rellena lo vacío y Deshacer lo revierte todo."
+L.NEWS_0_83_0_DEBUFFS = "Perjuicios en las celdas: primero los de jefe (borde dorado) y el control de masas. «Mostrar» en la pestaña Perjuicios también ofrece solo esos, o todos como antes."
+L.NEWS_0_83_0_HOTS = "Tus HoTs: lo que aún curarán aparece en la barra de salud tras las sanaciones entrantes. Se aprende fuera de combate y cuenta los hechizos sobre una celda."
+L.NEWS_0_83_0_MANA = "Poco maná: la franja de recurso de un sanador se vuelve roja y late por debajo del 20 % (/fuf raid > Celda). Tu propio aviso de maná también puede iluminar los bordes de la pantalla."
+L.NEWS_0_83_0_CLICK = "Clic para lanzar: plantillas por clase que solo rellenan huecos vacíos, una tarjeta con tus asignaciones al pasar sobre una celda y macros elegibles de tu lista."
+L.NEWS_0_83_0_REZ = "Las celdas muestran una resurrección en camino."
+L.NEWS_OPEN_WIZARD = "Abrir el asistente"
 L.NEWS_OPEN_THEME = "Abrir el tema"
 
 -- Themes (Core/Themes.lua)

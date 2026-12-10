@@ -1826,6 +1826,13 @@ L.NEWS_0_81_3_CAST_NAME = "Les barres d'incantation affichent le nom affiché co
 L.NEWS_0_82_0_INDICATORS = "Indicateurs de raid : Prière de guérison est reconnue, les charges s'affichent en chiffre dans le coin, et l'icône du sort peut remplacer la couleur (réglage « Apparence »)."
 L.NEWS_0_82_0_COPY = "Profils : la copie entre tailles peut ne prendre que les indicateurs (« Indicateurs seulement »)."
 L.NEWS_0_82_1_TOTEMS = "Totems : les classes autres que chaman ne voient plus de cases noires vides à côté du cadre du joueur en combat."
+L.NEWS_0_83_0_WIZARD = "Cadres de raid : un assistant vous guide pour le rôle, la disposition, les soins, le clic-sort et l'apparence (/fuf raid > Général, première ligne). Il ne remplit que le vide, et Défaire reprend tout."
+L.NEWS_0_83_0_DEBUFFS = "Affaiblissements sur les cases : ceux de boss (bord doré) et le contrôle passent devant. « Afficher » dans l'onglet Affaiblissements propose aussi seulement ceux-là, ou tous comme avant."
+L.NEWS_0_83_0_HOTS = "Vos HoT : ce qu'ils vont encore soigner s'affiche sur la barre de vie après les soins entrants. Appris hors combat, compté pour les sorts lancés sur une case."
+L.NEWS_0_83_0_MANA = "Mana bas : la bande de ressource d'un soigneur devient rouge et pulse sous 20 % (/fuf raid > Case). Votre propre alerte de mana peut aussi éclairer les bords de l'écran."
+L.NEWS_0_83_0_CLICK = "Clic-sort : des modèles par classe ne remplissent que les cases libres, une carte montre vos attributions au survol d'une case, et les macros se choisissent dans votre liste."
+L.NEWS_0_83_0_REZ = "Les cases de raid montrent une résurrection en cours."
+L.NEWS_OPEN_WIZARD = "Ouvrir l'assistant"
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
 
 -- Themes (Core/Themes.lua)

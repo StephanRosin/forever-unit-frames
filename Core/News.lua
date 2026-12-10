@@ -265,6 +265,14 @@ News.ENTRIES = {
     ["0.82.1"] = {
         lines = { "NEWS_0_82_1_TOTEMS" },
     },
+    -- Raid frames for healers (CurseForge comment, 10.12.2026); the button
+    -- opens the setup wizard.
+    ["0.83.0"] = {
+        announce = true,
+        lines = { "NEWS_0_83_0_WIZARD", "NEWS_0_83_0_DEBUFFS", "NEWS_0_83_0_HOTS", "NEWS_0_83_0_MANA",
+            "NEWS_0_83_0_CLICK", "NEWS_0_83_0_REZ" },
+        action = { text = "NEWS_OPEN_WIZARD", run = function() ns.RaidWizard.Open() end },
+    },
 }
 
 -- The version this client loaded (## Version in the TOC).
