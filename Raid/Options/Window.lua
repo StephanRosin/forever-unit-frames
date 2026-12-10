@@ -227,9 +227,16 @@ RaidOptions.PAGE = { width = CONTENT_W, inset = INSET, top = PAGE_TOP, bottom = 
 -- (Raid/Options/Templates.lua's, which the Profiles page places).
 RaidOptions.EXTRA_SECTIONS = {}
 
+-- Rows other files put at the top of a tab, by tab id: (page) returns
+-- a header and a row (Raid/Wizard.lua: the setup wizard on General).
+RaidOptions.TOP_ROWS = {}
+
 local function buildPage(page, tab)
     local stack = newStack(page)
     if tab.note then stack.add(noteBlock(page, Schema.Note(tab.note)), NOTE_H) end
+    for _, fn in ipairs(RaidOptions.TOP_ROWS[tab.id] or {}) do
+        for _, row in ipairs({ fn(page) }) do stack.add(row) end
+    end
     for _, section in ipairs(tab.sections) do
         local header = Widgets.Header(page, Schema.SectionTitle(section.id))
         header.isSection = true

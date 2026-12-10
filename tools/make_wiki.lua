@@ -689,7 +689,11 @@ do
         table.sort(keys, function(a, b) return settingName(a) < settingName(b) end)
         return keys
     end
-    local function spellName(id) return C_Spell.GetSpellName(id) or ("spell " .. id) end
+    -- Spells the test client does not know, by their English names.
+    local MORE_NAMES = { [1022] = "Blessing of Protection", [633] = "Lay on Hands", [1044] = "Blessing of Freedom",
+        [7328] = "Redemption", [2006] = "Resurrection", [2008] = "Ancestral Spirit", [18562] = "Swiftmend",
+        [29166] = "Innervate", [20484] = "Rebirth" }
+    local function spellName(id) return C_Spell.GetSpellName(id) or MORE_NAMES[id] or ("spell " .. id) end
     local function htmlTable(lines, headings, widths, rows)
         lines[#lines + 1] = "<table>"
         local head = {}
@@ -773,39 +777,39 @@ do
         "## Setup wizard", "",
         "The wizard opens by itself once: the first time a character whose raid settings nobody has changed opens"
             .. " the raid window, after the login loading screen is gone, out of combat and while the interface is"
-            .. " shown (otherwise it waits for the next time). **Setup wizard** (**Open…**) on the Profiles page opens it at any"
-            .. " time (not in combat). Its steps: your role template (suggested from your specialization's role,"
-            .. " else your assigned role, else your class), a look, which raid sizes, click-casting suggestions for"
-            .. " the spells your spell book knows (none is ticked at first: tick the ones you want), and a summary"
-            .. " that lists every binding with its click. **Apply** sets all of it as one change, which **Undo**"
-            .. " takes back. Nothing is set or bound before Apply.", "",
-        "Click-casting suggestions (the healer template; the dispel template puts the first dispel you know on"
-            .. " the plain left click and offers the dispels):", "" }) do
+            .. " shown (otherwise it waits for the next time). **Setup wizard** (**Open…**), the first row of the"
+            .. " General tab and a row on the Profiles page, opens it at any time (not in combat). Its steps: your"
+            .. " role template (suggested from your specialization's role, else your assigned role, else your class),"
+            .. " the layout (grouping, groups side by side or stacked, cell size), healing and warnings (the debuff"
+            .. " row, your HoTs on the health bar, the low mana warning), click-casting (a preset below: only empty"
+            .. " slots are filled, a spell bound already is not bound again, a slot in use shows what it keeps; and"
+            .. " the binding card), a look, which raid sizes, and a summary. A class without a preset skips the"
+            .. " click-casting step.", "",
+        "For untouched raid settings the wizard suggests: the role, the debuff row (boss and crowd control"
+            .. " first), every empty slot of the preset ticked, the binding card, all sizes. Once you have changed"
+            .. " anything, every choice starts at **Keep** (with what you have now), nothing is ticked, and the"
+            .. " size you edit is picked. **Apply** sets all of it as one change, which **Undo** takes back."
+            .. " Nothing is set or bound before Apply.", "",
+        "Click-casting presets (also on the [[Click-casting|Raid-Click-casting]] tab), in this order; the"
+            .. " first one your spell book knows of each entry:", "" }) do
         lines[#lines + 1] = l
     end
     rows = {}
+    local Presets = ns.RaidClickPresets
     for _, class in ipairs(ns.RaidBuffData.CLASSES) do
-        local data = T.CLICKS[class]
-        if data then
+        local spells = Presets.SPELLS[class]
+        if spells then
             local parts = {}
-            for _, group in ipairs({ data.heals, data.dispels }) do
-                for _, entry in ipairs(group) do
-                    local slot = ns.Raid.CLICK_SLOT_BY_KEY[entry[1]]
-                    local buttonName
-                    for _, b in ipairs(ns.Raid.CLICK_BUTTONS) do
-                        if b.button == slot.button then buttonName = RaidSchema.SectionTitle("click" .. b.name) end
-                    end
-                    local names = {}
-                    for _, id in ipairs(entry[2]) do names[#names + 1] = spellName(id) end
-                    parts[#parts + 1] = ("%s, %s: %s"):format(buttonName, RaidSchema.Label(entry[1]),
-                        table.concat(names, " or "))
-                end
+            for _, entry in ipairs(spells) do
+                local names = {}
+                for _, id in ipairs(type(entry) == "table" and entry or { entry }) do names[#names + 1] = spellName(id) end
+                parts[#parts + 1] = table.concat(names, " or ")
             end
             rows[#rows + 1] = { "<b>" .. cell(LOCALIZED_CLASS_NAMES_MALE[class] or class) .. "</b>",
                 cell(table.concat(parts, " · ")) }
         end
     end
-    htmlTable(lines, { "Class", "Suggestions" }, { 150, 746 }, rows)
+    htmlTable(lines, { "Class", "Spells" }, { 150, 746 }, rows)
     lines[#lines] = nil
     write("Raid-Templates.md", lines)
     raidPages[#raidPages + 1] = { "Raid-Templates", "Templates" }

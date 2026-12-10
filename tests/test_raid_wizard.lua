@@ -1,8 +1,9 @@
 -- The raid frames' setup wizard (Raid/Wizard.lua): opens once by itself
 -- for a character with an untouched raid profile when the raid window
 -- opens after the login loading screen; any time from the Profiles page's
--- button. Steps: role template, look, raid sizes, click-casting
--- suggestions, summary; Apply sets all of it as one change.
+-- button and the General tab's first row. Steps: role template, layout,
+-- healing, click-casting (a class with presets), look, raid sizes,
+-- summary; Apply sets all of it as one change.
 local M = H.M
 local ns = H.LoadAddon()
 M.units.player = { name = "Me", class = "PRIEST", health = 1, healthMax = 1 }
@@ -45,45 +46,74 @@ RO.Close()
 RO.Open(20, "profiles")
 H.check("only once", W.IsOpen(), false)
 
--- Step 1: the suggested role.
+-- The General tab's first row opens it too.
+RO.Open(20, "general")
+H.checkTrue("General tab: the wizard row", W.generalButton and W.generalButton:IsShown())
+click(W.generalButton)
+H.check("the General tab's button opens it", W.IsOpen(), true)
+W.Close()
+RO.Close()
+RO.Open(20, "profiles")
+
+-- Step 1: the suggested role (an untouched profile: suggestions).
 click(ns.RaidTemplatesPage.wizardButton)
 H.check("the Profiles page's button opens it", W.IsOpen(), true)
 H.check("first step", W.step, 1)
-H.check("heading", W.frame.heading:GetText(), L.RAID_WIZARD_STEP:format(1, 5, L.RAID_WIZARD_STEP_role))
+H.check("a priest: seven steps", #W.Steps(), 7)
+H.check("heading", W.frame.heading:GetText(), L.RAID_WIZARD_STEP:format(1, 7, L.RAID_WIZARD_STEP_role))
 H.check("suggested role", W.rolePicker.button.text:GetText(), "Role: Healer")
 H.check("the text names the role alone", W.texts.role:GetText(), L.RAID_WIZARD_TEXT_role:format("Healer"))
 H.check("no back on the first step", W.backButton:IsEnabled(), false)
 H.check("no apply before the summary", W.applyButton:IsShown(), false)
--- Step 2: the look.
+-- Step 2: layout, kept by default, the keep item naming what is set now.
 click(W.nextButton)
-H.check("look: kept by default", W.lookPicker.button.text:GetText(), L.RAID_WIZARD_KEEP)
-pick(W.lookPicker, "Look: Flat")
--- Step 3: the sizes.
+H.check("layout step", W.Current(), "layout")
+H.check("grouping kept", W.pickRows.layout.groupBy.button.text:GetText(), L.RAID_WIZARD_KEEP_NOW:format("Group"))
+H.check("size kept", W.pickRows.layout.cellSize.button.text:GetText(), L.RAID_WIZARD_KEEP_NOW:format("88 × 40"))
+pick(W.pickRows.layout.groupBy, "Role")
+-- Step 3: healing; the debuff row suggested on an untouched profile.
 click(W.nextButton)
-H.check("sizes: this size", W.sizePicker.button.text:GetText(), L.RAID_TEMPLATE_THIS_SIZE:format("20 players"))
--- Step 4: click-casting suggestions for the spells the book knows.
+H.check("healing step", W.Current(), "healing")
+H.check("debuffs suggested", W.pickRows.healing.debuffs.button.text:GetText(), "Boss and crowd control first")
+H.check("HoTs kept (on)", W.pickRows.healing.hotPrediction.button.text:GetText(),
+    L.RAID_WIZARD_KEEP_NOW:format(L.RAID_WIZARD_VALUE_ON))
+pick(W.pickRows.healing.lowManaWarn, L.RAID_WIZARD_VALUE_OFF)
+-- Step 4: click-casting, the preset's empty slots, ticked (untouched).
 click(W.nextButton)
-H.check("three suggestions", W.clickRows[3]:IsShown() and not W.clickRows[4]:IsShown(), true)
-H.check("a suggestion's slot", W.clickRows[1].label:GetText(), "Left button, Shift-click")
+H.check("clicks step", W.Current(), "clicks")
+H.check("three slots to fill", W.clickRows[3]:IsShown() and not W.clickRows[4]:IsShown(), true)
+H.check("a slot", W.clickRows[1].label:GetText(), "Left button, Shift-click")
 H.check("its spell", W.clickRows[1].spell:GetText(), "Cast a spell: Flash Heal")
--- Nothing rebinds unless ticked: every suggestion starts unticked.
-for i = 1, 3 do H.check("unticked at first " .. i, W.clickRows[i].box:GetChecked(), false) end
-click(W.clickRows[1].box)
-click(W.clickRows[3].box)
-H.check("ticked", W.clickRows[1].box:GetChecked(), true)
+for i = 1, 3 do H.check("ticked at first " .. i, W.clickRows[i].box:GetChecked(), true) end
+H.check("card suggested", W.cardBox.box:GetChecked(), true)
+click(W.clickRows[2].box)
+H.check("unticked", W.clickRows[2].box:GetChecked(), false)
 -- Back and forth keeps the choices.
 click(W.backButton)
 click(W.nextButton)
-H.check("still ticked", W.clickRows[3].box:GetChecked(), true)
 H.check("still unticked", W.clickRows[2].box:GetChecked(), false)
--- Step 5: the summary names each binding's slot; nothing set yet.
+H.check("still ticked", W.clickRows[3].box:GetChecked(), true)
+-- Step 5: the look.
+click(W.nextButton)
+H.check("look: kept by default", W.lookPicker.button.text:GetText(), L.RAID_WIZARD_KEEP)
+pick(W.lookPicker, "Look: Flat")
+-- Step 6: all sizes on an untouched profile; this size picked here.
+click(W.nextButton)
+H.check("sizes: all", W.sizePicker.button.text:GetText(), L.RAID_TEMPLATE_ALL)
+pick(W.sizePicker, L.RAID_TEMPLATE_THIS_SIZE:format("20 players"))
+-- Step 7: the summary; nothing set yet.
 click(W.nextButton)
 H.check("summary", W.summary:GetText(), table.concat({
     L.RAID_WIZARD_SUMMARY_TEMPLATE:format("Role: Healer", "20 players"),
     L.RAID_WIZARD_SUMMARY_TEMPLATE:format("Look: Flat", "20 players"),
+    L.RAID_WIZARD_SUMMARY_SETTINGS:format("20 players"),
+    "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format(L.RAID_WIZARD_PICK_groupBy, "Role"),
+    "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format(L.RAID_WIZARD_PICK_debuffs, "Boss and crowd control first"),
+    "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format(L.RAID_WIZARD_PICK_lowManaWarn, L.RAID_WIZARD_VALUE_OFF),
     L.RAID_WIZARD_SUMMARY_CLICKS:format(2),
-    L.RAID_WIZARD_SUMMARY_CLICK:format("Left button, Shift-click", "Cast a spell: Flash Heal"),
-    L.RAID_WIZARD_SUMMARY_CLICK:format("Right button, Ctrl-click", "Cast a spell: Dispel Magic") }, "\n"))
+    "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format("Left button, Shift-click", "Cast a spell: Flash Heal"),
+    "    " .. L.RAID_WIZARD_SUMMARY_CLICK:format("Right button, Alt-click", "Cast a spell: Dispel Magic"),
+    L.RAID_WIZARD_SUMMARY_CARD }, "\n"))
 H.check("nothing set before Apply", RC.Get("r20", "cellCornerRadius"), 3)
 H.check("no binding before Apply", RC.Get("general", "click1Shift"), "")
 -- In combat Apply is off.
@@ -99,11 +129,16 @@ H.check("closed", W.IsOpen(), false)
 H.check("role applied", RC.Get("r20", "secondLine"), "DEFICIT")
 H.check("role: wider", RC.Get("r20", "cellWidth"), 104)
 H.check("look applied", RC.Get("r20", "cellCornerRadius"), 0)
+H.check("grouping applied", RC.Get("r20", "groupBy"), "ROLE")
+H.check("debuff row on", RC.Get("r20", "debuffRow"), true)
+H.check("low mana off", RC.Get("r20", "lowManaWarn"), false)
 H.check("other sizes untouched", RC.Get("r10", "cellCornerRadius"), 4)
+H.check("other sizes: grouping", RC.Get("r10", "groupBy"), "GROUP")
 H.check("ticked binding", RC.Get("general", "click1Shift"), "spell:Flash Heal")
-H.check("unticked binding left", RC.Get("general", "click1Ctrl"), "")
-H.check("ticked dispel", RC.Get("general", "click2Ctrl"), "spell:Dispel Magic")
+H.check("unticked binding left", RC.Get("general", "click2Shift"), "")
+H.check("ticked dispel", RC.Get("general", "click2Alt"), "spell:Dispel Magic")
 H.check("left click still targets", RC.Get("general", "click1"), "target")
+H.check("card on", RC.Get("general", "clickCard"), true)
 -- One change: the Templates section's Undo takes all of it back.
 local P = ns.RaidTemplatesPage
 H.check("undo offered in the Templates section", P.undoButton:IsEnabled(), true)
@@ -111,17 +146,28 @@ click(P.undoButton)
 H.check("undone by the button", T.CanUndo(), false)
 H.check("role undone", RC.Get("r20", "cellWidth"), 88)
 H.check("look undone", RC.Get("r20", "cellCornerRadius"), 3)
+H.check("grouping undone", RC.Get("r20", "groupBy"), "GROUP")
 H.check("binding undone", RC.Get("general", "click1Shift"), "")
+H.check("card undone", RC.Get("general", "clickCard"), false)
 
--- All sizes, no role, no look: only bindings (none for keep).
+-- Changed now: everything starts at keep, nothing ticked; a taken slot
+-- shows what it keeps.
+RC.Set("general", "click1Shift", "spell:Renew")
 click(ns.RaidTemplatesPage.wizardButton)
-pick(W.rolePicker, L.RAID_WIZARD_KEEP)
+H.check("touched: role kept", W.rolePicker.button.text:GetText(), L.RAID_WIZARD_KEEP)
 click(W.nextButton)
 click(W.nextButton)
-pick(W.sizePicker, "All sizes")
+H.check("touched: debuffs kept", W.pickRows.healing.debuffs.button.text:GetText(),
+    L.RAID_WIZARD_KEEP_NOW:format(L.RAID_WIZARD_VALUE_OFF))
 click(W.nextButton)
-H.check("no suggestions without a role", W.clickRows[1]:IsShown(), false)
-H.check("says so", W.texts.clicks:GetText(), L.RAID_WIZARD_TEXT_NO_CLICKS)
+H.check("touched: unticked", W.clickRows[1].box:GetChecked(), false)
+H.check("Renew bound already: not again", W.clickRows[2].spell:GetText(), L.RAID_WIZARD_TAKEN:format("Cast a spell: Renew"))
+H.check("taken slot: no box", W.clickRows[2].box:IsEnabled(), false)
+H.check("one to fill, one taken", W.clickRows[3]:IsShown(), false)
+H.check("touched: card off", W.cardBox.box:GetChecked(), false)
+click(W.nextButton)
+click(W.nextButton)
+H.check("touched: this size", W.sizePicker.button.text:GetText(), L.RAID_TEMPLATE_THIS_SIZE:format("20 players"))
 click(W.nextButton)
 H.check("nothing to change", W.summary:GetText(), L.RAID_WIZARD_SUMMARY_NOTHING)
 -- Applied anyway: no word of an Undo (there is nothing to take back).
@@ -131,8 +177,14 @@ H.check("nothing chosen: closed", W.IsOpen(), false)
 H.check("nothing chosen: one line", #M.chat, said + 1)
 H.check("nothing chosen: no undo promised", M.chat[#M.chat]:find(L.RAID_WIZARD_DONE, 1, true), nil)
 H.checkTrue("nothing chosen: says so", M.chat[#M.chat]:find(L.RAID_WIZARD_SUMMARY_NOTHING, 1, true))
+H.check("the own binding stays", RC.Get("general", "click1Shift"), "spell:Renew")
 W.Close()
 RO.Close()
+
+-- A class without presets: no click step.
+M.units.player.class = "WARRIOR"
+H.check("warrior: six steps", #W.Steps(), 6)
+M.units.player.class = "PRIEST"
 
 -- A character who changed anything: never by itself.
 local ns2 = H.LoadAddon()

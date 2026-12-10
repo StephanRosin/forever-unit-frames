@@ -145,17 +145,19 @@ Your own templates are your own profiles, on the [[Profiles|Raid-Profiles]] tab:
 
 ## Setup wizard
 
-The wizard opens by itself once: the first time a character whose raid settings nobody has changed opens the raid window, after the login loading screen is gone, out of combat and while the interface is shown (otherwise it waits for the next time). **Setup wizard** (**Open…**) on the Profiles page opens it at any time (not in combat). Its steps: your role template (suggested from your specialization's role, else your assigned role, else your class), a look, which raid sizes, click-casting suggestions for the spells your spell book knows (none is ticked at first: tick the ones you want), and a summary that lists every binding with its click. **Apply** sets all of it as one change, which **Undo** takes back. Nothing is set or bound before Apply.
+The wizard opens by itself once: the first time a character whose raid settings nobody has changed opens the raid window, after the login loading screen is gone, out of combat and while the interface is shown (otherwise it waits for the next time). **Setup wizard** (**Open…**), the first row of the General tab and a row on the Profiles page, opens it at any time (not in combat). Its steps: your role template (suggested from your specialization's role, else your assigned role, else your class), the layout (grouping, groups side by side or stacked, cell size), healing and warnings (the debuff row, your HoTs on the health bar, the low mana warning), click-casting (a preset below: only empty slots are filled, a spell bound already is not bound again, a slot in use shows what it keeps; and the binding card), a look, which raid sizes, and a summary. A class without a preset skips the click-casting step.
 
-Click-casting suggestions (the healer template; the dispel template puts the first dispel you know on the plain left click and offers the dispels):
+For untouched raid settings the wizard suggests: the role, the debuff row (boss and crowd control first), every empty slot of the preset ticked, the binding card, all sizes. Once you have changed anything, every choice starts at **Keep** (with what you have now), nothing is ticked, and the size you edit is picked. **Apply** sets all of it as one change, which **Undo** takes back. Nothing is set or bound before Apply.
+
+Click-casting presets (also on the [[Click-casting|Raid-Click-casting]] tab), in this order; the first one your spell book knows of each entry:
 
 <table>
-<thead><tr><th align="left" width="150">Class</th><th align="left" width="746">Suggestions</th></tr></thead>
+<thead><tr><th align="left" width="150">Class</th><th align="left" width="746">Spells</th></tr></thead>
 <tbody>
-<tr><td><b>Paladin</b></td><td>Left button, Shift-click: Flash of Light · Left button, Ctrl-click: Holy Light · Right button, Ctrl-click: Cleanse or Purify</td></tr>
-<tr><td><b>Priest</b></td><td>Left button, Shift-click: Flash Heal · Left button, Ctrl-click: Renew · Left button, Alt-click: Power Word: Shield · Right button, Shift-click: Greater Heal or Heal · Right button, Ctrl-click: Dispel Magic · Right button, Alt-click: Abolish Disease or Cure Disease</td></tr>
-<tr><td><b>Shaman</b></td><td>Left button, Shift-click: Lesser Healing Wave · Left button, Ctrl-click: Healing Wave · Left button, Alt-click: Chain Heal · Right button, Shift-click: Earth Shield · Right button, Ctrl-click: Cure Poison · Right button, Alt-click: Cure Disease</td></tr>
-<tr><td><b>Druid</b></td><td>Left button, Shift-click: Healing Touch · Left button, Ctrl-click: Rejuvenation · Left button, Alt-click: Regrowth · Right button, Shift-click: Lifebloom · Right button, Ctrl-click: Remove Curse · Right button, Alt-click: Abolish Poison or Cure Poison</td></tr>
-<tr><td><b>Mage</b></td><td>Right button, Ctrl-click: Remove Lesser Curse</td></tr>
+<tr><td><b>Paladin</b></td><td>Flash of Light · Holy Light · Holy Shock · Cleanse or Purify · Blessing of Protection · Lay on Hands · Blessing of Freedom · Redemption</td></tr>
+<tr><td><b>Priest</b></td><td>Flash Heal · Greater Heal · Heal or Lesser Heal · Renew · Power Word: Shield · Dispel Magic · Abolish Disease or Cure Disease · Resurrection</td></tr>
+<tr><td><b>Shaman</b></td><td>Lesser Healing Wave · Healing Wave · Chain Heal · Cure Poison · Cure Disease · Ancestral Spirit</td></tr>
+<tr><td><b>Druid</b></td><td>Regrowth · Healing Touch · Swiftmend · Rejuvenation · Remove Curse · Abolish Poison or Cure Poison · Innervate · Rebirth</td></tr>
+<tr><td><b>Mage</b></td><td>Remove Lesser Curse · Arcane Intellect</td></tr>
 </tbody>
 </table>

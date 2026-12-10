@@ -1,46 +1,99 @@
 local _, ns = ...
 
--- The raid frames' setup wizard: a small window that sets up the raid
--- frames in a few steps (role template, look, raid sizes, click-casting
--- suggestions, summary) and applies all of it as one change
--- (Raid/Templates.lua), which the Templates section's Undo takes back. It opens
--- once by itself: the first time the raid window opens for a character
--- whose raid profile nobody has changed, after the login loading screen
+-- The raid frames' setup wizard: a window that walks through the raid
+-- frames in steps (role template, layout, healing and warnings,
+-- click-casting, look, raid sizes, summary) and applies all of it as one
+-- change (Raid/Templates.lua), which Undo takes back. It opens once by
+-- itself: the first time the raid window opens for a character whose raid
+-- profile nobody has changed, after the login loading screen
 -- (ForeverUnitFramesDB.raidWizardSeen[character] remembers it); at any
--- time from the Templates section's button on the Profiles page. Nothing is set before Apply, and
--- no click binding the user did not tick. Apply waits for the end of
--- combat (its button is off in combat).
+-- time from the first row of the raid window's General tab and from the
+-- Templates section on the Profiles page.
+-- Its promises: nothing is set before Apply; click-casting only fills
+-- empty slots, each one listed and ticked (a taken slot shows what it
+-- keeps); a step with nothing for the class is skipped. For an untouched
+-- profile the wizard suggests (the role from the class, all sizes, the
+-- debuff row, the click preset ticked); once someone has changed it,
+-- every choice starts at "keep", as a role template would overwrite their
+-- work. Apply waits for the end of combat (its button is off in combat).
 local Wizard = {}
 ns.RaidWizard = Wizard
 
 local Style, Widgets, Chrome, L = ns.Style, ns.Widgets, ns.Chrome, ns.L
 local Templates, Page, RaidConfig, Raid = ns.RaidTemplates, ns.RaidTemplatesPage, ns.RaidConfig, ns.Raid
+local Presets, Schema, RaidSettings = ns.RaidClickPresets, ns.RaidSchema, ns.RaidSettings
 
 local WINDOW_NAME = "ForeverUnitFramesRaidWizard"
-local WIDTH, HEIGHT, TITLE_SIZE, INSET, GAP, BUTTON_W = 560, 400, 14, 16, 8, 110
+local WIDTH, HEIGHT, TITLE_SIZE, INSET, GAP, BUTTON_W = 580, 500, 14, 16, 8, 110
 local TEXT_H, MAX_CLICKS = 48, 8
-Wizard.STEPS = { "role", "look", "sizes", "clicks", "summary" }
+Wizard.STEPS = { "role", "layout", "healing", "clicks", "look", "sizes", "summary" }
 local KEEP = "KEEP"
+
+-- The layout and healing step's choices: a setting each (or a pick that
+-- sets several), its items, and the values an item sets.
+Wizard.CELL_SIZES = { SMALL = { 72, 32 }, MEDIUM = { 96, 44 }, LARGE = { 120, 52 } }
+Wizard.PICKS = {
+    layout = {
+        { id = "groupBy", key = "groupBy", values = { "GROUP", "CLASS", "ROLE", "NONE" } },
+        { id = "blockDirection", key = "blockDirection", values = { "HORIZONTAL", "VERTICAL" } },
+        { id = "cellSize", values = { "SMALL", "MEDIUM", "LARGE" } },
+    },
+    healing = {
+        { id = "debuffs", key = "debuffRowMode", values = { "OFF", "PRIORITY", "IMPORTANT", "ALL" } },
+        { id = "hotPrediction", key = "hotPrediction", values = { "ON", "OFF" } },
+        { id = "lowManaWarn", key = "lowManaWarn", values = { "ON", "OFF" } },
+    },
+}
+
+-- The settings a pick's value sets: { { key, value } }.
+function Wizard.PickValues(id, value)
+    if value == KEEP then return {} end
+    if id == "cellSize" then
+        local wh = Wizard.CELL_SIZES[value]
+        return { { "cellWidth", wh[1] }, { "cellHeight", wh[2] } }
+    elseif id == "debuffs" then
+        if value == "OFF" then return { { "debuffRow", false } } end
+        return { { "debuffRow", true }, { "debuffRowMode", value } }
+    elseif value == "ON" or value == "OFF" then
+        return { { id, value == "ON" } }
+    end
+    return { { id, value } }
+end
 
 local frame
 local loadingDone = false   -- the login loading screen is gone
 local inCombat = false
 -- The choices: role and look template ids (KEEP: none), the sizes ("SIZE"
--- or "ALL"), the size meant by "SIZE", the click suggestions and which
--- of them are ticked.
+-- or "ALL") and the size meant by "SIZE", the picks by id, the click
+-- preset and which of its slots are ticked, the binding card.
 local choice = {}
 
 -- Choices -----------------------------------------------------------------------------
 
 local function resetChoices()
-    choice = { role = Templates.SuggestRole(), look = KEEP, sizes = "SIZE",
-        size = ns.RaidOptions.Size(), ticked = {} }
+    local fresh = Wizard.Untouched()
+    local role = fresh and Templates.SuggestRole() or KEEP
+    choice = { role = role, look = KEEP, sizes = fresh and "ALL" or "SIZE",
+        size = ns.RaidOptions.Size(), picks = {}, preset = "MODIFIERS", ticked = {},
+        card = fresh }
+    for _, list in pairs(Wizard.PICKS) do
+        for _, pick in ipairs(list) do choice.picks[pick.id] = KEEP end
+    end
+    if fresh then choice.picks.debuffs = "PRIORITY" end
+    -- An untouched profile: the preset's empty slots ticked (listed, to
+    -- untick); else none.
+    if fresh then
+        for _, pair in ipairs((Presets.Plan(choice.preset))) do choice.ticked[pair[1]] = true end
+    end
 end
 
--- The click suggestions for the role picked; none ticked at first.
-local function suggestions()
-    if choice.role == KEEP then return {} end
-    return Templates.ClickSuggestions(choice.role, Templates.PlayerClass())
+-- The steps for this class: click-casting only with a preset for it.
+function Wizard.Steps()
+    local list = {}
+    for _, id in ipairs(Wizard.STEPS) do
+        if id ~= "clicks" or #Presets.For() > 0 then list[#list + 1] = id end
+    end
+    return list
 end
 
 local function sizes()
@@ -53,12 +106,40 @@ local function sizesText()
     return Page.SizeText(choice.size)
 end
 
-local function tickedSuggestions()
+-- The preset's plan: { key, binding } for the empty slots, and the taken
+-- slots ({ key }).
+local function plan()
+    local list, taken = Presets.Plan(choice.preset)
+    return list, taken
+end
+
+local function tickedBindings()
     local list = {}
-    for _, s in ipairs(suggestions()) do
-        if choice.ticked[s.key] == true then list[#list + 1] = s end
+    for _, pair in ipairs((plan())) do
+        if choice.ticked[pair[1]] == true then list[#list + 1] = pair end
     end
     return list
+end
+
+-- The picks' settings, per size (the later ones win over templates).
+local function pickChanges()
+    local values = {}
+    for _, step in ipairs({ "layout", "healing" }) do
+        for _, pick in ipairs(Wizard.PICKS[step]) do
+            for _, pair in ipairs(Wizard.PickValues(pick.id, choice.picks[pick.id])) do values[#values + 1] = pair end
+        end
+    end
+    local changes = {}
+    if #values == 0 then return changes end
+    for _, size in ipairs(sizes()) do changes[#changes + 1] = { scope = Raid.Scope(size), values = values } end
+    return changes
+end
+
+local function clickChanges()
+    local values = tickedBindings()
+    if choice.card and RaidConfig.Get("general", "clickCard") ~= true then values[#values + 1] = { "clickCard", true } end
+    if #values == 0 then return {} end
+    return { { scope = "general", values = values } }
 end
 
 -- Everything Apply sets, as one change; nil when a template holds a
@@ -72,7 +153,8 @@ function Wizard.Changes()
             parts[#parts + 1] = changes
         end
     end
-    parts[#parts + 1] = Templates.ClickChanges(tickedSuggestions())
+    parts[#parts + 1] = pickChanges()
+    parts[#parts + 1] = clickChanges()
     return Templates.Merge(parts)
 end
 
@@ -82,13 +164,31 @@ function Wizard.SlotText(key)
     local slot = Raid.CLICK_SLOT_BY_KEY[key]
     for _, b in ipairs(Raid.CLICK_BUTTONS) do
         if b.button == slot.button then
-            return L.RAID_WIZARD_SLOT:format(ns.RaidSchema.SectionTitle("click" .. b.name), ns.RaidSchema.Label(key))
+            return L.RAID_WIZARD_SLOT:format(Schema.SectionTitle("click" .. b.name), Schema.Label(key))
         end
     end
     return key
 end
 
--- The summary's lines.
+-- A pick's value in words.
+local function valueText(pick, value)
+    if pick.id == "cellSize" or value == "ON" or value == "OFF" then return L["RAID_WIZARD_VALUE_" .. value] end
+    return Schema.EnumText(RaidSettings.Get(pick.key), value)
+end
+Wizard.ValueText = valueText
+
+-- What a pick is now, in the size edited ("Keep: Group").
+local function currentText(pick)
+    local get = function(key) return RaidConfig.Get(Raid.Scope(choice.size), key) end
+    if pick.id == "cellSize" then return ("%d × %d"):format(get("cellWidth"), get("cellHeight")) end
+    if pick.id == "debuffs" and get("debuffRow") ~= true then return L.RAID_WIZARD_VALUE_OFF end
+    local v = get(pick.key)
+    if type(v) == "boolean" then return L[v and "RAID_WIZARD_VALUE_ON" or "RAID_WIZARD_VALUE_OFF"] end
+    return valueText(pick, v)
+end
+
+-- The summary's lines; a heading's lines indented under it.
+local INDENT = "    "
 function Wizard.SummaryLines()
     local lines = {}
     for _, id in ipairs({ choice.role, choice.look }) do
@@ -96,14 +196,27 @@ function Wizard.SummaryLines()
             lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_TEMPLATE:format(Page.Title(Templates.Find(id)), sizesText())
         end
     end
-    local clicks = tickedSuggestions()
+    local picked = {}
+    for _, step in ipairs({ "layout", "healing" }) do
+        for _, pick in ipairs(Wizard.PICKS[step]) do
+            local v = choice.picks[pick.id]
+            if v ~= KEEP then
+                picked[#picked + 1] = L.RAID_WIZARD_SUMMARY_CLICK:format(L["RAID_WIZARD_PICK_" .. pick.id], valueText(pick, v))
+            end
+        end
+    end
+    if #picked > 0 then
+        lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_SETTINGS:format(sizesText())
+        for _, line in ipairs(picked) do lines[#lines + 1] = INDENT .. line end
+    end
+    local clicks = tickedBindings()
     if #clicks > 0 then
         lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_CLICKS:format(#clicks)
         for _, c in ipairs(clicks) do
-            lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_CLICK:format(Wizard.SlotText(c.key),
-                ns.RaidSchema.BindingText(c.binding, c.key))
+            lines[#lines + 1] = INDENT .. L.RAID_WIZARD_SUMMARY_CLICK:format(Wizard.SlotText(c[1]), Schema.BindingText(c[2], c[1]))
         end
     end
+    if choice.card and RaidConfig.Get("general", "clickCard") ~= true then lines[#lines + 1] = L.RAID_WIZARD_SUMMARY_CARD end
     if #lines == 0 then lines[1] = L.RAID_WIZARD_SUMMARY_NOTHING end
     return lines
 end
@@ -137,7 +250,7 @@ local function pickerPage(page, label, list, field)
         label = label,
         items = function() return templateItems(list) end,
         get = function() return choice[field] end,
-        set = function(v) choice[field] = v; if field == "role" then choice.ticked = {} end end,
+        set = function(v) choice[field] = v end,
     })
     placeRow(row, page, 1)
     return row
@@ -157,43 +270,100 @@ local function sizesPage(page)
     return row
 end
 
+-- A step's picks: a dropdown each, its first item "keep" with what is
+-- set now.
+local function picksPage(page, step)
+    local rows = {}
+    for i, pick in ipairs(Wizard.PICKS[step]) do
+        local row = Widgets.Dropdown(page, {
+            label = L["RAID_WIZARD_PICK_" .. pick.id],
+            items = function()
+                local items = { { value = KEEP, text = L.RAID_WIZARD_KEEP_NOW:format(currentText(pick)) } }
+                for _, v in ipairs(pick.values) do items[#items + 1] = { value = v, text = valueText(pick, v) } end
+                return items
+            end,
+            get = function() return choice.picks[pick.id] end,
+            set = function(v) choice.picks[pick.id] = v end,
+        })
+        placeRow(row, page, i)
+        rows[pick.id] = row
+    end
+    return rows
+end
+
+-- The click step: the preset, a row per slot it fills (ticked to bind) or
+-- leaves (taken: what it keeps, no box), the binding card.
 local function clickRows(page)
+    Wizard.presetPicker = Widgets.Dropdown(page, {
+        label = L.RAID_CLICK_PRESET,
+        items = function() return Presets.For() end,
+        get = function() return choice.preset end,
+        set = function(v)
+            choice.preset, choice.ticked = v, {}
+            if Wizard.Untouched() then
+                for _, pair in ipairs((plan())) do choice.ticked[pair[1]] = true end
+            end
+            Wizard.Render()
+        end,
+    })
+    placeRow(Wizard.presetPicker, page, 1)
     local rows = {}
     for i = 1, MAX_CLICKS do
         local row
         row = Widgets.Checkbox(page, {
             label = "",
-            get = function() return row.suggestion ~= nil and choice.ticked[row.suggestion.key] == true end,
-            set = function(on) choice.ticked[row.suggestion.key] = on end,
+            get = function() return row.slot ~= nil and not row.taken and choice.ticked[row.slot] == true end,
+            set = function(on) choice.ticked[row.slot] = on end,
         })
         row.spell = Style.Text(row, 12, "text")
         row.spell:SetPoint("LEFT", row.box, "RIGHT", GAP, 0)
-        placeRow(row, page, i)
+        placeRow(row, page, i + 1)
         rows[i] = row
     end
+    Wizard.cardBox = Widgets.Checkbox(page, {
+        label = ns.RaidSchema.Label("clickCard"),
+        get = function() return choice.card == true end,
+        set = function(on) choice.card = on end,
+    })
+    placeRow(Wizard.cardBox, page, MAX_CLICKS + 2)
     return rows
 end
 
 local function renderClicks()
-    local list = suggestions()
+    local list, taken = plan()
+    local shown = {}
+    for _, pair in ipairs(list) do shown[#shown + 1] = { slot = pair[1], binding = pair[2] } end
+    for _, key in ipairs(taken) do
+        shown[#shown + 1] = { slot = key, binding = RaidConfig.Get("general", key), taken = true }
+    end
     for i, row in ipairs(Wizard.clickRows) do
-        local s = list[i]
-        row.suggestion = s
-        row:SetShown(s ~= nil)
-        if s then
-            row:SetLabel(Wizard.SlotText(s.key))
-            row.spell:SetText(ns.RaidSchema.BindingText(s.binding, s.key))
+        local e = shown[i]
+        row.slot, row.taken = e and e.slot, e and e.taken
+        row:SetShown(e ~= nil)
+        if e then
+            row:SetLabel(Wizard.SlotText(e.slot))
+            local text = Schema.BindingText(e.binding, e.slot)
+            row.spell:SetText(e.taken and L.RAID_WIZARD_TAKEN:format(text) or text)
+            row:SetEnabled(not e.taken)
             row:Refresh()
         end
     end
-    Wizard.texts.clicks:SetText(#list > 0 and L.RAID_WIZARD_TEXT_clicks or L.RAID_WIZARD_TEXT_NO_CLICKS)
+    Wizard.presetPicker:Refresh()
+    -- The card's row right under the slots.
+    Wizard.cardBox:ClearAllPoints()
+    placeRow(Wizard.cardBox, Wizard.pages.clicks, math.min(#shown, MAX_CLICKS) + 2)
+    Wizard.cardBox:Refresh()
+    local text = L.RAID_WIZARD_TEXT_clicks
+    if #list == 0 then text = #taken > 0 and L.RAID_WIZARD_TEXT_NO_CLICKS or L.RAID_WIZARD_TEXT_NO_SPELLS end
+    Wizard.texts.clicks:SetText(text)
 end
 
 local function renderStep()
     if InCombatLockdown() then inCombat = true end
-    local step = Wizard.STEPS[Wizard.step]
+    local steps = Wizard.Steps()
+    local step = steps[Wizard.step]
     for id, page in pairs(Wizard.pages) do page:SetShown(id == step) end
-    frame.heading:SetText(L.RAID_WIZARD_STEP:format(Wizard.step, #Wizard.STEPS, L["RAID_WIZARD_STEP_" .. step]))
+    frame.heading:SetText(L.RAID_WIZARD_STEP:format(Wizard.step, #steps, L["RAID_WIZARD_STEP_" .. step]))
     if step == "role" then
         Wizard.texts.role:SetText(L.RAID_WIZARD_TEXT_role:format(L["RAID_TEMPLATE_" .. Templates.SuggestRole()]))
     elseif step == "clicks" then
@@ -202,14 +372,24 @@ local function renderStep()
         Wizard.summary:SetText(table.concat(Wizard.SummaryLines(), "\n"))
     end
     for _, row in ipairs({ Wizard.rolePicker, Wizard.lookPicker, Wizard.sizePicker }) do row:Refresh() end
+    for _, rows in pairs(Wizard.pickRows) do
+        for _, row in pairs(rows) do row:Refresh() end
+    end
     Wizard.backButton:SetEnabled(Wizard.step > 1)
     Wizard.nextButton:SetShown(step ~= "summary")
     Wizard.applyButton:SetShown(step == "summary")
     Wizard.applyButton:SetEnabled(not inCombat)
 end
 
+Wizard.Render = renderStep
+
+-- The step shown: its id.
+function Wizard.Current()
+    return Wizard.Steps()[Wizard.step]
+end
+
 function Wizard.Next()
-    if Wizard.step < #Wizard.STEPS then
+    if Wizard.step < #Wizard.Steps() then
         Widgets.CloseList()
         Wizard.step = Wizard.step + 1
         renderStep()
@@ -272,6 +452,10 @@ local function createPages(body)
         Wizard.pages[id] = page
     end
     Wizard.texts.look:SetText(L.RAID_WIZARD_TEXT_look)
+    Wizard.texts.layout:SetText(L.RAID_WIZARD_TEXT_layout)
+    Wizard.texts.healing:SetText(L.RAID_WIZARD_TEXT_healing)
+    Wizard.pickRows = { layout = picksPage(Wizard.pages.layout, "layout"),
+        healing = picksPage(Wizard.pages.healing, "healing") }
     Wizard.texts.sizes:SetText(L.RAID_WIZARD_TEXT_sizes)
     Wizard.texts.summary:SetText(L.RAID_WIZARD_TEXT_summary)
     Wizard.rolePicker = pickerPage(Wizard.pages.role, L.RAID_WIZARD_ROLE, Templates.ROLES, "role")
@@ -396,6 +580,19 @@ ns.Listen("LANGUAGE_CHANGED", function()
     frame:Hide()
     frame, Wizard.frame = nil, nil
 end)
+
+-- The first row of the General tab: the wizard, under its own header.
+ns.RaidOptions.TOP_ROWS.general = { function(page)
+    local header = Widgets.Header(page, L.RAID_WIZARD_TITLE)
+    header.isSection = true
+    local row = Widgets.NewRow(page, { label = L.RAID_WIZARD_ROW, hint = L.RAID_WIZARD_HINT })
+    local b = Widgets.Button(row, { text = L.RAID_WIZARD_OPEN, width = BUTTON_W, onClick = Wizard.Open })
+    b:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    Wizard.generalButton = b
+    function row:Refresh() end
+    function row:SetEnabled(on) b:SetEnabled(on) end
+    return header, row
+end }
 
 -- The Templates section's button on the Profiles page (Raid/Options/
 -- Templates.lua).

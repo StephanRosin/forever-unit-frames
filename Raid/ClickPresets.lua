@@ -92,10 +92,15 @@ function Presets.Plan(id, class)
     local count = #spells
     local res = RESURRECTS[class] and spells[count] or nil
     if res then count = count - 1 end
+    -- A spell bound already (on any slot) is not bound twice.
+    local bound = {}
+    for key in pairs(Raid.CLICK_SLOT_BY_KEY) do bound[ns.RaidConfig.Get("general", key)] = true end
     local function place(key, entry)
         local binding = learned(entry)
         if not binding then
             missing[#missing + 1] = type(entry) == "table" and entry[1] or entry
+        elseif bound[binding] then
+            return
         elseif ns.RaidConfig.Get("general", key) ~= "" then
             taken[#taken + 1] = key
         else
