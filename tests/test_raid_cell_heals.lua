@@ -57,7 +57,7 @@ for _, t in ipairs(ns.RaidSchema.TABS) do
 end
 H.check("heals section", cellTab.sections[5].id, "heals")
 H.check("heals section keys", table.concat(cellTab.sections[5].keys, ","),
-    "healPrediction,healMyColor,healOtherColor,overheal,absorbs,absorbColor,combatText")
+    "healPrediction,healMyColor,healOtherColor,hotPrediction,hotColor,overheal,absorbs,absorbColor,combatText")
 H.check("section title", ns.RaidSchema.SectionTitle("heals"), "Heals and shields")
 H.check("label", ns.RaidSchema.Label("overheal"), "Overheal lane")
 H.check("nothing blocked", #M.blocked, 0)

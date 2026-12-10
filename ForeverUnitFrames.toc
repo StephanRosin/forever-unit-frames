@@ -94,6 +94,7 @@ Raid\Indicators.lua
 Raid\CellRole.lua
 Raid\CellStates.lua
 Raid\CellLowMana.lua
+Raid\CellHots.lua
 Raid\Panel.lua
 Raid\Header.lua
 Raid\SpecialPanels.lua

@@ -89,7 +89,7 @@ Schema.TABS = {
             "powerColorEnergy" } },
         { id = "cellShape", keys = { "cellBorder", "cellBorderStyle", "cellBorderSize", "cellBorderColor",
             "cellCornerRadius" } },
-        { id = "heals", keys = { "healPrediction", "healMyColor", "healOtherColor", "overheal", "absorbs", "absorbColor",
+        { id = "heals", keys = { "healPrediction", "healMyColor", "healOtherColor", "hotPrediction", "hotColor", "overheal", "absorbs", "absorbColor",
             "combatText" } },
         { id = "lowMana", keys = { "lowManaWarn", "lowManaBelow", "lowManaPulse" } },
     } },

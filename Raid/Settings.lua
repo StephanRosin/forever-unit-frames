@@ -214,6 +214,11 @@ RaidSettings.Define({ key = "powerFill", code = "XZ", scope = "frame", class = "
 -- past full health; never past the cell's edge), absorb shields, and the
 -- damage and heal numbers in the cell.
 RaidSettings.Define({ key = "healPrediction", code = "IH", scope = "frame", class = "behaviour", type = "bool", default = true })
+-- Your HoTs' healing still to come, after the incoming heals (Raid/
+-- CellHots.lua), in its own colour.
+RaidSettings.Define({ key = "hotPrediction", code = "HL", scope = "frame", class = "behaviour", type = "bool", default = true })
+RaidSettings.Define({ key = "hotColor", code = "YG", scope = "frame", class = "behaviour", type = "color",
+    default = { 0.55, 1, 0.45, 0.55 } })
 RaidSettings.Define({ key = "overheal", code = "OV", scope = "frame", class = "behaviour", type = "bool", default = false })
 RaidSettings.Define({ key = "absorbs", code = "AS", scope = "frame", class = "behaviour", type = "bool", default = true })
 RaidSettings.Define({ key = "combatText", code = "CT", scope = "frame", class = "behaviour", type = "bool", default = false })

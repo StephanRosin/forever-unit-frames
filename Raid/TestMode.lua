@@ -46,6 +46,9 @@ Test.AGGRO = { [1] = true }
 Test.TARGET = 2
 -- The paladin is low on mana.
 Test.LOW_MANA = { [6] = true }
+-- Your HoTs still to come, as a share of maximum health: on the hunter
+-- and the warlock (both short of health).
+Test.HOTS = { [5] = 0.12, [8] = 0.2 }
 -- Raid target markers by raid index: a skull on the first tank, a star.
 Test.MARKERS = { [1] = 8, [6] = 1 }
 -- Group icons by raid index: you lead and loot, member 2 assists; a ready
@@ -119,7 +122,7 @@ Test.PETS = { HUNTER = "RAID_TEST_PET_HUNTER", WARLOCK = "RAID_TEST_PET_WARLOCK"
 
 -- The pretend raid of a size: { subgroup, class, assignedRole, name,
 -- health, status, role, debuffs, marker, groupIcons, outOfRange, aggro,
--- target, powerType, lowMana } per member, in raid order.
+-- target, powerType, lowMana, hot } per member, in raid order.
 function Test.Members(size)
     local list = {}
     for i = 1, size do
@@ -134,6 +137,7 @@ function Test.Members(size)
             outOfRange = Test.OUT_OF_RANGE[(i - 1) % #Test.SAMPLES + 1] == true,
             aggro = Test.AGGRO[i] == true, target = i == Test.TARGET, powerType = Test.POWER[s[1]] or 0,
             lowMana = Test.LOW_MANA[(i - 1) % #Test.SAMPLES + 1] == true,
+            hot = Test.HOTS[(i - 1) % #Test.SAMPLES + 1] or 0,
         }
     end
     return list

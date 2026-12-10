@@ -57,7 +57,8 @@ local RULES = {
     { function() return get("nameClassColor") ~= true end, { "nameColor" } },
     { isNot("secondLine", "NONE"), { "secondFontSize" } },
     -- Units/Single.lua: the lane only with heal prediction.
-    { on("healPrediction"), { "overheal", "healMyColor", "healOtherColor" } },
+    { on("healPrediction"), { "overheal", "healMyColor", "healOtherColor", "hotPrediction" } },
+    { function() return get("healPrediction") == true and get("hotPrediction") == true end, { "hotColor" } },
     { on("absorbs"), { "absorbColor" } },
     -- Elements/Health.lua: inverted, the empty part takes the health
     -- colour, so its own colour goes unused.

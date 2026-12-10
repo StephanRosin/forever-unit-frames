@@ -71,6 +71,8 @@ The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in 
 <tr><td><b>Incoming heals</b></td><td></td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Your heals color</b></td><td></td><td>Color</td><td><code>#4df273</code>, 65 % opaque</td></tr>
 <tr><td><b>Other heals color</b></td><td></td><td>Color</td><td><code>#26a64d</code>, 55 % opaque</td></tr>
+<tr><td><b>Your HoTs</b></td><td>Your heal over time still to come, after the incoming heals. Learned from your HoTs out of combat; counted for casts on a cell under the mouse</td><td>On, Off</td><td>On</td></tr>
+<tr><td><b>Your HoTs color</b></td><td></td><td>Color</td><td><code>#8cff73</code>, 55 % opaque</td></tr>
 <tr><td><b>Overheal lane</b></td><td>Heals past full health at the bar's end</td><td>On, Off</td><td>Off</td></tr>
 <tr><td><b>Absorb shields</b></td><td></td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Absorb shield color</b></td><td>Stripes, the lit empty part and the glow when the shield runs past full health</td><td>Color</td><td><code>#ffffff</code>, 65 % opaque</td></tr>
