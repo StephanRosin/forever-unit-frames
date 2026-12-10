@@ -273,6 +273,9 @@ News.ENTRIES = {
             "NEWS_0_83_0_CLICK", "NEWS_0_83_0_REZ", "NEWS_0_83_0_PARTY" },
         action = { text = "NEWS_OPEN_WIZARD", run = function() ns.RaidWizard.Open() end },
     },
+    ["0.83.1"] = {
+        lines = { "NEWS_0_83_1_TIMEOUT" },
+    },
 }
 
 -- The version this client loaded (## Version in the TOC).

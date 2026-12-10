@@ -1836,6 +1836,7 @@ L.NEWS_0_83_0_MANA = "Wenig Mana: Der Ressourcenstreifen eines Heilers wird unte
 L.NEWS_0_83_0_CLICK = "Klickzauber: Vorlagen je Klasse füllen nur leere Plätze, eine Karte zeigt deine Belegungen beim Überfahren einer Zelle, und Makros lassen sich aus deiner Makroliste wählen."
 L.NEWS_0_83_0_REZ = "Raid-Zellen zeigen eine kommende Wiederbelebung."
 L.NEWS_0_83_0_PARTY = "Party-Frames bekommen dieselben Heiler-Hilfen: deine HoTs auf dem Lebensbalken, einen roten Ressourcenbalken bei wenig Mana und Boss-Debuffs und Kontrolleffekte vorn (je in /fuf, Gruppe)."
+L.NEWS_0_83_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr, wenn sich in einem großen Raid die Raid-Größe ändert."
 L.NEWS_OPEN_WIZARD = "Assistent öffnen"
 L.NEWS_OPEN_THEME = "Theme öffnen"
 
