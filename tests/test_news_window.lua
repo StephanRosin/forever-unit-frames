@@ -61,7 +61,7 @@ local f = NW.frame
 H.check("title", f.titleBar.title:GetText(), "What's new in 0.22.0")
 H.check("addon name", f.titleBar.sub:GetText(), "Forever Unit Frames")
 H.check("strata of the options windows", f:GetFrameStrata(), "HIGH")
-H.check("bordered like them", f.edges[1]._color[1], ns.Style.COLORS.border[1])
+H.checkTrue("framed like them", f.goldBorder)
 H.check("not protected", f:IsProtected(), false)
 local escCount = 0
 for _, name in ipairs(UISpecialFrames) do if name == "ForeverUnitFramesNews" then escCount = escCount + 1 end end
@@ -161,7 +161,8 @@ H.check("the wide button again", NW.actionButton:GetWidth(), 160)
 -- The window grows with its list, between 440 and 600; a longer list
 -- scrolls: the view is what the window leaves between the title bar and
 -- the bug report area, the rest is the scroll range.
-local FIXED = 32 + 16 + 16 + 52 + 40
+local FIXED = ns.Chrome.TITLE_H + 16 + 16 + 52 + 40
+local FRAME = 2 * ns.Chrome.FRAME_IN -- the gold frame round the window
 local function listHeight(count)
     local h = 0
     for i = 1, count do h = h + NW.lines[i].text:GetStringHeight() end
@@ -170,7 +171,7 @@ end
 local function listFits(count)
     local list = listHeight(count)
     local view = NW.scroll:GetHeight()
-    return f:GetHeight() == math.min(600, math.max(440, FIXED + list)) and view == f:GetHeight() - FIXED
+    return (f:GetHeight() - FRAME) == math.min(600, math.max(440, FIXED + list)) and view == (f:GetHeight() - FRAME) - FIXED
         and NW.listChild:GetHeight() == list and NW.scrollRange == math.max(0, list - view)
 end
 for _, code in ipairs({ "enUS", "deDE", "frFR", "esES" }) do
@@ -178,7 +179,7 @@ for _, code in ipairs({ "enUS", "deDE", "frFR", "esES" }) do
     H.checkTrue(code .. ": the list fits or scrolls", listFits(LINES))
 end
 ns.Config.Set("general", "language", "AUTO")
-H.check("the long list: the most height", f:GetHeight(), 600)
+H.check("the long list: the most height", (f:GetHeight() - FRAME), 600)
 H.checkTrue("it scrolls", NW.scrollRange > 0)
 H.checkTrue("its bar shows", NW.scrollThumb:IsShown())
 H.check("from the top", NW.scroll:GetVerticalScroll(), 0)
@@ -195,22 +196,22 @@ H.check("opening again: from the top", NW.scroll:GetVerticalScroll(), 0)
 -- A short list: the least height, nothing to scroll.
 News.ENTRIES["9.9.9"] = { lines = { "NEWS_0_22_0_RAID", "NEWS_0_22_0_ICONS" } }
 NW.Open("9.9.9")
-H.check("short list: the least height", f:GetHeight(), 440)
+H.check("short list: the least height", (f:GetHeight() - FRAME), 440)
 H.checkTrue("short list: it fits", listFits(2))
 H.check("short list: no scrolling", NW.scrollRange, 0)
 H.check("short list: no bar", NW.scrollThumb:IsShown(), false)
 local raidLine = enUS.NEWS_0_22_0_RAID
 enUS.NEWS_0_22_0_RAID = string.rep("A much longer line. ", 80)
 NW.Open("9.9.9")
-H.checkTrue("taller lines: taller window", f:GetHeight() > 440)
+H.checkTrue("taller lines: taller window", (f:GetHeight() - FRAME) > 440)
 H.checkTrue("taller lines: the list fits", listFits(2))
 enUS.NEWS_0_22_0_RAID = string.rep("A much longer line. ", 300)
 NW.Open("9.9.9")
-H.check("at most 600", f:GetHeight(), 600)
+H.check("at most 600", (f:GetHeight() - FRAME), 600)
 H.checkTrue("at most 600: it scrolls", listFits(2) and NW.scrollRange > 0)
 enUS.NEWS_0_22_0_RAID = raidLine
 NW.Open("9.9.9")
-H.check("the least height again", f:GetHeight(), 440)
+H.check("the least height again", (f:GetHeight() - FRAME), 440)
 News.ENTRIES["9.9.9"] = nil
 
 -- Where to report a bug: a hint and the address, selected in full on

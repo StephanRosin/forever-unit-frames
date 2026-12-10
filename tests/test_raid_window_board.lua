@@ -104,7 +104,7 @@ H.check("the board follows", board(), "Main panel[Group 1] Panel 2[Group 2]")
 -- A drag shows on the dragged chip's border.
 local dragged = chip(main, "Group 1")
 startDrag(dragged)
-H.check("dragging: its border lit", dragged.button.edges[1]._color[1], ns.Style.COLORS.accent[1])
+H.check("dragging: its border lit", ns.Style.COLORS[dragged.button.borderColor][1], ns.Style.COLORS.accent[1])
 -- Let go over the column but outside the scroll area (the column scrolled
 -- out of view): nothing.
 stopDrag(dragged, own, true)
@@ -119,7 +119,7 @@ H.check("onto nothing: nothing", RC.Get("r10", "panel2Blocks"), "2,1")
 dragged = chip(own, "Group 1")
 drag(dragged, main)
 H.check("back to the main panel", board(), "Main panel[Group 1] Panel 2[Group 2]")
-H.check("the dragged chip's border back", dragged.button.edges[1]._color[1], ns.Style.COLORS.border[1])
+H.check("the dragged chip's border back", ns.Style.COLORS[dragged.button.borderColor][1], ns.Style.COLORS.border[1])
 -- A column that is not visible (its page hidden) takes nothing.
 b:Hide()
 drag(chip(main, "Group 1"), own)
@@ -226,7 +226,7 @@ M.combat = true
 M.FireEvent("PLAYER_REGEN_DISABLED")
 stopDrag(main.chips[1], first)
 H.check("combat came: no drop", RC.Get("r10", "panel2Blocks"), "")
-H.check("combat came: the border back", main.chips[1].button.edges[1]._color[1], ns.Style.COLORS.border[1])
+H.check("combat came: the border back", ns.Style.COLORS[main.chips[1].button.borderColor][1], ns.Style.COLORS.border[1])
 M.SetCombat(false)
 M.FireEvent("PLAYER_REGEN_ENABLED")
 H.checkTrue("a chip unlocked", main.chips[1].button:IsEnabled())

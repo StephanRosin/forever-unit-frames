@@ -16,18 +16,15 @@ for _, name in ipairs(Chrome.NAMES) do
 end
 
 local COLORS = ns.Style.COLORS
-local function lineColor(cross, i) return cross.lines[i]._color[1] end
-
--- The close cross: accent on hover, muted again after; a click closes its
+-- The close button: its bright picture on hover, the plain one after; a click closes its
 -- window. The wizard has none (Cancel closes it).
 for _, name in ipairs({ "unit", "raid", "news" }) do
     local window = windows[name][1]
     local cross = window.titleBar.close
     cross:GetScript("OnEnter")(cross)
-    H.check(name .. ": cross accent on hover", lineColor(cross, 1), COLORS.accent[1])
-    H.check(name .. ": both lines", lineColor(cross, 2), COLORS.accent[1])
+    H.check(name .. ": bright on hover", cross.hover:IsShown() and not cross.normal:IsShown(), true)
     cross:GetScript("OnLeave")(cross)
-    H.check(name .. ": cross muted after", lineColor(cross, 1), COLORS.muted[1])
+    H.check(name .. ": plain after", cross.normal:IsShown() and not cross.hover:IsShown(), true)
     H.checkTrue(name .. ": open before the click", window:IsShown())
     cross:GetScript("OnClick")(cross)
     H.check(name .. ": closed by the cross", window:IsShown(), false)

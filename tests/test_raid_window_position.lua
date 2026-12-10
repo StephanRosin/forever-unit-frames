@@ -51,7 +51,7 @@ local accent = ns.Style.COLORS.accent
 x.plus:GetScript("OnEnter")(x.plus)
 click(x.plus); click(x.plus)
 H.check("hover kept after clicks", x.plus.text._color[1], accent[1])
-H.check("hover border kept", x.plus.edges[1]._color[1], accent[1])
+H.check("hover border kept", ns.Style.COLORS[x.plus.borderColor][1], accent[1])
 x.plus:GetScript("OnLeave")(x.plus)
 
 -- Locked in combat like every row.

@@ -112,6 +112,7 @@ Raid\TemplateData.lua
 Core\Blizzard.lua
 Core\Movers.lua
 Core\Commands.lua
+Options\GoldArt.lua
 Options\Style.lua
 Options\Widgets.lua
 Options\Chrome.lua

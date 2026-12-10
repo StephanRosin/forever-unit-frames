@@ -148,8 +148,7 @@ local function rowFor(key)
     for _, row in ipairs(O.rows) do if row.key == key then return row end end
 end
 local function hasAccentBorder(button)
-    local c = button.edges[1]._color
-    return c[1] == ns.Style.COLORS.accent[1] and c[3] == ns.Style.COLORS.accent[3]
+    return button.borderColor == "accent"
 end
 
 -- Messages under the import button
@@ -170,10 +169,12 @@ O.Open("target", "bars")
 H.check("open selects scope", O.currentScope, "target")
 H.check("open selects tab", O.currentTab, "bars")
 H.check("nav entry in accent", O.navButtons.target.text._color[1], ns.Style.COLORS.accent[1])
-H.checkTrue("nav bar shown on selected", O.navButtons.target.bar:IsShown())
-H.check("nav bar hidden on others", O.navButtons.general.bar:IsShown(), false)
-H.checkTrue("selected tab underline", O.tabButtons[2].underline:IsShown())
-H.check("other tab no underline", O.tabButtons[1].underline:IsShown(), false)
+local function plate(b) return b.selectedArt.pieces[1].t:IsShown() end
+H.checkTrue("nav plate shown on selected", plate(O.navButtons.target))
+H.check("nav plate hidden on others", plate(O.navButtons.general), false)
+H.checkTrue("arrow under the selected tab", O.tabButtons[2].arrow:IsShown())
+H.check("no arrow under the others", O.tabButtons[1].arrow:IsShown(), false)
+H.check("selected tab lit", O.tabButtons[2].activeArt.pieces[1].t:IsShown(), true)
 
 -- Tab kept where the new scope has it (General has Bars too), else falls
 -- back to the first one.

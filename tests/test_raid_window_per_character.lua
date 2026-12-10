@@ -12,7 +12,7 @@ M.units.player = { name = "Me", class = "MAGE", health = 1, healthMax = 1 }
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 local RO, S, L = ns.RaidOptions, ns.RaidSchema, ns.L
-local TAB_H = 30
+local TAB_H = 36
 
 local function click(button) button:GetScript("OnClick")(button) end
 
@@ -57,20 +57,20 @@ H.check("opens on a size", RO.view, "size")
 H.check("the size shown", RO.Size(), 10)
 H.check("its first tab", RO.currentTab, "cell")
 H.check("the size's tabs", shownTabs(), "cell,texts,debuffs,indicators,icons,layout,panels,arrangement")
-H.checkTrue("10 underlined", RO.sizeTabs[10].underline:IsShown())
-H.check("General not", RO.generalTab.underline:IsShown(), false)
+H.checkTrue("10 marked", RO.sizeTabs[10].arrow:IsShown())
+H.check("General not", RO.generalTab.arrow:IsShown(), false)
 RO.SelectTab("layout")
 
--- General: the character's tabs in one row, no size underlined.
+-- General: the character's tabs in one row, no size marked.
 click(RO.generalTab)
 H.check("General picked", RO.view, "general")
 H.check("the character's tabs", shownTabs(), "general,clickCast,colors,buffs,tools")
 H.check("its first tab", RO.currentTab, "general")
 H.check("one row", rowCount(), 1)
 H.check("the row's height", RO.frame.tabRow:GetHeight(), TAB_H)
-H.checkTrue("General underlined", RO.generalTab.underline:IsShown())
+H.checkTrue("General marked", RO.generalTab.arrow:IsShown())
 for _, size in ipairs(ns.Raid.SIZES) do
-    H.check(size .. " not underlined", RO.sizeTabs[size].underline:IsShown(), false)
+    H.check(size .. " not marked", RO.sizeTabs[size].arrow:IsShown(), false)
     H.check(size .. " not dimmed", RO.sizeTabs[size]:GetAlpha(), 1)
 end
 H.check("no bar note any more", RO.sizeBarNote, nil)
@@ -88,7 +88,7 @@ H.check("the page under the tabs", select(2, RO.frame.scroll:GetPoint(1)), RO.fr
 -- A tab of the other part switches the top bar too.
 RO.SelectTab("cell")
 H.check("a size's tab: the size picked", RO.view, "size")
-H.checkTrue("20 underlined", RO.sizeTabs[20].underline:IsShown())
+H.checkTrue("20 marked", RO.sizeTabs[20].arrow:IsShown())
 RO.SelectTab("tools")
 H.check("a character's tab: General", RO.view, "general")
 
@@ -97,7 +97,7 @@ click(RO.profilesTab)
 H.check("profiles", RO.view, "profiles")
 H.check("no tabs", RO.frame.tabRow:IsShown(), false)
 H.check("no size note", RO.sizeNotice:IsShown(), false)
-H.check("General not underlined", RO.generalTab.underline:IsShown(), false)
+H.check("General not marked", RO.generalTab.arrow:IsShown(), false)
 click(RO.generalTab)
 H.check("General again", RO.currentTab, "tools")
 H.checkTrue("tabs back", RO.frame.tabRow:IsShown())

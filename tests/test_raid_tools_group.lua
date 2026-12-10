@@ -54,15 +54,15 @@ H.check("the row's width", f:GetWidth(), b.rolePoll:GetWidth() + b.assist:GetWid
     + b.loot:GetWidth() + 3 * 2)
 
 -- Everyone an assistant: outlined while on.
-H.check("not outlined", b.assist.edges[1]._color[1], ns.Style.COLORS.border[1])
+H.check("not outlined", ns.Style.COLORS[b.assist.borderColor][1], ns.Style.COLORS.border[1])
 click(b.assist)
 H.check("asks for everyone", last()[1] .. tostring(last()[2]), "SetEveryoneIsAssistanttrue")
 M.everyoneAssistant = true
 M.FireEvent("PARTY_LEADER_CHANGED")
-H.check("outlined", b.assist.edges[1]._color[1], ns.Style.COLORS.accent[1])
+H.check("outlined", ns.Style.COLORS[b.assist.borderColor][1], ns.Style.COLORS.accent[1])
 b.assist:GetScript("OnEnter")(b.assist)
 b.assist:GetScript("OnLeave")(b.assist)
-H.check("still outlined after a hover", b.assist.edges[1]._color[1], ns.Style.COLORS.accent[1])
+H.check("still outlined after a hover", ns.Style.COLORS[b.assist.borderColor][1], ns.Style.COLORS.accent[1])
 click(b.assist)
 H.check("off again", tostring(last()[2]), "false")
 

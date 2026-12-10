@@ -585,18 +585,17 @@ end
 local function createWindow()
     frame = CreateFrame("Frame", WINDOW_NAME, UIParent)
     Wizard.frame = frame
-    frame:SetSize(WIDTH, HEIGHT)
+    -- The gold frame around it (Chrome.FRAME_IN each side).
+    frame:SetSize(WIDTH + 2 * Chrome.FRAME_IN, HEIGHT + 2 * Chrome.FRAME_IN)
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
-    Style.Fill(frame, "bg")
-    Style.Border(frame)
-    -- No line under the title bar nor above the footer, no close cross
-    -- (Cancel closes it).
-    local bar = Chrome.TitleBar(frame, { title = L.RAID_WIZARD_TITLE, titleSize = TITLE_SIZE, line = false })
+    ns.Chrome.Window(frame)
+    -- No line above the footer, no close cross (Cancel closes it).
+    local bar = Chrome.TitleBar(frame, { title = L.RAID_WIZARD_TITLE, titleSize = TITLE_SIZE })
     frame.titleBar = bar
     frame.heading = Style.Text(frame, 12, "accent")
     frame.heading:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", INSET, -10)

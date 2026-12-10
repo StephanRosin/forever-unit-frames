@@ -9,13 +9,23 @@ ns.Options = Options
 local Style, Widgets, Schema, Config, Chrome, L = ns.Style, ns.Widgets, ns.Schema, ns.Config, ns.Chrome, ns.L
 
 local WINDOW_NAME = "ForeverUnitFramesOptions"
-local WIDTH, HEIGHT = 780, 560
-local NAV_W, TAB_H = 160, 30
-local NAV_ROW_H, NAV_TOP, NAV_BAR_W = 28, 8, 3
-local TAB_PADDING, TAB_MIN_W, TAB_UNDERLINE_H = 28, 70, 2
+-- The gold frame (Chrome.FRAME_IN each side) around the same room as before.
+local WIDTH, HEIGHT = 820, 590
+local FRAME_IN = Chrome.FRAME_IN
+local NAV_W, TAB_H = 170, 36
+local NAV_ROW_H, NAV_TOP, NAV_ICON, NAV_BAR_W = 26, 10, 18, 3
+local TAB_PADDING, TAB_MIN_W, TAB_PLATE_H, TAB_GAP, TAB_ARROW_H = 30, 70, 26, 4, 12
 local NOTICE_H = 26
-local SCROLLBAR_W, WHEEL_STEP = 10, 40
-local CONTENT_W = WIDTH - NAV_W - SCROLLBAR_W
+local SCROLLBAR_W, WHEEL_STEP = 12, 40
+local CONTENT_W = WIDTH - 2 * FRAME_IN - NAV_W - SCROLLBAR_W
+-- Rows of the Divider art (texture pixels): tips, a plain line piece, the gem.
+local DIVIDER_TOP, DIVIDER_LINE, DIVIDER_GEM, DIVIDER_BOTTOM = { 0, 16 }, { 30, 60 }, { 90, 125 }, { 199, 215 }
+local ORNAMENT_ALPHA, ORNAMENT_W = 0.55, 130
+-- The navigation's icons (GoldArt names) by scope.
+local NAV_ICONS = { general = "IconGeneral", profiles = "IconProfiles", player = "IconPlayer",
+    target = "IconTarget", targettarget = "IconTargetTarget", targettargettarget = "IconTargetTarget",
+    pet = "IconPet", pettarget = "IconTarget", focus = "IconFocus", focustarget = "IconTarget",
+    party = "IconParty", boss = "IconDungeon" }
 local PAGE_TOP, PAGE_BOTTOM, SECTION_GAP, INSET = 4, 16, 8, 16
 local TEXT_AREA_H, MESSAGE_H, NOTE_H = 70, 20, 34
 -- A tab note's room for text (tests: two lines must hold it).
@@ -315,8 +325,78 @@ local function newStack(page)
     return stack
 end
 
+local HEADER_KEYWORDS = {
+    { "HIDDEN", "IconHide" },
+    { "HIDE", "IconHide" },
+    { "VISIBILITY", "IconDisplay" },
+    { "SHOW", "IconDisplay" },
+    { "REPUTATION", "IconReputation" },
+    { "WHISPER", "IconWhisper" },
+    { "IGNORE", "IconIgnore" },
+    { "ADVANCED", "IconAdvanced" },
+    { "WEIGHTS", "IconWeights" },
+    { "MEMORY", "IconMemory" },
+    { "SEARCH", "IconSearch" },
+    { "BLIZZARD", "IconBlizzard" },
+    { "FOCUS", "IconFocus" },
+    { "TASK", "IconQuest" },
+    { "PROFILE", "IconProfiles" },
+    { "MINIMAP", "IconMinimap" },
+    { "THEME", "IconTheme" },
+    { "SHADOW", "IconShadow" },
+    { "BORDER", "IconBorder" },
+    { "BACKGROUND", "IconBackground" },
+    { "BACKDROP", "IconBackground" },
+    { "COLO", "IconColors" },
+    { "FONT", "IconText" },
+    { "TEXT", "IconText" },
+    { "FADE", "IconOpacity" },
+    { "OPACITY", "IconOpacity" },
+    { "ALPHA", "IconOpacity" },
+    { "POSITION", "IconPosition" },
+    { "ANCHOR", "IconPosition" },
+    { "SCALE", "IconScale" },
+    { "SIZE", "IconSizes" },
+    { "SPACING", "IconSpacing" },
+    { "LOCK", "IconLock" },
+    { "KEY", "IconKey" },
+    { "BIND", "IconKey" },
+    { "COMBAT", "IconCombat" },
+    { "THREAT", "IconWarning" },
+    { "REPORT", "IconReport" },
+    { "TEST", "IconTest" },
+    { "PREVIEW", "IconTest" },
+    { "SHARE", "IconShare" },
+    { "EXPORT", "IconShare" },
+    { "IMPORT", "IconShare" },
+    { "RESET", "IconReset" },
+    { "LANGUAGE", "IconLanguage" },
+    { "QUEST", "IconQuest" },
+    { "DUNGEON", "IconDungeon" },
+    { "INSTANCE", "IconDungeon" },
+    { "RAID", "IconDungeon" },
+    { "LOOT", "IconLoot" },
+    { "TOOLTIP", "IconWindows" },
+    { "WINDOW", "IconWindows" },
+    { "BUTTON", "IconButtons" },
+    { "LAYOUT", "IconLayout" },
+    { "BAR", "IconBars" },
+    { "MAP", "IconMap" },
+    { "XP", "IconLevel" },
+}
+
+-- A section's icon: one matching a word of its id, else its page's.
+local function headerIcon(page, id)
+    local key = string.upper(id)
+    for _, k in ipairs(HEADER_KEYWORDS) do
+        if key:find(k[1], 1, true) and ns.GoldArt[k[2]] then return k[2] end
+    end
+    return page.icon
+end
+Options.HeaderIcon = headerIcon
+
 local function sectionHeader(page, id)
-    local header = Widgets.Header(page, L["SECTION_" .. id])
+    local header = Widgets.Header(page, L["SECTION_" .. id], headerIcon(page, id))
     header.isSection = true
     return header
 end
@@ -802,6 +882,7 @@ local function pageFor(scope, tab)
     local page = CreateFrame("Frame", nil, frame.scrollChild)
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
     page:SetWidth(CONTENT_W)
+    page.icon = NAV_ICONS[scope] or "IconGeneral"
     if tab.custom == "profiles" then
         buildProfilePage(page)
     elseif tab.custom == "clickCast" then
@@ -833,7 +914,7 @@ local function updateScrollbar()
     local thumbH = view * view / (view + range)
     thumb:SetHeight(thumbH)
     thumb:ClearAllPoints()
-    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", SCROLLBAR_W - 3, -(view - thumbH) * scroll:GetVerticalScroll() / range)
+    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", SCROLLBAR_W - 2, -(view - thumbH) * scroll:GetVerticalScroll() / range)
     thumb:Show()
 end
 
@@ -881,13 +962,14 @@ end
 
 local function createThumb(body)
     local thumb = CreateFrame("Button", nil, body)
-    thumb:SetWidth(SCROLLBAR_W - 3)
+    thumb:SetWidth(SCROLLBAR_W - 4)
     thumb:SetFrameLevel(body:GetFrameLevel() + 5)
-    local bar = thumb:CreateTexture(nil, "ARTWORK")
-    bar:SetColorTexture(unpack(Style.COLORS.accent))
-    bar:SetPoint("TOPRIGHT"); bar:SetPoint("BOTTOMRIGHT")
-    bar:SetWidth(2)
-    local function wide(on) bar:SetWidth((on or thumb.startY) and 4 or 2) end
+    local skin = Style.Slice(thumb, "ScrollThumb", "ARTWORK")
+    local function wide(on)
+        local v = (on or thumb.startY) and 1 or 0.8
+        skin:SetVertexColor(v, v, v)
+    end
+    wide(false)
     thumb:SetScript("OnEnter", function() wide(true) end)
     thumb:SetScript("OnLeave", function() wide(false) end)
     thumb:SetScript("OnMouseDown", function(self, button)
@@ -910,6 +992,11 @@ local function createTrack(body, scroll)
     local track = CreateFrame("Frame", nil, body)
     track:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 0, 0)
     track:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", SCROLLBAR_W, 0)
+    local groove = CreateFrame("Frame", nil, track)
+    groove:SetPoint("TOPRIGHT", track, "TOPRIGHT", -2, 0)
+    groove:SetPoint("BOTTOMRIGHT", track, "BOTTOMRIGHT", -2, 0)
+    groove:SetWidth(SCROLLBAR_W - 4)
+    Style.Slice(groove, "ScrollTrack")
     track:EnableMouse(true)
     track:EnableMouseWheel(true)
     track:SetScript("OnMouseWheel", function(_, delta) onWheel(scroll, delta) end)
@@ -1015,11 +1102,19 @@ local function navButton(nav, key, text, y)
     b:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -1, -y)
     b.hover = Style.Fill(b, "hover", "ARTWORK")
     b.hover:Hide()
-    b.bar = line(b, "accent")
-    b.bar:SetPoint("TOPLEFT"); b.bar:SetPoint("BOTTOMLEFT"); b.bar:SetWidth(NAV_BAR_W)
-    b.text = Style.Text(b, 12, "text")
+    b.selectedArt = Style.Slice(b, "NavSelected", "BORDER")
+    b.selectedArt:Hide()
+    b.text = Style.Text(b, 13, "text")
     b.text:SetPoint("LEFT", b, "LEFT", INSET, 0)
     b.text:SetText(text)
+    local icon = NAV_ICONS[key]
+    if icon then
+        b.icon = Style.Image(b, icon, "ARTWORK", NAV_ICON, NAV_ICON)
+        b.icon:SetPoint("RIGHT", b, "RIGHT", -INSET, 0)
+        b.text:SetPoint("RIGHT", b.icon, "LEFT", -4, 0)
+        b.text:SetJustifyH("LEFT")
+        b.text:SetWordWrap(false)
+    end
     hoverable(b, "text")
     b:SetScript("OnClick", function() Options.Select(key) end)
     Options.navButtons[key] = b
@@ -1055,12 +1150,34 @@ local function languageRow(nav)
     return row
 end
 
+-- The gold line on the navigation's right edge, its gem in the middle.
+local function divider(nav)
+    local a = ns.GoldArt.Divider
+    local w = a.w / 2
+    local function piece(rows, layer)
+        local t = nav:CreateTexture(nil, layer or "BORDER")
+        t:SetTexture(Style.ArtPath("Divider"))
+        t:SetTexCoord(0, a.w / a.tw, rows[1] / a.th, rows[2] / a.th)
+        t:SetWidth(w)
+        return t, (rows[2] - rows[1]) / 2
+    end
+    local top, topH = piece(DIVIDER_TOP)
+    top:SetPoint("TOPRIGHT", nav, "TOPRIGHT", w / 2, 0); top:SetHeight(topH)
+    local bottom, bottomH = piece(DIVIDER_BOTTOM)
+    bottom:SetPoint("BOTTOMRIGHT", nav, "BOTTOMRIGHT", w / 2, 0); bottom:SetHeight(bottomH)
+    local gem, gemH = piece(DIVIDER_GEM, "ARTWORK")
+    gem:SetPoint("RIGHT", nav, "RIGHT", w / 2, 0); gem:SetHeight(gemH)
+    local upper = piece(DIVIDER_LINE)
+    upper:SetPoint("TOP", top, "BOTTOM"); upper:SetPoint("BOTTOM", gem, "TOP")
+    local lower = piece(DIVIDER_LINE)
+    lower:SetPoint("TOP", gem, "BOTTOM"); lower:SetPoint("BOTTOM", bottom, "TOP")
+end
+
 local function createNav(parent)
     local nav = CreateFrame("Frame", nil, parent)
     nav:SetWidth(NAV_W)
-    Style.Fill(nav, "panel")
-    local edge = line(nav, "border")
-    edge:SetPoint("TOPRIGHT"); edge:SetPoint("BOTTOMRIGHT"); edge:SetWidth(1)
+    Style.Tile(nav, "NavBackground")
+    divider(nav)
     Options.navButtons = {}
     local y = NAV_TOP
     navButton(nav, "general", L.GENERAL, y)
@@ -1082,6 +1199,14 @@ local function createNav(parent)
     y = y + 7
     navButton(nav, "profiles", L.NAV_PROFILES, y)
     languageRow(nav)
+    -- The ornament above the language, where the page list leaves room.
+    local ornament = Style.Image(nav, "NavOrnament", "BORDER")
+    local a = ns.GoldArt.NavOrnament
+    ornament:SetSize(ORNAMENT_W, ORNAMENT_W * a.h / a.w)
+    ornament:SetPoint("BOTTOM", Options.languageRow, "TOP", 0, 16)
+    ornament:SetAlpha(ORNAMENT_ALPHA)
+    nav.ornament = ornament
+    Options.navOrnament = ornament
     return nav
 end
 
@@ -1089,25 +1214,39 @@ local function renderNav()
     for key, b in pairs(Options.navButtons) do
         local selected = key == Options.currentScope
         paintSelection(b, selected, "text")
-        b.bar:SetShown(selected)
+        b.selectedArt:SetShown(selected)
+        if b.icon then b.icon:SetAlpha(selected and 1 or 0.6) end
     end
+    local ornament, lowest = Options.navOrnament, math.huge
+    for _, b in pairs(Options.navButtons) do
+        if b:IsShown() then lowest = math.min(lowest, b:GetBottom() or lowest) end
+    end
+    if ornament then ornament:SetShown((ornament:GetTop() or 0) < lowest - 8) end
 end
 
 -- Tabs --------------------------------------------------------------------------
 
 local function tabButton(i)
     local b = CreateFrame("Button", nil, frame.tabRow)
-    b:SetHeight(TAB_H)
+    b:SetHeight(TAB_PLATE_H)
+    b.idleArt = Style.Slice(b, "TabIdle", "BACKGROUND")
+    b.activeArt = Style.Slice(b, "TabActive", "BACKGROUND", 1)
+    b.activeArt:Hide()
     b.text = Style.Text(b, 12, "muted")
-    b.text:SetPoint("CENTER", b, "CENTER", 0, 1)
-    b.underline = line(b, "accent")
-    b.underline:SetHeight(TAB_UNDERLINE_H)
-    b.underline:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 8, 0)
-    b.underline:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -8, 0)
+    b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
+    -- The arrow under the active tab: each tab has one, only the active shows it.
+    local a = ns.GoldArt.TabArrow
+    b.arrow = Style.Image(b, "TabArrow", "OVERLAY", TAB_ARROW_H * a.w / a.h, TAB_ARROW_H)
+    b.arrow:SetPoint("TOP", b, "BOTTOM", 0, 3)
+    b.arrow:Hide()
     hoverable(b, "muted")
     b:SetScript("OnClick", function(self) Options.SelectTab(self.tabId) end)
     local previous = Options.tabButtons[i - 1]
-    if previous then b:SetPoint("LEFT", previous, "RIGHT", 0, 0) else b:SetPoint("LEFT", frame.tabRow, "LEFT", 8, 0) end
+    if previous then
+        b:SetPoint("LEFT", previous, "RIGHT", TAB_GAP, 0)
+    else
+        b:SetPoint("LEFT", frame.tabRow, "LEFT", 8, 2)
+    end
     Options.tabButtons[i] = b
     return b
 end
@@ -1136,7 +1275,9 @@ local function paintTabs()
     for _, b in ipairs(Options.tabButtons) do
         local selected = b.tabId == Options.currentTab
         paintSelection(b, selected, "muted")
-        b.underline:SetShown(selected)
+        b.activeArt:SetShown(selected)
+        b.idleArt:SetShown(not selected)
+        b.arrow:SetShown(selected)
     end
 end
 
@@ -1270,6 +1411,7 @@ local function createBody(parent, titleBar, footer)
     local tabRow = CreateFrame("Frame", nil, body)
     tabRow:SetHeight(TAB_H)
     tabRow:SetPoint("TOPLEFT"); tabRow:SetPoint("TOPRIGHT")
+    Style.Tile(tabRow, "NavBackground")
     horizontalLine(tabRow, "BOTTOM")
     frame.tabRow = tabRow
     Options.tabButtons = {}
@@ -1340,8 +1482,7 @@ local function createWindow()
     frame:SetClampedToScreen(true)
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
-    Style.Fill(frame, "bg")
-    Style.Border(frame)
+    ns.Chrome.Window(frame)
     frame.titleBar = createTitleBar(frame)
     Options.searchBox = ns.OptionsSearch.Attach({ bar = frame.titleBar, entries = searchEntries, go = Options.Reveal })
     local footer = createFooter(frame)

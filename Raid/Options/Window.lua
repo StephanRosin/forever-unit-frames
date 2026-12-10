@@ -20,13 +20,16 @@ local RaidConfig, Raid = ns.RaidConfig, ns.Raid
 
 local WINDOW_NAME = "ForeverUnitFramesRaidOptions"
 -- At most 900 wide: a 960-wide screen (the smallest UIParent) keeps a
--- margin; tabs that do not fit one row wrap into two (fitTabs).
-local WIDTH, HEIGHT = 880, 560
-local SIZE_BAR_H, TAB_H, NOTICE_H, SIZE_NOTICE_H = 40, 30, 26, 36
-local SIZE_TAB_PADDING, TAB_PADDING, TAB_MIN_W, UNDERLINE_H, ACCENT_W = 24, 28, 70, 2, 3
-local TAB_ROW_INSET, TAB_MIN_PADDING = 8, 12
+-- margin; tabs that do not fit one row wrap into two (fitTabs). The gold
+-- frame (Chrome.FRAME_IN each side) takes its room from the pages.
+local WIDTH, HEIGHT = 900, 590
+local FRAME_IN = Chrome.FRAME_IN
+local INNER_W = WIDTH - 2 * FRAME_IN
+local SIZE_BAR_H, TAB_H, NOTICE_H, SIZE_NOTICE_H = 40, 36, 26, 36
+local SIZE_TAB_PADDING, TAB_PADDING, TAB_MIN_W, ACCENT_W = 30, 30, 70, 3
+local TAB_ROW_INSET, TAB_MIN_PADDING, TAB_GAP, TAB_PLATE_H, TAB_ARROW_H = 8, 12, 4, 26, 12
 local SCROLLBAR_W, WHEEL_STEP = 10, 40
-local CONTENT_W = WIDTH - SCROLLBAR_W
+local CONTENT_W = INNER_W - SCROLLBAR_W
 local PAGE_TOP, PAGE_BOTTOM, SECTION_GAP, INSET, NOTE_H = 4, 16, 8, 16, 34
 local BUTTON_H, DROPDOWN_W, GAP = 24, 160, 8
 local DEFAULT_POSITION = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 90, y = -150 }
@@ -238,7 +241,7 @@ local function buildPage(page, tab)
         for _, row in ipairs({ fn(page) }) do stack.add(row) end
     end
     for _, section in ipairs(tab.sections) do
-        local header = Widgets.Header(page, Schema.SectionTitle(section.id))
+        local header = Widgets.Header(page, Schema.SectionTitle(section.id), ns.Options.HeaderIcon(page, section.id))
         header.isSection = true
         stack.add(header)
         for _, key in ipairs(section.keys) do stack.add(settingRow(page, key)) end
@@ -255,6 +258,7 @@ RaidOptions.CUSTOM_PAGES = {}
 local function pageFor(tab)
     if pages[tab.id] then return pages[tab.id] end
     local page = CreateFrame("Frame", nil, frame.scrollChild)
+    page.icon = "IconRaid"
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
     page:SetWidth(CONTENT_W)
     local build = RaidOptions.CUSTOM_PAGES[tab.custom] or buildPage
@@ -274,7 +278,7 @@ local function updateScrollbar()
     local thumbH = view * view / (view + range)
     thumb:SetHeight(thumbH)
     thumb:ClearAllPoints()
-    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", SCROLLBAR_W - 3, -(view - thumbH) * scroll:GetVerticalScroll() / range)
+    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", SCROLLBAR_W - 2, -(view - thumbH) * scroll:GetVerticalScroll() / range)
     thumb:Show()
 end
 
@@ -322,13 +326,14 @@ end
 
 local function createThumb(body)
     local thumb = CreateFrame("Button", nil, body)
-    thumb:SetWidth(SCROLLBAR_W - 3)
+    thumb:SetWidth(SCROLLBAR_W - 4)
     thumb:SetFrameLevel(body:GetFrameLevel() + 5)
-    local bar = thumb:CreateTexture(nil, "ARTWORK")
-    bar:SetColorTexture(unpack(Style.COLORS.accent))
-    bar:SetPoint("TOPRIGHT"); bar:SetPoint("BOTTOMRIGHT")
-    bar:SetWidth(2)
-    local function wide(on) bar:SetWidth((on or thumb.startY) and 4 or 2) end
+    local skin = Style.Slice(thumb, "ScrollThumb", "ARTWORK")
+    local function wide(on)
+        local v = (on or thumb.startY) and 1 or 0.8
+        skin:SetVertexColor(v, v, v)
+    end
+    wide(false)
     thumb:SetScript("OnEnter", function() wide(true) end)
     thumb:SetScript("OnLeave", function() wide(false) end)
     thumb:SetScript("OnMouseDown", function(self, button)
@@ -351,6 +356,11 @@ local function createTrack(body, scroll)
     local track = CreateFrame("Frame", nil, body)
     track:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 0, 0)
     track:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", SCROLLBAR_W, 0)
+    local groove = CreateFrame("Frame", nil, track)
+    groove:SetPoint("TOPRIGHT", track, "TOPRIGHT", -2, 0)
+    groove:SetPoint("BOTTOMRIGHT", track, "BOTTOMRIGHT", -2, 0)
+    groove:SetWidth(SCROLLBAR_W - 4)
+    Style.Slice(groove, "ScrollTrack")
     track:EnableMouse(true)
     track:EnableMouseWheel(true)
     track:SetScript("OnMouseWheel", function(_, delta) onWheel(scroll, delta) end)
@@ -379,17 +389,27 @@ end
 
 local paintSelection, hoverable = Chrome.PaintSelection, Chrome.Hoverable
 
-local function tabButton(parent, height)
+-- A gold plate; the picked one lit, the arrow under it.
+local function tabButton(parent)
     local b = CreateFrame("Button", nil, parent)
-    b:SetHeight(height)
+    b:SetHeight(TAB_PLATE_H)
+    b.idleArt = Style.Slice(b, "TabIdle", "BACKGROUND")
+    b.activeArt = Style.Slice(b, "TabActive", "BACKGROUND", 1)
+    b.activeArt:Hide()
     b.text = Style.Text(b, 12, "muted")
-    b.text:SetPoint("CENTER", b, "CENTER", 0, 1)
-    b.underline = line(b, "accent")
-    b.underline:SetHeight(UNDERLINE_H)
-    b.underline:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 8, 0)
-    b.underline:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -8, 0)
+    b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
+    local a = ns.GoldArt.TabArrow
+    b.arrow = Style.Image(b, "TabArrow", "OVERLAY", TAB_ARROW_H * a.w / a.h, TAB_ARROW_H)
+    b.arrow:SetPoint("TOP", b, "BOTTOM", 0, 3)
+    b.arrow:Hide()
     hoverable(b, "muted")
     return b
+end
+
+local function lightTab(b, selected)
+    b.activeArt:SetShown(selected)
+    b.idleArt:SetShown(not selected)
+    b.arrow:SetShown(selected)
 end
 
 local anchorScroll
@@ -428,10 +448,10 @@ end
 local function paintTopTab(b, selected)
     b:SetWidth((b.text:GetStringWidth() or 0) + SIZE_TAB_PADDING)
     paintSelection(b, selected, "muted")
-    b.underline:SetShown(selected)
+    lightTab(b, selected)
 end
 
--- The top bar: the part picked underlined (a size: the edited one), the
+-- The top bar: the part picked lit (a size: the edited one), the
 -- size the panel shows now (test mode's preview included) says so; the
 -- note on a size not shown.
 local function renderSizeTabs()
@@ -455,7 +475,7 @@ local function naturalWidth(b)
 end
 
 local function naturalSum(buttons, first, last)
-    local total = 0
+    local total = (last - first) * TAB_GAP
     for i = first, last do total = total + naturalWidth(buttons[i]) end
     return total
 end
@@ -464,10 +484,10 @@ end
 -- as wide as it likes; when that does not fit, every tab gets its word
 -- and an equal share of what is left, at least TAB_MIN_PADDING.
 local function layRow(buttons, first, last, row)
-    local room = WIDTH - 2 * TAB_ROW_INSET
+    local room = INNER_W - 2 * TAB_ROW_INSET
     local padding
     if naturalSum(buttons, first, last) > room then
-        local letters = 0
+        local letters = (last - first) * TAB_GAP
         for i = first, last do letters = letters + (buttons[i].text:GetStringWidth() or 0) end
         padding = math.max(TAB_MIN_PADDING, math.floor((room - letters) / (last - first + 1)))
     end
@@ -476,9 +496,9 @@ local function layRow(buttons, first, last, row)
         b:SetWidth(padding and ((b.text:GetStringWidth() or 0) + padding) or naturalWidth(b))
         b:ClearAllPoints()
         if i == first then
-            b:SetPoint("TOPLEFT", frame.tabRow, "TOPLEFT", TAB_ROW_INSET, -(row - 1) * TAB_H)
+            b:SetPoint("TOPLEFT", frame.tabRow, "TOPLEFT", TAB_ROW_INSET, -(row - 1) * TAB_H - (TAB_H - TAB_PLATE_H) / 2 + 2)
         else
-            b:SetPoint("LEFT", buttons[i - 1], "RIGHT", 0, 0)
+            b:SetPoint("LEFT", buttons[i - 1], "RIGHT", TAB_GAP, 0)
         end
     end
 end
@@ -487,7 +507,7 @@ end
 -- evenly as the first row allows (each row then fitted on its own). The
 -- tab row is as tall as its rows; the page hangs below it.
 local function fitTabs(buttons)
-    local n, room = #buttons, WIDTH - 2 * TAB_ROW_INSET
+    local n, room = #buttons, INNER_W - 2 * TAB_ROW_INSET
     local split = n
     if naturalSum(buttons, 1, n) > room then
         split = math.ceil(n / 2)
@@ -501,7 +521,7 @@ end
 -- Every menu tab's button; only those of the part picked show.
 local function menuTabs()
     for i, tab in ipairs(Schema.TABS) do
-        local b = tabButton(frame.tabRow, TAB_H)
+        local b = tabButton(frame.tabRow)
         b.tabId, b.group = tab.id, groupOf(tab)
         b.text:SetText(Schema.TabTitle(tab.id))
         b:SetScript("OnClick", function(self) RaidOptions.SelectTab(self.tabId) end)
@@ -527,7 +547,7 @@ local function paintTabs()
     for _, b in ipairs(RaidOptions.tabButtons) do
         local selected = b.tabId == RaidOptions.currentTab
         paintSelection(b, selected, "muted")
-        b.underline:SetShown(selected)
+        lightTab(b, selected)
     end
 end
 
@@ -564,9 +584,9 @@ local function createSizeBar(parent, titleBar)
     bar:SetHeight(SIZE_BAR_H)
     bar:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, 0)
     bar:SetPoint("TOPRIGHT", titleBar, "BOTTOMRIGHT", 0, 0)
-    Style.Fill(bar, "panel")
+    Style.Tile(bar, "NavBackground")
     horizontalLine(bar, "BOTTOM")
-    local general = tabButton(bar, SIZE_BAR_H)
+    local general = tabButton(bar)
     general.text:SetText(L.RAID_GENERAL_TAB)
     general:SetScript("OnClick", function() RaidOptions.ShowGeneral() end)
     general:SetPoint("LEFT", bar, "LEFT", RaidOptions.SIZE_BAR_LEFT, 0)
@@ -574,16 +594,16 @@ local function createSizeBar(parent, titleBar)
     RaidOptions.sizeTabs = {}
     local previous = general
     for _, size in ipairs(Raid.SIZES) do
-        local b = tabButton(bar, SIZE_BAR_H)
+        local b = tabButton(bar)
         b:SetScript("OnClick", function() RaidOptions.SelectSize(size) end)
-        b:SetPoint("LEFT", previous, "RIGHT", 0, 0)
+        b:SetPoint("LEFT", previous, "RIGHT", TAB_GAP, 0)
         RaidOptions.sizeTabs[size] = b
         previous = b
     end
-    local profiles = tabButton(bar, SIZE_BAR_H)
+    local profiles = tabButton(bar)
     profiles.text:SetText(L.RAID_PROFILES_TAB)
     profiles:SetScript("OnClick", function() RaidOptions.ShowProfiles() end)
-    profiles:SetPoint("LEFT", previous, "RIGHT", 0, 0)
+    profiles:SetPoint("LEFT", previous, "RIGHT", TAB_GAP, 0)
     RaidOptions.profilesTab = profiles
     RaidOptions.sizeModeRow = sizeModeRow(bar)
     frame.sizeBar = bar
@@ -746,6 +766,7 @@ local function createBody(parent, top, footer)
     local tabRow = CreateFrame("Frame", nil, body)
     tabRow:SetHeight(TAB_H)
     tabRow:SetPoint("TOPLEFT"); tabRow:SetPoint("TOPRIGHT")
+    Style.Tile(tabRow, "NavBackground")
     horizontalLine(tabRow, "BOTTOM")
     frame.tabRow = tabRow
     RaidOptions.tabButtons = {}
@@ -795,8 +816,7 @@ local function createWindow()
     frame:SetClampedToScreen(true)
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
-    Style.Fill(frame, "bg")
-    Style.Border(frame)
+    ns.Chrome.Window(frame)
     frame.titleBar = createTitleBar(frame)
     RaidOptions.searchBox = ns.OptionsSearch.Attach({ bar = frame.titleBar, entries = searchEntries,
         go = RaidOptions.Reveal })

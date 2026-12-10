@@ -8,7 +8,8 @@ local ns = H.LoadAddon()
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 local RO = ns.RaidOptions
-local TAB_H = 30
+-- A tab row 36 tall, its gold plate 26 tall, 3 below the row's top.
+local TAB_H, PLATE_H, PLATE_TOP = 36, 26, 3
 
 RO.Open()
 H.checkTrue("at most 900 wide", RO.frame:GetWidth() <= 900)
@@ -43,12 +44,12 @@ for _, code in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
         H.checkTrue(what .. ": one or two rows", #rows == 1 or #rows == 2)
         H.check(what .. ": the tab row holds them", RO.frame.tabRow:GetHeight(), #rows * TAB_H)
         for i, row in ipairs(rows) do
-            H.check(what .. ": row " .. i .. " from the top", row.y, -(i - 1) * TAB_H)
+            H.check(what .. ": row " .. i .. " from the top", row.y, -(i - 1) * TAB_H - PLATE_TOP)
             local right = 8
             for _, b in ipairs(row.buttons) do
                 right = right + b:GetWidth()
                 H.checkTrue(what .. ": word fits its tab " .. b.tabId, b.text:GetStringWidth() < b:GetWidth())
-                H.check(what .. ": tab height", b:GetHeight(), TAB_H)
+                H.check(what .. ": tab height", b:GetHeight(), PLATE_H)
             end
             H.checkTrue(what .. ": row " .. i .. " fits", right <= RO.frame:GetWidth() - 8)
         end
@@ -79,9 +80,9 @@ RO.Open()
 local rows = rowsOf()
 H.check("few tabs: one row", #rows, 1)
 H.check("few tabs: the row's height", RO.frame.tabRow:GetHeight(), TAB_H)
-H.check("few tabs: at the top", rows[1].y, 0)
+H.check("few tabs: at the top", rows[1].y, -PLATE_TOP)
 for _, b in ipairs(RO.tabButtons) do
-    if b:IsShown() then H.check("few tabs: " .. b.tabId .. " unsqueezed", b:GetWidth(), math.max(70, b.text:GetStringWidth() + 28)) end
+    if b:IsShown() then H.check("few tabs: " .. b.tabId .. " unsqueezed", b:GetWidth(), math.max(70, b.text:GetStringWidth() + 30)) end
 end
 RO.Close()
 H.check("nothing blocked", #M.blocked, 0)

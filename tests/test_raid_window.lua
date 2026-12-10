@@ -23,7 +23,7 @@ local function enter(row, text)
     M.PressEnter(row.edit)
 end
 local function errorBorder(box)
-    return box.edges[1]._color[1] == ns.Style.COLORS.error[1]
+    return ns.Style.COLORS[box.borderColor][1] == ns.Style.COLORS.error[1]
 end
 
 -- Opening.
@@ -39,8 +39,8 @@ H.check("title", RO.frame.titleBar.title:GetText(), "Raid frames")
 H.check("edits the size shown", RO.Size(), 10)
 H.check("10: shown", RO.sizeTabs[10].text:GetText(), "10 players (shown)")
 H.check("20: plain", RO.sizeTabs[20].text:GetText(), "20 players")
-H.checkTrue("edited size underlined", RO.sizeTabs[10].underline:IsShown())
-H.check("others not", RO.sizeTabs[40].underline:IsShown(), false)
+H.checkTrue("edited size marked", RO.sizeTabs[10].arrow:IsShown())
+H.check("others not", RO.sizeTabs[40].arrow:IsShown(), false)
 H.check("size switch", RO.sizeModeRow.button.text:GetText(), "Automatic")
 
 -- The menu.
@@ -58,7 +58,7 @@ H.check("character-wide setting", RC.Get("general", "showInParty"), true)
 click(rowFor("showInParty").box)
 
 RO.SelectTab("layout")
-H.checkTrue("selected tab underlined", RO.tabButtons[7].underline:IsShown())
+H.checkTrue("selected tab marked", RO.tabButtons[7].arrow:IsShown())
 enter(rowFor("cellsPerLine"), "4")
 H.check("set on the edited size", RC.Get("r10", "cellsPerLine"), 4)
 H.check("other sizes untouched", RC.Get("r40", "cellsPerLine"), 5)
@@ -67,7 +67,7 @@ H.check("choice words", rowFor("blockDirection").button.text:GetText(), "Side by
 -- Another size: the rows show and change its profile.
 click(RO.sizeTabs[40])
 H.check("edits 40", RO.Size(), 40)
-H.checkTrue("40 underlined", RO.sizeTabs[40].underline:IsShown())
+H.checkTrue("40 marked", RO.sizeTabs[40].arrow:IsShown())
 H.check("10 still shown", RO.sizeTabs[10].text:GetText(), "10 players (shown)")
 H.check("row reads 40", rowFor("cellsPerLine").edit:GetText(), "5")
 enter(rowFor("blocksPerLine"), "2")
