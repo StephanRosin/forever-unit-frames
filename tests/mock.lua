@@ -1016,8 +1016,13 @@ local function resize(self, width, height)
     if script then script(self, width, height) end
 end
 function methods:SetSize(a, b) resize(self, a, b) end
-function methods:SetWidth(v) resize(self, v, self._h) end
-function methods:SetHeight(v) resize(self, self._w, v) end
+-- The client refuses anything but a number (a constant gone missing:
+-- Widgets.KeyInput's TEXT_INPUT_H, 10.12.2026).
+local function size(name, v)
+    if type(v) ~= "number" then error("bad argument #1 to '" .. name .. "' (Usage: self:" .. name .. "(" .. name:sub(4):lower() .. "))", 3) end
+end
+function methods:SetWidth(v) size("SetWidth", v); resize(self, v, self._h) end
+function methods:SetHeight(v) size("SetHeight", v); resize(self, self._w, v) end
 function methods:GetWidth() return self._w end
 function methods:GetHeight() return self._h end
 -- Also the anchors SetAllPoints made (in the client: two points).

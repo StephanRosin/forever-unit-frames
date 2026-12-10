@@ -1111,7 +1111,7 @@ function Widgets.KeyInput(parent, opts)
     local row = newRow(parent, opts)
     local button = Widgets.KeyButton(row, opts)
     button:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
-    button:SetHeight(TEXT_INPUT_H)
+    button:SetHeight(FIELD_H)
     trackHover(row, button)
     row.keyBox = button
     function row:Refresh()
