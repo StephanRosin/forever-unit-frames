@@ -374,15 +374,43 @@ local HEADER_KEYWORDS = {
     { "QUEST", "IconQuest" },
     { "DUNGEON", "IconDungeon" },
     { "INSTANCE", "IconDungeon" },
+    { "RAIDMARKER", "IconMarker" },
     { "RAID", "IconDungeon" },
     { "LOOT", "IconLoot" },
     { "TOOLTIP", "IconWindows" },
     { "WINDOW", "IconWindows" },
+    { "CLICK", "IconMouse" },   -- before BUTTON: clickButton4 is a mouse button
     { "BUTTON", "IconButtons" },
     { "LAYOUT", "IconLayout" },
     { "BAR", "IconBars" },
     { "MAP", "IconMap" },
     { "XP", "IconLevel" },
+    -- Later additions: only headers nothing above matches (no icon while an addon lacks the art).
+    { "DETAIL", "IconBreakdown" },
+    { "_AGE", "IconCastbar" },
+    { "COPY", "IconCopy" },
+    { "PORTRAIT", "IconPortrait" },
+    { "HEALTH", "IconStatus" },
+    { "ABSORB", "IconShield" },
+    { "SHIELD", "IconShield" },
+    { "HEAL", "IconHeal" },
+    { "DEBUFF", "IconDebuff" },
+    { "DISPEL", "IconDebuff" },
+    { "BUFF", "IconAuras" },
+    { "AURA", "IconAuras" },
+    { "STATUS", "IconStatus" },
+    { "GROUPICON", "IconStatus" },
+    { "MANA", "IconMana" },
+    { "POWERCOST", "IconMana" },
+    { "FIVESECOND", "IconMana" },
+    { "HIGHLIGHT", "IconHighlight" },
+    { "PVP", "IconPvP" },
+    { "ELITE", "IconElite" },
+    { "RANGE", "IconRange" },
+    { "TOTEM", "IconTotem" },
+    { "COMBO", "IconCombo" },
+    { "HAPPINESS", "IconPet" },
+    { "DISPLAY", "IconDisplay" },
 }
 
 -- A section's icon: one matching a word of its id, else its page's.
@@ -856,13 +884,13 @@ end
 -- (they act on the active profile).
 local function buildProfilePage(page)
     local stack = newStack(page)
-    local header = Widgets.Header(page, L.PROFILES_SECTION)
+    local header = Widgets.Header(page, L.PROFILES_SECTION, headerIcon(page, "PROFILE"))
     header.isSection = true
     stack.add(header)
     stack.add(noteBlock(page, L.PROFILES_NOTE))
     profileRows(page, stack)
     for _, entry in ipairs(CUSTOM_BLOCKS) do
-        header = Widgets.Header(page, L[entry.header])
+        header = Widgets.Header(page, L[entry.header], headerIcon(page, entry.header))
         header.isSection = true
         stack.add(header)
         stack.add(entry.build(page))

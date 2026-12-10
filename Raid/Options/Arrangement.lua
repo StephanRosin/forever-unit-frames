@@ -40,7 +40,7 @@ local function items(page, tab, board)
     list[1].row:SetHeight(RaidOptions.PAGE.noteHeight)
     for _, slot in ipairs(Raid.OWN_PANELS) do
         local function visible() return shownAtEditedSize(slot) end
-        local header = Widgets.Header(page, Schema.SectionTitle(slot.id))
+        local header = Widgets.Header(page, Schema.SectionTitle(slot.id), ns.Options.HeaderIcon(page, slot.id))
         header.isSection = true
         list[#list + 1] = { row = header, visible = visible }
         for _, entry in ipairs(Raid.OWN_PANEL_PARTS) do

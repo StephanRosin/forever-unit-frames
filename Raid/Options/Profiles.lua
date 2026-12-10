@@ -96,8 +96,9 @@ local function confirmButton(row, text, action, anchor, needed)
     return b
 end
 
-local function header(page, stack, text)
-    local h = Widgets.Header(page, text)
+-- id picks the icon (Options.HeaderIcon).
+local function header(page, stack, text, id)
+    local h = Widgets.Header(page, text, ns.Options.HeaderIcon(page, id))
     h.isSection = true
     stack.add(h)
 end
@@ -183,7 +184,7 @@ local function saveOwn()
 end
 
 local function ownSection(page, stack)
-    header(page, stack, L.RAID_PROFILES_SECTION_OWN)
+    header(page, stack, L.RAID_PROFILES_SECTION_OWN, "profiles")
     Page.picker = dropdown(page, {
         label = L.RAID_PROFILES_PICK, items = ownItems, get = pickedId, width = WIDE_W,
         set = function(v)
@@ -261,7 +262,7 @@ local function copyBetween()
 end
 
 local function copySection(page, stack)
-    header(page, stack, L.RAID_PROFILES_SECTION_COPY)
+    header(page, stack, L.RAID_PROFILES_SECTION_COPY, "copy")
     Page.copyFrom = dropdown(page, {
         label = L.RAID_PROFILES_FROM, items = function() return sizeItems(false) end,
         get = function() return (copySizes()) end, set = function(v) state.copyFrom = v end,
@@ -321,7 +322,7 @@ local function copyCharacter()
 end
 
 local function characterSection(page, stack)
-    header(page, stack, L.RAID_PROFILES_SECTION_CHARACTER)
+    header(page, stack, L.RAID_PROFILES_SECTION_CHARACTER, "profiles")
     Page.character = dropdown(page, {
         label = L.RAID_PROFILES_CHARACTER, items = characterItems, get = characterSource, width = WIDE_W,
         set = function(v) if v ~= NONE then state.character = v end; Page.characterButton.Disarm() end,
@@ -344,7 +345,7 @@ local function characterSection(page, stack)
 end
 
 local function resetSection(page, stack)
-    header(page, stack, L.RAID_PROFILES_SECTION_RESET)
+    header(page, stack, L.RAID_PROFILES_SECTION_RESET, "reset")
     Page.resetSize = dropdown(page, {
         label = L.RAID_PROFILES_RESET_SIZE, items = function() return sizeItems(false) end,
         get = function() return picked("reset") end,
@@ -385,7 +386,7 @@ end
 local function exportWhat() return state.export or "ALL" end
 
 local function exportSection(page, stack)
-    header(page, stack, L.EXPORT)
+    header(page, stack, L.EXPORT, "export")
     Page.exportWhat = dropdown(page, {
         label = L.RAID_PROFILES_EXPORT_WHAT, items = function() return sizeItems(true) end,
         get = exportWhat, set = function(v) state.export = v; Page.Refresh() end,
@@ -442,7 +443,7 @@ local function runImport()
 end
 
 local function importSection(page, stack)
-    header(page, stack, L.IMPORT)
+    header(page, stack, L.IMPORT, "import")
     Page.importTo = dropdown(page, {
         label = L.RAID_PROFILES_IMPORT_TO, items = function() return sizeItems(false) end,
         get = function() return picked("importTo") end,

@@ -437,7 +437,7 @@ local function cardRow(page)
 end
 
 local function header(page, id)
-    local h = Widgets.Header(page, Schema.SectionTitle(id))
+    local h = Widgets.Header(page, Schema.SectionTitle(id), ns.Options.HeaderIcon(page, id))
     h.isSection = true
     return h
 end

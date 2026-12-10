@@ -688,7 +688,7 @@ end)
 
 -- The first row of the General tab: the wizard, under its own header.
 ns.RaidOptions.TOP_ROWS.general = { function(page)
-    local header = Widgets.Header(page, L.RAID_WIZARD_TITLE)
+    local header = Widgets.Header(page, L.RAID_WIZARD_TITLE, ns.Options.HeaderIcon(page, "wizard"))
     header.isSection = true
     local row = Widgets.NewRow(page, { label = L.RAID_WIZARD_ROW, hint = L.RAID_WIZARD_HINT })
     local b = Widgets.Button(row, { text = L.RAID_WIZARD_OPEN, width = BUTTON_W, onClick = Wizard.Open })

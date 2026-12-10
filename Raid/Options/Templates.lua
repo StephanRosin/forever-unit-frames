@@ -139,7 +139,7 @@ end
 Page.MORE_ROWS = {}
 
 RaidOptions.EXTRA_SECTIONS.templates = function(page, stack)
-    local header = Widgets.Header(page, ns.RaidSchema.SectionTitle("templates"))
+    local header = Widgets.Header(page, ns.RaidSchema.SectionTitle("templates"), ns.Options.HeaderIcon(page, "templates"))
     header.isSection = true
     stack.add(header)
     Page.picker = pickerRow(page)

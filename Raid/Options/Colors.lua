@@ -16,7 +16,7 @@ RaidOptions.CUSTOM_PAGES.colors = function(page, tab)
     local stack = RaidOptions.NewStack(page)
     stack.add(RaidOptions.NoteBlock(page, ns.RaidSchema.Note(tab.note)), RaidOptions.PAGE.noteHeight)
     for _, section in ipairs(colorsTab().sections) do
-        local header = Widgets.Header(page, L["SECTION_" .. section.id])
+        local header = Widgets.Header(page, L["SECTION_" .. section.id], ns.Options.HeaderIcon(page, section.id))
         header.isSection = true
         stack.add(header)
         local switch = section.keys[1]
