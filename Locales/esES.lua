@@ -1844,6 +1844,7 @@ L.NEWS_0_85_0_CLASSIC2 = "Nuevo tema Clásico 2.0: el aspecto dorado de las nuev
 L.NEWS_0_85_0_BACK = "Pruébalo ahora o elígelo más tarde en General > Tema. Puedes volver cuando quieras."
 L.NEWS_0_85_1_MENU = "Lanzar con clic: «Abrir el menú» funciona ahora con cualquier clic, no solo con el clic derecho simple (p. ej. Ctrl-derecho o el botón central)."
 L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras invocaciones de clases que no son chamán vuelven a mostrarse en combate."
+L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_TRY_CLASSIC2 = "Probar Clásico 2.0"
 L.NEWS_OPEN_WIZARD = "Abrir el asistente"
 L.NEWS_OPEN_THEME = "Abrir el tema"

@@ -1843,6 +1843,7 @@ L.NEWS_0_85_0_CLASSIC2 = "Neues Theme Klassisch 2.0: der goldene Look der neuen 
 L.NEWS_0_85_0_BACK = "Probier es gleich aus oder wähl es später unter Allgemein > Theme. Du kannst jederzeit zurückwechseln."
 L.NEWS_0_85_1_MENU = "Klickzauber: „Menü öffnen“ wirkt jetzt auf jedem Klick, nicht nur auf dem einfachen Rechtsklick (z. B. Strg-Rechts oder die mittlere Maustaste)."
 L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere Beschwörungen von Nicht-Schamanen erscheinen im Kampf wieder."
+L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_TRY_CLASSIC2 = "Klassisch 2.0 ausprobieren"
 L.NEWS_OPEN_WIZARD = "Assistent öffnen"
 L.NEWS_OPEN_THEME = "Theme öffnen"

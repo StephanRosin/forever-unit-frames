@@ -1843,6 +1843,7 @@ L.NEWS_0_85_0_CLASSIC2 = "Nouveau thème Classique 2.0 : le style doré des nouv
 L.NEWS_0_85_0_BACK = "Essayez-le maintenant ou choisissez-le plus tard dans Général > Thème. Vous pouvez revenir en arrière à tout moment."
 L.NEWS_0_85_1_MENU = "Sorts au clic : « Ouvrir le menu » marche désormais sur n'importe quel clic, pas seulement le clic droit simple (p. ex. Ctrl-droit ou le bouton du milieu)."
 L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les autres invocations hors chaman s'affichent de nouveau en combat."
+L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
 L.NEWS_TRY_CLASSIC2 = "Essayer Classique 2.0"
 L.NEWS_OPEN_WIZARD = "Ouvrir l'assistant"
 L.NEWS_OPEN_THEME = "Ouvrir le thème"
