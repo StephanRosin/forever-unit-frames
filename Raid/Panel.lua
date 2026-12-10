@@ -418,10 +418,23 @@ function Panel.New(spec)
             setAttributes(header(i), headerAttributes(s, size), block.filter)
         end
         P.Prebuild(size)
-        for _, button in ipairs(P.Cells()) do
-            Cell.Style(button)
+        -- Sizes now (the headers lay out by them), contents spread over
+        -- the next frames: 40 cells at once tripped "script ran too long".
+        local cells = P.Cells()
+        for _, button in ipairs(cells) do
+            if not InCombatLockdown() then button:SetSize(ns.Single.Size(button.key)) end
             button:ClearAllPoints()
         end
+        P.styleRun = (P.styleRun or 0) + 1
+        local run = P.styleRun
+        local function styleAll()
+            -- As many as fit now, the rest later; a newer refresh replaces
+            -- this one; combat first: all again after it.
+            ns.Spread(cells, function(button)
+                if P.styleRun == run then Cell.StyleContent(button) end
+            end, function() ns.AfterCombat("raidStyle:" .. spec.name, styleAll) end, true)
+        end
+        styleAll()
         local test = testing()
         local enabled = P.Enabled()
         local on = enabled and not test

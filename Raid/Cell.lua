@@ -304,6 +304,11 @@ end
 -- Size, contents and data of one cell; its size out of combat only.
 function Cell.Style(button)
     if not InCombatLockdown() then button:SetSize(ns.Single.Size(button.key)) end
+    Cell.StyleContent(button)
+end
+
+-- Contents and data only (no protected call: also in combat).
+function Cell.StyleContent(button)
     ns.Single.StyleContent(button)
     ns.Single.UpdateAll(button)
 end

@@ -125,11 +125,11 @@ local function drain()
     draining = false
 end
 
--- fn(item) for each of items, from the next frame on, at most DRAIN_BUDGET
--- ms per frame: catching up on many frames at once (after combat, with a
--- group) tripped "script ran too long". Stops when combat starts again
--- and calls onCombat (if given) for what is left.
-function ns.Spread(items, fn, onCombat)
+-- fn(item) for each of items, from the next frame on (now: from this one),
+-- at most DRAIN_BUDGET ms per frame: catching up on many frames at once
+-- (after combat, with a group) tripped "script ran too long". Stops when
+-- combat starts again and calls onCombat (if given) for what is left.
+function ns.Spread(items, fn, onCombat, now)
     local i = 1
     local function step()
         local clock = debugprofilestop
@@ -146,7 +146,7 @@ function ns.Spread(items, fn, onCombat)
             C_Timer.After(0, step)
         end
     end
-    C_Timer.After(0, step)
+    if now then step() else C_Timer.After(0, step) end
 end
 
 ns.On("PLAYER_REGEN_ENABLED", function()
