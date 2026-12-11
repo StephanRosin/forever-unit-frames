@@ -261,7 +261,7 @@ Schema.FRAME = {
     { id = "castbar", sections = {
         { id = "castbar", keys = { "castbarEnabled", "castbarAlwaysShow", "castbarHideOwn", "hideBlizzardCastbar", "castbarPosition", "castbarDock",
             "castbarHeight" } },
-        { id = "castbarContent", keys = { "castbarIcon", "castbarName", "castbarTime", "castbarInterrupt", "castbarLatency", "castbarLatencyPoint",
+        { id = "castbarContent", keys = { "castbarIcon", "castbarName", "castbarRank", "castbarTime", "castbarInterrupt", "castbarLatency", "castbarLatencyPoint",
             "castbarLatencyX" } },
         { id = "castbarDetached", keys = { "castbarWidth", "castbarX", "castbarY" } },
     } },

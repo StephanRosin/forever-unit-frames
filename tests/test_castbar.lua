@@ -61,6 +61,23 @@ H.check("display name", bar.text:GetText(), "Opening")
 M.units.target.cast = { name = "Fireball", texture = 135812, startMs = 1000000, endMs = 1002500 }
 M.FireEvent("UNIT_SPELLCAST_START", "target", "cast-1", 133)
 
+-- The rank after the name, when switched on (GitHub #2); spell ID 1 here.
+_G.C_Spell = _G.C_Spell or {}
+local subtext = C_Spell.GetSpellSubtext
+C_Spell.GetSpellSubtext = function(id) return id == 1 and "Rank 3" or "" end
+local CB = ns.Castbar
+H.check("rank off by default", CB.WithRank(bar, "Fireball", 1), "Fireball")
+C.Set("target", "castbarRank", true)
+H.check("rank shown", CB.WithRank(bar, "Fireball", 1), "Fireball (Rank 3)")
+M.FireEvent("UNIT_SPELLCAST_START", "target", "cast-1", 133)
+H.check("rank on the bar", bar.text:GetText(), "Fireball (Rank 3)")
+H.check("no rank: the name", CB.WithRank(bar, "Fireball", 2), "Fireball")
+local secret = M.Secret("Fireball")
+H.check("secret name untouched", CB.WithRank(bar, secret, 1), secret)
+H.check("secret ID: the name", CB.WithRank(bar, "Fireball", M.Secret(1)), "Fireball")
+C.Set("target", "castbarRank", false)
+C_Spell.GetSpellSubtext = subtext
+
 -- A late stop for an earlier cast leaves the new one alone.
 M.FireEvent("UNIT_SPELLCAST_STOP", "target", "cast-0", 133)
 H.checkTrue("other cast's stop ignored", bar:IsShown())

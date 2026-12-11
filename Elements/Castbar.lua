@@ -262,6 +262,19 @@ function Castbar.Stop(bar)
     setShown(bar, true)
 end
 
+-- The name with the spell's rank after it ("Heal (Rank 3)") when the
+-- frame shows ranks and both can be read; else the name as it is (a
+-- secret name or ID is never joined to anything).
+function Castbar.WithRank(bar, text, spellID)
+    if not (bar.scope and ns.Config.Get(bar.scope, "castbarRank")) then return text end
+    if ns.Secrets.IsSecret(text) or type(text) ~= "string" then return text end
+    if ns.Secrets.IsSecret(spellID) or type(spellID) ~= "number" then return text end
+    local fn = C_Spell and C_Spell.GetSpellSubtext
+    local ok, rank = pcall(fn or GetSpellSubtext, spellID)
+    if not ok or ns.Secrets.IsSecret(rank) or type(rank) ~= "string" or rank == "" then return text end
+    return text .. " (" .. rank .. ")"
+end
+
 -- Puts the unit's current cast (or channel) on the bar. Returns false
 -- when the unit is not casting (channelling) at all.
 
@@ -280,7 +293,7 @@ function Castbar.Begin(bar, unit, channel, castGUID)
     -- internal one ("Opening - No Text"). type(), as either may be secret.
     local text = info[2]
     if type(text) == "nil" then text = info[1] end
-    bar.text:SetText(text)
+    bar.text:SetText(Castbar.WithRank(bar, text, info[channel and 8 or 9]))
     bar.icon:SetTexture(info[3])
     bar:SetValue(now())
     if startTimer(bar, bar.cast) then bar.timing = true end

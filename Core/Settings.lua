@@ -516,6 +516,8 @@ Settings.Define({ key = "castbarHeight", code = "CH", scope = "frame", only = CA
     default = { player = 18, target = 16, focus = 16, _ = 12 } })
 Settings.Define({ key = "castbarIcon", code = "CI", scope = "frame", only = CASTBAR, type = "bool", default = true })
 Settings.Define({ key = "castbarName", code = "CN", scope = "frame", only = CASTBAR, type = "bool", default = true })
+-- The spell's rank after its name ("Heal (Rank 3)"): GitHub #2.
+Settings.Define({ key = "castbarRank", code = "RK", scope = "frame", only = CASTBAR, type = "bool", default = false })
 Settings.Define({ key = "castbarTime", code = "CT", scope = "frame", only = CASTBAR, type = "bool", default = true })
 -- Latency zone on the player's castbar: where casting again is safe. END
 -- is the side the bar runs out on (right for a cast, left for a channel).
