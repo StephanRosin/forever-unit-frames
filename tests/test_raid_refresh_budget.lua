@@ -51,3 +51,21 @@ H.check("all again after combat", styled, before + cells)
 _G.debugprofilestop = nil
 ns.Single.StyleContent = orig
 H.check("no error", #M.errors, 0)
+
+-- All panels at once tripped "script ran too long" on entering a
+-- battleground: the main one now, the others over the next frames.
+local Panel = ns.RaidPanel
+local saved = Panel.list
+local refreshed = 0
+local fakes = {}
+for i = 1, 5 do
+    fakes[i] = { Refresh = function() refreshed = refreshed + 1; now = now + 30 end }
+end
+Panel.list = fakes
+_G.debugprofilestop = function() return now end
+Panel.RefreshAll()
+H.check("main panel at once", refreshed, 1)
+M.RunTimers()
+H.check("every panel after the next frames", refreshed, 5)
+Panel.list = saved
+_G.debugprofilestop = nil

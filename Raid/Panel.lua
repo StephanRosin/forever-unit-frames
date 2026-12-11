@@ -513,9 +513,17 @@ function Panel.CreateAll()
     for _, P in ipairs(Panel.list) do P.Build() end
 end
 
--- Out of combat: every built panel laid out anew.
+-- Out of combat: every built panel laid out anew, the main one at once,
+-- the others as the frame's time budget allows (ns.Spread): all panels in
+-- one go tripped "script ran too long" on entering a battleground. A newer
+-- refresh replaces this one; combat: all again after it.
+local refreshRun = 0
 function Panel.RefreshAll()
-    for _, P in ipairs(Panel.list) do P.Refresh() end
+    refreshRun = refreshRun + 1
+    local run = refreshRun
+    ns.Spread(Panel.list, function(P)
+        if refreshRun == run then P.Refresh() end
+    end, function() ns.AfterCombat("raidLayout", Panel.RefreshAll) end, true)
 end
 
 local function built() return Panel.list[1] ~= nil and Panel.list[1].anchor ~= nil end
