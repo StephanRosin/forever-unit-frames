@@ -52,7 +52,8 @@ function Threat.Style(frame)
     for _, holder in pairs({ t.frame, t.block }) do
         Border.DrawGlow(holder, scope, holder, frame.shapeRadius, size)
     end
-    Threat.Refresh(frame)
+    -- Just switched on: read now, Update skipped it while off.
+    if t.sample == nil and frame.unit then Threat.Update(frame) else Threat.Refresh(frame) end
 end
 
 -- The status to show (1..3), or nil.
@@ -95,7 +96,8 @@ end
 function Threat.Update(frame)
     local t = frame.threat
     if not t or t.sample ~= nil then return end
-    t.status = read(frame)
+    -- Off (always on raid cells): no client questions on every threat event.
+    t.status = Config.Get(frame.key, "threatGlow") and read(frame) or nil
     Threat.Refresh(frame)
 end
 

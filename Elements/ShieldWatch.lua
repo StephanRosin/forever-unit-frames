@@ -209,7 +209,10 @@ local function writeTotal(sw, unit)
     local ok, v = pcall(UnitGetTotalAbsorbs, unit)
     if ok then
         ShieldWatch.SetTotal(sw.total, v)
-        pcall(sw.bar.SetMinMaxValues, sw.bar, 0, sw.barMax or v)
+        -- barMax may be secret: no "or" (a truth test) on it.
+        local max = sw.barMax
+        if type(max) == "nil" then max = v end
+        pcall(sw.bar.SetMinMaxValues, sw.bar, 0, max)
         pcall(sw.bar.SetValue, sw.bar, v)
     else
         sw.total:SetText("")
@@ -683,7 +686,7 @@ end
 
 ns.On("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, _, spellID)
     if unit ~= "player" and unit ~= "pet" then return end
-    if spellID == nil or ns.Secrets.IsSecret(spellID) then return end
+    if ns.Secrets.IsSecret(spellID) or spellID == nil then return end
     forEachBlock(function(frame)
         if not (enabled(frame.key) and ShieldWatch.Watched(frame.key)[spellID]) then return end
         for _, delay in ipairs(ShieldWatch.CAPTURE_DELAYS) do

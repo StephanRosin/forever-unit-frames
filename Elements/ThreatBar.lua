@@ -159,10 +159,10 @@ end
 -- Is unit a tank? For purple: the one who took aggro from you.
 local function isTank(unit)
     local ok, assigned = pcall(UnitGroupRolesAssigned or function() end, unit)
-    if ok and assigned == "TANK" then return true end
+    if ok and Secrets.Plain(assigned, "string") == "TANK" then return true end
     if GetPartyAssignment then
         local okA, main = pcall(GetPartyAssignment, "MAINTANK", unit)
-        if okA and main then return true end
+        if okA and not Secrets.IsSecret(main) and main then return true end
     end
     return false
 end
@@ -347,7 +347,7 @@ end
 -- colour by the client.
 function ThreatBar.FromStatus(mob, unit, role)
     local ok, status = pcall(UnitThreatSituation, unit or "player", mob)
-    if not ok or status == nil then return nil end
+    if not ok or type(status) == "nil" then return nil end
     role = role or ThreatBar.Role()
     if not Secrets.IsSecret(status) then
         return { color = ThreatBar.STATUS_COLORS[role][status] or "grey", fill = 100, left = "", right = "" }

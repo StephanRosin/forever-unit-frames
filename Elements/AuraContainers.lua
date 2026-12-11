@@ -553,7 +553,8 @@ local function build(frame)
         return false
     end
     frame.auraContainers = made
-    all[frame] = true
+    -- Raid cells have no groups: nothing for the 1 s far check to do.
+    if #groupKeys(frame) > 0 then all[frame] = true end
     apply(frame)
     return true
 end

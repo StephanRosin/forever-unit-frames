@@ -65,7 +65,8 @@ local function show(h, shown, answer)
     for _, holder in pairs({ h.frame, h.block }) do
         holder:SetShown(shown)
         if shown then
-            if answer == nil then
+            -- answer may be secret: its presence is asked with type(), not ==.
+            if type(answer) == "nil" then
                 holder:SetAlpha(1)
             else
                 holder:SetAlphaFromBoolean(answer, 1, 0)

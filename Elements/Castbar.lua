@@ -481,7 +481,8 @@ local function hitArea(frame)
     local depth, placement = Castbar.DockedDepth(frame.key), Castbar.Placement(frame.key)
     local top = placement == "ABOVE" and -depth or 0
     local bottom = placement == "BELOW" and -depth or 0
-    ns.AfterCombat("castbarHit:" .. frame.key, function() frame:SetHitRectInsets(0, 0, top, bottom) end, "last")
+    -- per frame, not per key: the five party (and boss) frames share theirs.
+    ns.AfterCombat("castbarHit:" .. tostring(frame), function() frame:SetHitRectInsets(0, 0, top, bottom) end, "last")
 end
 
 function Castbar.Style(frame)

@@ -416,7 +416,7 @@ local function redrawLater(fs, font, size, flags, wanted)
         setFont(fs, FALLBACK_FONT, size, flags)
         setFont(fs, font, size, flags)
         local text = fs:GetText()
-        if text then fs:SetText(""); fs:SetText(text) end
+        if type(text) ~= "nil" then fs:SetText(""); fs:SetText(text) end
         Texts.SetShadow(fs, fs.fontShadow)
     end
     for _, delay in ipairs(REDRAW_DELAYS) do C_Timer.After(delay, redraw) end

@@ -135,9 +135,12 @@ local function refresh()
     if frame then ComboPoints.Update(frame) end
 end
 
-ns.On("UNIT_POWER_FREQUENT", function(_, unit) if unit == "player" then refresh() end end)
-ns.On("UNIT_MAXPOWER", function(_, unit)
-    if unit ~= "player" then return end
+-- Player only: a global UNIT_POWER_FREQUENT fires for the whole raid.
+local power = CreateFrame("Frame")
+power:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
+power:RegisterUnitEvent("UNIT_MAXPOWER", "player")
+power:SetScript("OnEvent", function(_, event)
+    if event == "UNIT_POWER_FREQUENT" then return refresh() end
     local frame = ns.Frames and ns.Frames[ComboPoints.SCOPE]
     if frame and frame.combo and frame.combo.count ~= ComboPoints.Max() then ComboPoints.Style(frame) end
 end)

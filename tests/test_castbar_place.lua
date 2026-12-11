@@ -111,3 +111,17 @@ do
     H.check("after combat: follows", table.concat({ t:GetHitRectInsets() }, ","), "0,0," .. -depth .. ",0")
     C.Set("target", "castbarPosition", "BELOW")
 end
+
+-- Every party member's hit area after combat, not only the last one's
+-- (the five share their key; GitHub #7).
+do
+    C.Set("party", "partyOrientation", "VERTICAL")
+    C.Set("party", "castbarDock", "BELOW")
+    M.combat = true
+    C.Set("party", "castbarDock", "ABOVE")
+    M.SetCombat(false)
+    local depth = ns.Castbar.DockedDepth("party")
+    for i, m in ipairs({ member, second }) do
+        H.check("party " .. i .. ": hit area after combat", table.concat({ m:GetHitRectInsets() }, ","), "0,0," .. -depth .. ",0")
+    end
+end
