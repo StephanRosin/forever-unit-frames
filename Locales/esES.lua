@@ -1860,6 +1860,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_89_0_ALLOW = "Auras: «También de otros» enumera hechizos que se muestran de cualquiera con «Solo los míos» activado, p. ej. el Grito desmoralizador de otro guerrero en tu objetivo."
 L.NEWS_0_87_0_FOCUS = "Foco: resalta tu foco en los marcos de grupo (Grupo > Estado) y con una línea violeta en las celdas de banda; el marco de foco puede ocultarse mientras tu foco esté en tu grupo (Foco > Diseño)."
 L.NEWS_0_87_0_RANK = "Barra de lanzamiento: rango del hechizo opcional tras el nombre (\"Sanar (Rango 3)\")."
 L.NEWS_0_87_0_BUFFS = "Ventana de Smart Buffs: \"Desbloquear marcos\" en las opciones de los marcos de unidad también la desbloquea."

@@ -1859,6 +1859,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les au
 L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Fenêtre d'options : bien plus de sections ont leur propre icône : barre de vie, améliorations et affaiblissements, boucliers, soins entrants, mana, sorts au clic, JcJ, marqueur d'élite, portée, totems, points de combo, etc."
 L.NEWS_0_86_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » en entrant sur un champ de bataille avec plusieurs panneaux de raid."
+L.NEWS_0_89_0_ALLOW = "Auras : « Aussi des autres » liste les sorts affichés quel que soit le lanceur avec « Seulement les miens », p. ex. le Cri démoralisant d'un autre guerrier sur votre cible."
 L.NEWS_0_87_0_FOCUS = "Focalisation : mise en évidence de votre focus sur les cadres de groupe (Groupe > État) et par une ligne violette dans les cellules de raid ; le cadre de focus peut se masquer tant que votre focus est dans votre groupe (Focalisation > Disposition)."
 L.NEWS_0_87_0_RANK = "Barre d’incantation : rang du sort facultatif après le nom (« Soins (Rang 3) »)."
 L.NEWS_0_87_0_BUFFS = "Fenêtre Smart Buffs : « Déverrouiller les cadres » dans les options des cadres d’unité la déverrouille aussi."

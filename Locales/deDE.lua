@@ -1859,6 +1859,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
 L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
+L.NEWS_0_89_0_ALLOW = "Auren: „Auch von anderen“ listet Zauber, die bei „Nur eigene“ auch von anderen erscheinen, etwa der Demoralisierungsruf eines anderen Kriegers auf deinem Ziel."
 L.NEWS_0_87_0_FOCUS = "Fokus: Hervorhebung deines Fokus in den Gruppenrahmen (Gruppe > Status) und als violette Linie in den Raid-Zellen; der Fokusrahmen kann sich ausblenden, solange dein Fokus in deiner Gruppe ist (Fokus > Anordnung)."
 L.NEWS_0_87_0_RANK = "Zauberleiste: wahlweise der Zauberrang hinter dem Namen („Heilen (Rang 3)“)."
 L.NEWS_0_87_0_BUFFS = "Smart-Buffs-Fenster: „Rahmen entsperren“ in den Unit-Frame-Optionen entsperrt es jetzt auch."
