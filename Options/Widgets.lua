@@ -570,7 +570,8 @@ end
 -- open in combat.
 local function onListKeyDown(self, key)
     if GetBindingFromClick(key) == "TOGGLEGAMEMENU" then
-        Widgets.CloseList()
+        -- The icon grid shares this handler: ESC closes whichever has the keys.
+        if self == list then Widgets.CloseList() else self:Hide() end
         self:SetPropagateKeyboardInput(false)
     else
         self:SetPropagateKeyboardInput(true)

@@ -245,6 +245,11 @@ end
 
 local function nameKey(name) return name:lower() end
 
+-- Letters, not bytes: the name box limits letters, and an umlaut or a
+-- Korean letter is 2-3 bytes (a longer saved name was dropped at login).
+local function letters(name) return #(name:gsub("[\128-\191]", "")) end
+Templates.Letters = letters
+
 local function withId(t)
     t.id = OWN_PREFIX .. t.name
     return t
@@ -277,7 +282,7 @@ function Templates.AttachOwn(db)
     local list, seen = {}, {}
     for _, t in ipairs(type(db.raidTemplates) == "table" and db.raidTemplates or {}) do
         local name = type(t) == "table" and trimmed(t.name)
-        if name and name ~= "" and #name <= Templates.OWN_NAME_LETTERS and not seen[nameKey(name)]
+        if name and name ~= "" and letters(name) <= Templates.OWN_NAME_LETTERS and not seen[nameKey(name)]
             and #list < Templates.OWN_MAX then
             seen[nameKey(name)] = true
             local clean = cleanSizes(t.sizes) or { values = cleanValues(t.values) }
@@ -337,7 +342,7 @@ end
 function Templates.SaveOwn(name, size)
     name = trimmed(name) or ""
     if name == "" then return nil, "EMPTY" end
-    if #name > Templates.OWN_NAME_LETTERS then return nil, "TOO_LONG" end
+    if letters(name) > Templates.OWN_NAME_LETTERS then return nil, "TOO_LONG" end
     local t
     if size == "ALL" then
         local sizes = {}

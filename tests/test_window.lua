@@ -119,6 +119,15 @@ for _, size in ipairs({ 20, 10 }) do
     H.check("raid " .. size .. " export: refused", ns.Options.importMessage:GetText(), ns.L.IMPORT_RAID_STRING)
 end
 
+-- A unit text with only General ("g", a letter the raid registry has too)
+-- is a unit profile: a raid export never holds general (GitHub #7).
+do
+    ns.Options.importArea:SetText("1;gFS14")
+    importNow()
+    H.check("general-only import applied", ns.Config.Get("general", "fontSize"), 14)
+    H.check("general-only import: done", ns.Options.importMessage:GetText(), ns.L.IMPORT_DONE)
+end
+
 -- A unit text with only the boss frames' (or the pet's target's) letter
 -- is a unit profile when the raid window cannot read it. (One the raid
 -- could read too stays ambiguous and is refused.)

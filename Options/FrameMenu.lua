@@ -49,10 +49,14 @@ end
 -- Blizzard's entries for leaving, in their order (UnitPopupMenuSelf): only your
 -- own menu has them.
 local function firstLeaveIndex(root)
-    local leave = { [PARTY_LEAVE or ""] = true, [INSTANCE_PARTY_LEAVE or ""] = true,
-        [INSTANCE_WALK_IN_LEAVE or ""] = true, [VOTE_TO_ABANDON or ""] = true }
+    -- A constant this client lacks adds nothing ("" would match a divider).
+    local leave = {}
+    for _, text in ipairs({ PARTY_LEAVE, INSTANCE_PARTY_LEAVE, INSTANCE_WALK_IN_LEAVE, VOTE_TO_ABANDON }) do
+        if text then leave[text] = true end
+    end
     for index, element in root:EnumerateElementDescriptions() do
-        if leave[MenuUtil.GetElementText(element) or ""] then return index end
+        local text = MenuUtil.GetElementText(element)
+        if text and leave[text] then return index end
     end
 end
 

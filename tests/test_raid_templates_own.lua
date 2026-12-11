@@ -90,6 +90,11 @@ H.check("new value", T.Find("own:MINE").values.cellWidth, 160)
 -- Names: trimmed, not empty, not too long.
 H.check("empty name", select(2, T.SaveOwn("   ", 20)), "EMPTY")
 H.check("too long", select(2, T.SaveOwn(("x"):rep(T.OWN_NAME_LETTERS + 1), 20)), "TOO_LONG")
+-- Letters, not bytes (GitHub #7): 32 umlauts are 64 bytes and fit.
+H.check("letters", T.Letters("Grüße 한국"), 8)
+H.checkTrue("32 umlauts fit", T.SaveOwn(("ü"):rep(T.OWN_NAME_LETTERS), 20))
+H.checkTrue("kept", T.Find("own:" .. ("ü"):rep(T.OWN_NAME_LETTERS)))
+T.DeleteOwn("own:" .. ("ü"):rep(T.OWN_NAME_LETTERS))
 H.checkTrue("trimmed", T.SaveOwn("  Spaced  ", 20) and T.Find("own:Spaced"))
 -- At most OWN_MAX.
 for i = #T.Own() + 1, T.OWN_MAX do T.SaveOwn("T" .. i, 10) end

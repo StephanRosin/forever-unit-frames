@@ -437,7 +437,10 @@ function Panel.New(spec)
             -- this one; combat first: all again after it.
             ns.Spread(cells, function(button)
                 if P.styleRun == run then Cell.StyleContent(button) end
-            end, function() ns.AfterCombat("raidStyle:" .. spec.name, styleAll) end, true)
+            end, function()
+                -- A newer refresh owns the key: a stale one must not take it back.
+                if P.styleRun == run then ns.AfterCombat("raidStyle:" .. spec.name, styleAll) end
+            end, true)
         end
         styleAll()
         local test = testing()

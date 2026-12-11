@@ -741,7 +741,11 @@ local function runImport()
     local letters = ns.Codec.Letters(text)
     local raid = next(letters) ~= nil
     local raidLetters = {}
-    for _, letter in pairs(ns.RaidSettings.PREFIX) do raidLetters[letter] = true end
+    -- Sizes only: a raid export never holds general, and "g" is the unit
+    -- frames' general too (a general-only profile is no raid text).
+    for scope, letter in pairs(ns.RaidSettings.PREFIX) do
+        if scope ~= "general" then raidLetters[letter] = true end
+    end
     for letter in pairs(letters) do
         if not raidLetters[letter] then raid = false end
     end

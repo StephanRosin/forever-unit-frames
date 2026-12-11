@@ -223,6 +223,11 @@ H.check("then the macro icons", grid.cells[2].value, 100001)
 grid.cells[3]:GetScript("OnClick")(grid.cells[3])
 H.check("picked", C.Get("player", "manaWarnIcon"), 100002)
 H.check("grid closed", grid:IsShown(), false)
+-- ESC closes the grid and goes no further (GitHub #7: it closed the list).
+row.swatch:GetScript("OnClick")(row.swatch)
+grid:GetScript("OnKeyDown")(grid, "ESCAPE")
+H.check("ESC: grid closed", grid:IsShown(), false)
+H.check("ESC: not passed on", grid._propagate, false)
 
 -- Fading in and out.
 C.Set("player", "manaWarnClick", "NONE")

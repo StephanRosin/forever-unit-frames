@@ -37,6 +37,10 @@ H.check("in a group: Leave Group stays last", last(M.menu), "Leave Group")
 M.unitMenuEntries = { SELF = { "Leave Instance Group", "Leave Group" } }
 M.SecureClick(ns.Frames.player, "RightButton")
 H.check("above the first entry for leaving", M.menu.elements[1].text, "Edit Frame")
+-- A leave text this client lacks (nil) never matches a divider (GitHub #7).
+M.unitMenuEntries = { SELF = { "Set Focus", "", "Leave Group" } }
+M.SecureClick(ns.Frames.player, "RightButton")
+H.check("a divider is not a leave entry", M.menu.elements[3].text, "Edit Frame")
 M.unitMenuEntries = nil
 PARTY_LEAVE, INSTANCE_PARTY_LEAVE = nil, nil
 
