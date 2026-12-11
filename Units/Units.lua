@@ -115,7 +115,8 @@ end
 -- Runs one element's Update on every frame that shows a unit.
 function ns.Units.UpdateElement(element, event)
     ns.Units.ForEachFrame(function(frame)
-        if frame.unit and UnitExists(frame.unit) then element.Update(frame, event) end
+        local skip = frame.skipElements
+        if frame.unit and UnitExists(frame.unit) and not (skip and skip[element.name]) then element.Update(frame, event) end
     end)
 end
 
