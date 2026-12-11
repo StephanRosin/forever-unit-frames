@@ -50,7 +50,7 @@ end
 -- anchor (Blizzard_CustomAuraContainer.lua, Blizzard_AuraContainerFlowLayout
 -- .lua); it holds one group, "own", and the first one's "own" is off.
 -- Plain values in, plain tables out; no widget is touched.
-AuraContainers.PARTS = { "own", "other" }
+AuraContainers.PARTS = { "own", "other", "allowed" }
 -- Ten years in seconds: longer than any timed aura.
 AuraContainers.ANY_DURATION = 10 * 365 * 86400
 
@@ -167,6 +167,18 @@ function AuraContainers.Part(group, part, apart)
     if apart == nil then apart = group.ownFree end
     -- Out of sight the client knows no casters: "PLAYER" and "!PLAYER" both take every aura.
     local split = (group.highlightOwn or group.casterBorder) and not group.far
+    if part == "allowed" then
+        -- Others' auras on the frame's list while only yours show (auraAllow),
+        -- where the rest would start; out of sight it would repeat yours.
+        local p = describe(group, group.enabled and group.allowSet ~= nil and not group.far,
+            rest(group, group.allowFilter or group.filter), group.size,
+            split and group.highlightOwn and not group.ownSameRow and not apart)
+        local candidates = {}
+        for k, v in pairs(p.candidateFilters or {}) do candidates[k] = v end
+        candidates.includeSpellIDs = group.allowSet
+        p.candidateFilters = candidates
+        return p
+    end
     if part == "own" then
         return describe(group, group.enabled and split and not apart, rest(group, group.ownFilter), group.ownSize, false)
     elseif split then

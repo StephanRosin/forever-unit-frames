@@ -14,7 +14,7 @@ local bc, dc = buffs.container, debuffs.container
 H.check("buffs container parent", bc:GetParent(), t)
 H.check("template", dc._template, "CustomAuraContainerTemplate")
 H.check("unit", dc:GetUnit(), "target")
-H.check("groups in order", table.concat(dc._groupOrder, ","), "own,other")
+H.check("groups in order", table.concat(dc._groupOrder, ","), "own,other,allowed")
 H.check("level above the bars", dc:GetFrameLevel(), t:GetFrameLevel() + Auras.LEVELS)
 H.checkTrue("shown", dc:IsShown())
 H.check("made once", AC.Ensure(t), true)

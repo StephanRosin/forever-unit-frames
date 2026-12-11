@@ -33,7 +33,7 @@ H.check("rest: no crowd control", g.other.filter, "HARMFUL|!CROWD_CONTROL")
 H.check("rest: no boss aura", g.other.candidateFilters.isBossAura, false)
 -- The client orders groups by when they were added (no layoutIndex):
 -- boss, crowd control, then yours and the rest.
-H.check("boss and cc lead", table.concat(c._groupOrder, ","), "boss,cc,own,other")
+H.check("boss and cc lead", table.concat(c._groupOrder, ","), "boss,cc,own,other,allowed")
 
 -- Off: the groups are off and the rest's filters as they always were.
 C.Set("party", "debuffsPriority", false)

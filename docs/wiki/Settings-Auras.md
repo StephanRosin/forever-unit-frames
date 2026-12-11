@@ -6,7 +6,7 @@ Buffs and debuffs, each with a block for your own, the party's dispellable debuf
 
 The **Auras** tab on each frame's page in `/fuf`. The last column says which frames have the option; a default that differs per frame is listed per frame.
 
-**On this page:** [Aura icons](#aura-icons) · [Buffs](#buffs) · [Your own buffs](#your-own-buffs) · [Debuffs](#debuffs) · [Your own debuffs](#your-own-debuffs) · [Dispellable debuffs](#dispellable-debuffs) · [Portrait aura](#portrait-aura) · [Hidden auras](#hidden-auras) · [Totems](#totems)
+**On this page:** [Aura icons](#aura-icons) · [Buffs](#buffs) · [Your own buffs](#your-own-buffs) · [Debuffs](#debuffs) · [Your own debuffs](#your-own-debuffs) · [Dispellable debuffs](#dispellable-debuffs) · [Portrait aura](#portrait-aura) · [Hidden auras](#hidden-auras) · [Also from others](#also-from-others) · [Totems](#totems)
 
 ## Aura icons
 
@@ -163,6 +163,15 @@ Auras hidden by spell, such as a campfire or a food buff: the list under General
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
 <tr><td><b>Hidden auras</b></td><td>Spell IDs or names; Enter adds</td><td>Spell IDs or names, up to 100 spells</td><td>(none)</td><td>all</td></tr>
+</tbody>
+</table>
+
+## Also from others
+
+<table>
+<thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
+<tbody>
+<tr><td><b>Also from others</b></td><td>Spell IDs or names; Enter adds</td><td>Spell IDs or names, up to 100 spells</td><td>(none)</td><td>all</td></tr>
 </tbody>
 </table>
 

@@ -823,6 +823,11 @@ local function blocklist(key, code, scope)
 end
 blocklist("auraBlockAccount", "BA", "general")
 blocklist("auraBlock", "BL", "frame")
+-- Others' auras shown too while "Only mine" is on (Elements/Auras.lua
+-- allowSet): another warrior's Demoralizing Shout on your target. The same
+-- editor, a plain list of spells (CurseForge request).
+Settings.Define({ key = "auraAllow", code = "BW", scope = "frame", type = "text", maxLetters = ns.AuraBlocklist.LETTERS,
+    check = ns.AuraBlocklist.Check, blocklist = true, spellList = true, listTexts = "AURA_ALLOW", default = "" })
 
 -- Totems (player only, Elements/Totems.lua): one icon per totem slot in a
 -- row that hangs from the player's block (the frame and a docked castbar)

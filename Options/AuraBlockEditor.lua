@@ -78,7 +78,9 @@ function Editor.Row(parent, def, opts)
     row.note:SetPoint("TOPRIGHT", row, "TOPRIGHT", -LABEL_X, -(Widgets.ROW_H + 2))
     row.note:SetJustifyH("LEFT")
     row.note:SetWordWrap(true)
-    row.note:SetText(def.spellList and L.SPELL_LIST_NOTE or L.AURA_BLOCK_NOTE)
+    -- def.listTexts: a list's own note and empty text (L[<it>_NOTE], _EMPTY).
+    local listNote = def.listTexts and L[def.listTexts .. "_NOTE"] or def.spellList and L.SPELL_LIST_NOTE
+    row.note:SetText(listNote or L.AURA_BLOCK_NOTE)
     row.lines = {}
     for i = 1, Editor.LINES do row.lines[i] = newLine(row, i) end
     row.count = Style.Text(row, 10, "muted")
@@ -112,7 +114,8 @@ function Editor.Row(parent, def, opts)
                 local mark = not def.spellList and Blocklist.Mark(id, context)
                 line.mark:SetText(mark and L["AURA_BLOCK_MARK_" .. mark] or "")
             else
-                local empty = def.spellList and L.SPELL_LIST_EMPTY or L.AURA_BLOCK_EMPTY
+                local empty = def.listTexts and L[def.listTexts .. "_EMPTY"]
+                    or def.spellList and L.SPELL_LIST_EMPTY or L.AURA_BLOCK_EMPTY
                 line.text:SetText(i == 1 and #ids == 0 and empty or "")
                 line.mark:SetText("")
             end

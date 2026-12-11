@@ -237,6 +237,8 @@ local RULES = {
     { placedFreely("debuffs", false), { "debuffsOwnSameRow" } },
     { placedFreely("buffs", true), ownRows("buffs") },
     { placedFreely("debuffs", true), ownRows("debuffs") },
+    -- Elements/Auras.lua allowSet: others' auras only matter while only yours show.
+    { anyOn({ "buffsOnlyMine", "debuffsOnlyMine" }), { "auraAllow" } },
     -- Elements/AuraButton.lua: without a border its colours are not seen;
     -- the caster border still puts your own buffs first (Elements/Auras.lua).
     { on("auraBorder"), { "auraBorderSize", "buffsOwnBorderColor", "buffsOtherBorderColor" } },
