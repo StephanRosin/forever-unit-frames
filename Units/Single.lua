@@ -274,14 +274,18 @@ end
 
 -- Test mode: every element with sample data shows (or drops) it.
 function Single.Preview(frame, on)
+    local skip = frame.skipElements
     for _, el in ipairs(ns.Elements) do
-        if el.Preview then el.Preview(frame, on) end
+        if el.Preview and not (skip and skip[el.name]) then el.Preview(frame, on) end
     end
 end
 
 function Single.UpdateAll(frame, event)
     if not frame.unit or not UnitExists(frame.unit) then return end
-    for _, el in ipairs(ns.Elements) do el.Update(frame, event) end
+    local skip = frame.skipElements
+    for _, el in ipairs(ns.Elements) do
+        if not (skip and skip[el.name]) then el.Update(frame, event) end
+    end
 end
 
 -- Everything inside a unit button that is not itself protected: bars and
@@ -289,7 +293,11 @@ end
 -- this in combat too.
 function Single.StyleContent(frame)
     layoutBars(frame)
-    for _, el in ipairs(ns.Elements) do el.Style(frame) end
+    -- frame.skipElements: never built on this frame (a raid cell's castbar).
+    local skip = frame.skipElements
+    for _, el in ipairs(ns.Elements) do
+        if not (skip and skip[el.name]) then el.Style(frame) end
+    end
 end
 
 function Single.StyleAll(frame)

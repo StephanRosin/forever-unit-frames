@@ -23,10 +23,10 @@ for label, cell in pairs({ live = live, pretend = Cell.fakes[1] }) do
         H.check(label .. ": no " .. field, cell[field], nil)
     end
     H.check(label .. ": no unit-frame aura containers", next(cell.auraContainers or {}), nil)
-    H.check(label .. ": threat glow hidden", cell.threat.frame:IsShown(), false)
-    H.check(label .. ": threat glow (block) hidden", cell.threat.block:IsShown(), false)
+    -- Never built on a cell (Cell.SKIP_ELEMENTS): no threat glow, no portrait.
+    H.check(label .. ": no threat glow", cell.threat, nil)
     H.check(label .. ": no class icon", cell.classIcon:IsShown() or cell.classRing:IsShown(), false)
-    H.check(label .. ": no portrait", cell.portrait2D:IsShown() or cell.portrait3D:IsShown(), false)
+    H.check(label .. ": no portrait", cell.portrait2D == nil and cell.portrait3D == nil and cell.portraitAura == nil, true)
     H.check(label .. ": no title row", cell.title:IsShown(), false)
     H.check(label .. ": not a single frame", ns.Frames[cell.key], nil)
 end

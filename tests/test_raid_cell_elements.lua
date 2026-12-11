@@ -100,3 +100,27 @@ H.check("rule: health takes the row", cell.health:GetHeight(), 32)
 cell.showsPower = function(frame) return frame == cell end
 ns.Power.Update(cell)
 H.checkTrue("rule: power back", cell.power:IsShown())
+
+-- Elements FIXED switches off get no unit events on a cell (GitHub #7):
+-- no castbar-only, portrait or threat-list events registered.
+do
+    ns.RaidConfig.Use({})
+    M.units.raid1 = { name = "Ann", class = "PRIEST", health = 1, healthMax = 1 }
+    local cell = CreateFrame("Button", nil, UIParent, "SecureUnitButtonTemplate")
+    ns.RaidCell.Setup(cell)
+    ns.Single.StyleContent(cell)
+    ns.RaidCell.OnUnitChanged(cell, "raid1")
+    local events = cell.eventListener._events
+    for _, event in ipairs({ "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_PORTRAIT_UPDATE",
+        "UNIT_MODEL_CHANGED", "UNIT_THREAT_LIST_UPDATE" }) do
+        H.check("cell: no " .. event, events[event], nil)
+    end
+    for _, event in ipairs({ "UNIT_HEALTH", "UNIT_SPELLCAST_START", "UNIT_THREAT_SITUATION_UPDATE", "UNIT_AURA" }) do
+        H.checkTrue("cell: still " .. event, events[event] ~= nil)
+    end
+    -- A unit frame keeps them all.
+    local frame = button()
+    frame.unit = "raid1"
+    ns.UnitEvents.Bind(frame)
+    H.checkTrue("unit frame: castbar events", frame.eventListener._events.UNIT_SPELLCAST_DELAYED ~= nil)
+end

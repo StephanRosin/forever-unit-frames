@@ -28,7 +28,21 @@ local function onEvent(listener, event, ...)
     -- A hidden frame (switched off, a party header hidden in a raid, pets
     -- beside in list mode) catches up when it shows (Bind).
     if not frame:IsVisible() or not frame.unit or not UnitExists(frame.unit) then return end
-    for _, el in ipairs(byEvent[event]) do el.Update(frame, event, ...) end
+    local skip = frame.skipElements
+    for _, el in ipairs(byEvent[event]) do
+        if not (skip and skip[el.name]) then el.Update(frame, event, ...) end
+    end
+end
+
+-- Whether any of els is one frame does not skip (frame.skipElements: element
+-- names that never show on it, e.g. a raid cell's castbar).
+local function wanted(frame, els)
+    local skip = frame.skipElements
+    if not skip then return true end
+    for _, el in ipairs(els) do
+        if not skip[el.name] then return true end
+    end
+    return false
 end
 
 -- (Re)registers all element events for frame.unit. Runs again whenever the
@@ -45,7 +59,7 @@ function UnitEvents.Bind(frame)
     end
     listener:UnregisterAllEvents()
     if not frame.unit then return end
-    for event in pairs(index()) do
-        listener:RegisterUnitEvent(event, frame.unit)
+    for event, els in pairs(index()) do
+        if wanted(frame, els) then listener:RegisterUnitEvent(event, frame.unit) end
     end
 end

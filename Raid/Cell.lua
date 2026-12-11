@@ -60,6 +60,10 @@ local FIXED = {
     borderPadding = 0,
 }
 
+-- Elements that FIXED switches off for good: their unit events never reach
+-- a cell (Units/Events.lua), 40 cells x every cast in the raid.
+Cell.SKIP_ELEMENTS = { Castbar = true, Portrait = true, PortraitAura = true, Threat = true }
+
 -- An icon at one of the cell's points sits just inside it: a pixel in
 -- from each edge the point touches.
 function Cell.Inset(point)
@@ -271,7 +275,10 @@ function Cell.Setup(button)
     -- makes no container for them); a cell's own auras are one container
     -- of its own (Raid/CellAuras.lua).
     button.auraGroupKeys = {}
-    for _, el in ipairs(ns.Elements) do el.Build(button) end
+    button.skipElements = Cell.SKIP_ELEMENTS
+    for _, el in ipairs(ns.Elements) do
+        if not Cell.SKIP_ELEMENTS[el.name] then el.Build(button) end
+    end
     ns.Units.EnableTooltip(button)
     ns.Units.EnablePing(button)
 end
