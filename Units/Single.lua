@@ -241,11 +241,17 @@ end
 -- unit exists), or for the player hidden in a group the game's visibility
 -- driver (the player always exists). Out of combat only.
 local GROUP_DRIVER = "[group] hide; show"
+-- The focus frame with focusHideInGroup: hidden while your focus is in
+-- your party or raid (a friendly focus elsewhere or an enemy shows).
+local FOCUS_DRIVER = "[@focus,noexists] hide; [@focus,party] hide; [@focus,raid] hide; show"
 
 function Single.Watch(frame)
     if frame.key == "player" and Config.Get("player", "playerHideInGroup") then
         UnregisterUnitWatch(frame)
         RegisterStateDriver(frame, "visibility", GROUP_DRIVER)
+    elseif frame.key == "focus" and Config.Get("focus", "focusHideInGroup") then
+        UnregisterUnitWatch(frame)
+        RegisterStateDriver(frame, "visibility", FOCUS_DRIVER)
     else
         UnregisterStateDriver(frame, "visibility")
         RegisterUnitWatch(frame)

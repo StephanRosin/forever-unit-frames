@@ -12,7 +12,8 @@ local _, ns = ...
 --   (tanking, not securely) and 3 (tanking) they are full, at 0 and 1
 --   empty. Nothing is compared here; whether the client draws a secret
 --   value that way is checked in game.
--- * your current target: a light line inside the red one. UnitIsUnit may
+-- * your current target: a light line inside the red one; your focus a
+--   violet one inside that (focusBorder, off by default). UnitIsUnit may
 --   answer with a secret: the line's opacity takes it as it is
 --   (SetAlphaFromBoolean), as the party's target highlight does.
 -- Plain frames: they change in combat.
@@ -24,6 +25,8 @@ local get = Cell.Get
 
 States.AGGRO_COLOR = { 1, 0, 0, 1 }
 States.TARGET_COLOR = { 1, 1, 1, 0.9 }
+-- Your focus: a violet line inside the target line (GitHub #3).
+States.FOCUS_COLOR = { 0.75, 0.35, 1, 0.9 }
 -- Each line's thickness in pixels.
 States.SIZE = 2
 -- Above the bars' texts (+10), below the cell's auras (+12).
@@ -71,7 +74,15 @@ function States.Build(frame)
         target.edges[i]:SetColorTexture(t[1], t[2], t[3], t[4])
     end
     target:Hide()
-    frame.raidStates = { aggro = aggro, target = target }
+    local focus = CreateFrame("Frame", nil, frame)
+    local f = States.FOCUS_COLOR
+    focus.edges = {}
+    for i = 1, 4 do
+        focus.edges[i] = focus:CreateTexture(nil, "OVERLAY")
+        focus.edges[i]:SetColorTexture(f[1], f[2], f[3], f[4])
+    end
+    focus:Hide()
+    frame.raidStates = { aggro = aggro, target = target, focus = focus }
 end
 
 -- The threat status as it is (plain or secret), 0 for none.
@@ -87,27 +98,35 @@ end
 
 -- shown: plain; answer: the client's answer (plain or secret), nil when
 -- shown says it all.
-local function showTarget(s, shown, answer)
-    s.target:SetShown(shown)
+-- line: s.target or s.focus.
+local function showLine(line, shown, answer)
+    line:SetShown(shown)
     if not shown then return end
     -- answer may be secret: its presence is asked with type(), not ==.
-    if type(answer) == "nil" then s.target:SetAlpha(1) else s.target:SetAlphaFromBoolean(answer, 1, 0) end
+    if type(answer) == "nil" then line:SetAlpha(1) else line:SetAlphaFromBoolean(answer, 1, 0) end
+end
+local function showTarget(s, shown, answer) showLine(s.target, shown, answer) end
+
+-- unit: "target" or "focus"; key: its switch.
+local function updateLine(frame, line, unit, key)
+    if not get(key) or not frame.unit then
+        showLine(line, false)
+        return
+    end
+    local ok, answer = pcall(UnitIsUnit, frame.unit, unit)
+    if not ok then
+        showLine(line, false)
+    elseif Secrets.IsSecret(answer) then
+        showLine(line, true, answer)
+    else
+        showLine(line, answer == true)
+    end
 end
 
 local function updateTarget(frame)
     local s = frame.raidStates
-    if not get("targetBorder") or not frame.unit then
-        showTarget(s, false)
-        return
-    end
-    local ok, answer = pcall(UnitIsUnit, frame.unit, "target")
-    if not ok then
-        showTarget(s, false)
-    elseif Secrets.IsSecret(answer) then
-        showTarget(s, true, answer)
-    else
-        showTarget(s, answer == true)
-    end
+    updateLine(frame, s.target, "target", "targetBorder")
+    updateLine(frame, s.focus, "focus", "focusBorder")
 end
 
 -- Test mode: the pretend member's aggro and whether it is your target.
@@ -115,18 +134,20 @@ local function showSample(frame)
     local s, member = frame.raidStates, frame.sample or {}
     showAggro(s, member.aggro and States.SAMPLE_AGGRO or 0)
     showTarget(s, member.target == true and get("targetBorder") == true)
+    showLine(s.focus, member.focus == true and get("focusBorder") == true)
 end
 
 function States.Style(frame)
     local s = frame.raidStates
     if not s then return end
     local thick = Pixel.Snap(States.SIZE, nil, 1)
-    for _, holder in ipairs({ s.aggro, s.target }) do
+    for _, holder in ipairs({ s.aggro, s.target, s.focus }) do
         holder:SetFrameLevel(frame:GetFrameLevel() + States.LEVELS)
         holder:SetAllPoints(frame)
     end
     placeInner(s.aggro.bars, frame, 0, thick)
     placeInner(s.target.edges, frame, thick, thick)
+    placeInner(s.focus.edges, frame, thick * 2, thick)
     s.aggro:SetShown(get("aggroBorder") == true)
     if s.preview then showSample(frame) else updateTarget(frame) end
 end
@@ -150,6 +171,7 @@ function States.Preview(frame, on)
     else
         showAggro(s, 0)
         showTarget(s, false)
+        showLine(s.focus, false)
     end
 end
 
@@ -157,6 +179,7 @@ end
 -- answers that were secret during combat are readable again: look again.
 local function updateAll(event) ns.Units.UpdateElement(States, event) end
 ns.On("PLAYER_TARGET_CHANGED", updateAll)
+ns.On("PLAYER_FOCUS_CHANGED", updateAll)
 ns.On("PLAYER_REGEN_ENABLED", updateAll)
 
 ns.RegisterElement(States)

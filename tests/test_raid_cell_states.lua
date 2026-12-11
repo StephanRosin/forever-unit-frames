@@ -63,6 +63,22 @@ M.units.target = nil
 M.FireEvent("PLAYER_TARGET_CHANGED")
 H.check("target cleared", ann.target:IsShown(), false)
 
+-- Your focus (GitHub #3): a violet line inside the target line, off by default.
+M.units.focus = M.units.raid2
+M.FireEvent("PLAYER_FOCUS_CHANGED")
+H.check("focus line off by default", ann.focus:IsShown(), false)
+RC.Set("r10", "focusBorder", true)
+M.FireEvent("PLAYER_FOCUS_CHANGED")
+H.checkTrue("focus: shown", ann.focus:IsShown())
+H.check("focus: others none", tank.focus:IsShown(), false)
+p, rel, _, x, y = ann.focus.edges[1]:GetPoint(1)
+H.check("inside the target line", x .. "," .. y, "4,-4")
+H.check("violet", ann.focus.edges[1]._color[3], 1)
+M.units.focus = nil
+M.FireEvent("PLAYER_FOCUS_CHANGED")
+H.check("focus cleared", ann.focus:IsShown(), false)
+RC.ResetScope("r10")
+
 -- Unit frames: none.
 H.check("player frame: none", ns.Frames.player.raidStates, nil)
 

@@ -1687,6 +1687,15 @@ function M.Reset()
     -- client's throttled driver; tests call M.EvaluateDrivers).
     M.mouseoverExists = false
     M.stateDrivers = setmetatable({}, { __mode = "k" })
+    -- [@focus,party] / [@focus,raid]: the focus is one of the group's units.
+    local function focusGrouped()
+        local f = M.units.focus
+        if f == nil then return false end
+        for _, unit in ipairs(M.group) do
+            if M.units[unit] == f then return true end
+        end
+        return false
+    end
     local function evaluate(frame, values, state)
         for clause in (values .. ";"):gmatch("%s*([^;]+);") do
             local cond, action = clause:match("^%[(.-)%]%s*(%a+)$")
@@ -1695,8 +1704,12 @@ function M.Reset()
                 or (cond == "group" and IsInGroup()) or (cond == "combat" and M.combat)
                 or (cond == "combat,group" and M.combat and IsInGroup())
                 or (cond == "@mouseover,exists" and M.mouseoverExists)
+                or (cond == "@focus,noexists" and M.units.focus == nil)
+                or (cond == "@focus,party" and focusGrouped() and not M.inRaid)
+                or (cond == "@focus,raid" and focusGrouped() and M.inRaid)
             assert(cond == nil or cond == "group:raid" or cond == "nogroup:raid" or cond == "group"
-                or cond == "combat" or cond == "combat,group" or cond == "@mouseover,exists",
+                or cond == "combat" or cond == "combat,group" or cond == "@mouseover,exists"
+                or cond == "@focus,noexists" or cond == "@focus,party" or cond == "@focus,raid",
                 "mock: unknown condition " .. tostring(cond))
             if match then
                 -- The state driver is secure code: it may show and hide

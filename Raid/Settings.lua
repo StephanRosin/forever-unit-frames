@@ -395,6 +395,8 @@ RaidSettings.Define({ key = "rangeAlpha", code = "RA", scope = "frame", class = 
     default = 40 })
 RaidSettings.Define({ key = "aggroBorder", code = "AB", scope = "frame", class = "behaviour", type = "bool", default = true })
 RaidSettings.Define({ key = "targetBorder", code = "TB", scope = "frame", class = "behaviour", type = "bool", default = true })
+-- A violet line inside it on your focus (GitHub #3).
+RaidSettings.Define({ key = "focusBorder", code = "FB", scope = "frame", class = "behaviour", type = "bool", default = false })
 RaidSettings.Define({ key = "hoverHighlight", code = "W8", scope = "frame", class = "behaviour", type = "bool", default = false })
 
 -- A name list (Raid/Lists.lua): player names separated by commas, each

@@ -107,6 +107,7 @@ The **Icons & states** tab of the raid options window (`/fuf raid`), under a rai
 <tr><td><b>Opacity out of range (%)</b></td><td></td><td>0 – 100</td><td>40</td></tr>
 <tr><td><b>Red line on aggro</b></td><td>Along the inside of the cell</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Light line on your target</b></td><td></td><td>On, Off</td><td>On</td></tr>
+<tr><td><b>Violet line on your focus</b></td><td></td><td>On, Off</td><td>Off</td></tr>
 <tr><td><b>Highlight under the mouse</b></td><td></td><td>On, Off</td><td>Off</td></tr>
 </tbody>
 </table>

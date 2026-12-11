@@ -15,6 +15,7 @@ The **Layout** tab on each frame's page in `/fuf`. The last column says which fr
 <tbody>
 <tr><td><b>Enabled</b></td><td>Needs /reload after re-enabling</td><td>On, Off</td><td>On</td><td>all</td></tr>
 <tr><td><b>Hide in a group</b></td><td>In a party or raid; e.g. when you show in the party frames</td><td>On, Off</td><td>Off</td><td>Player</td></tr>
+<tr><td><b>Hide if focus is in group</b></td><td>Your party or raid shows it; an enemy or anyone else still shows here</td><td>On, Off</td><td>Off</td><td>Focus</td></tr>
 <tr><td><b>Hide Blizzard's frame</b></td><td>While this frame is off: needs /reload to show it again</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 </tbody>
 </table>

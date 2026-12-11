@@ -51,6 +51,25 @@ ns.TestMode.Set(true)
 H.check("test: member 1 highlighted", ns.Party.fakes[1].targetHighlight.frame:IsShown(), true)
 ns.TestMode.Set(false)
 
+-- The focus (GitHub #3): its own band, off by default, below the target's.
+H.check("focus: off by default", C.Get("party", "focusHighlight"), false)
+M.units.focus = M.units.party2
+M.FireEvent("PLAYER_FOCUS_CHANGED")
+H.check("focus off: no band", b.focusHighlight.frame:IsShown(), false)
+C.Set("party", "focusHighlight", true)
+M.FireEvent("PLAYER_FOCUS_CHANGED")
+H.check("focus member: band", b.focusHighlight.frame:IsShown(), true)
+H.check("the other: none", a.focusHighlight.frame:IsShown(), false)
+H.checkTrue("below the target band", a.focusHighlight.frame:GetFrameLevel() < a.targetHighlight.frame:GetFrameLevel())
+H.check("violet", ns.Border.GlowPieces(b.focusHighlight.frame)[1]._color[3], 1)
+M.units.focus = nil
+M.FireEvent("PLAYER_FOCUS_CHANGED")
+H.check("no focus: none", b.focusHighlight.frame:IsShown(), false)
+ns.TestMode.Set(true)
+H.check("test: member 2 is the focus", ns.Party.fakes[2].focusHighlight.frame:IsShown(), true)
+ns.TestMode.Set(false)
+C.Set("party", "focusHighlight", false)
+
 -- Colour: General for every frame, overridable per frame; white by default.
 local cdef = S.Get("targetHighlightColor")
 H.check("colour code", cdef.code, "TK")
@@ -89,7 +108,7 @@ do
         end
     end
     H.check("with the other highlights on the status tab", found,
-        "status:targetHighlight,targetHighlightColor,targetHighlightSize,dispelHighlight,dispelPulse,hoverHighlight")
+        "status:targetHighlight,targetHighlightColor,targetHighlightSize,focusHighlight,focusHighlightColor,focusHighlightSize,dispelHighlight,dispelPulse,hoverHighlight")
 end
 
 -- A target change reaches every party and pet frame, pets beside their

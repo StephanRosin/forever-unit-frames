@@ -106,7 +106,7 @@ Schema.PROFILES = {
 
 Schema.FRAME = {
     { id = "layout", sections = {
-        { id = "frame", keys = { "enabled", "playerHideInGroup", "hideBlizzardFrame" } },
+        { id = "frame", keys = { "enabled", "playerHideInGroup", "focusHideInGroup", "hideBlizzardFrame" } },
         { id = "size", keys = { "width", "height" } },
         { id = "position", keys = { "x", "y", "bossSpacing" } },
         { id = "barHeights", keys = { "titlePercent", "healthPercent", "powerPercent", "powerEnabled", "powerHideEmpty",
@@ -256,7 +256,7 @@ Schema.FRAME = {
         -- What lights the frame up: the party's target, a debuff you can
         -- dispel, the mouse.
         { id = "highlights", keys = { "targetHighlight", "targetHighlightColor", "targetHighlightSize",
-            "dispelHighlight", "dispelPulse", "hoverHighlight" } },
+            "focusHighlight", "focusHighlightColor", "focusHighlightSize", "dispelHighlight", "dispelPulse", "hoverHighlight" } },
     } },
     { id = "castbar", sections = {
         { id = "castbar", keys = { "castbarEnabled", "castbarAlwaysShow", "castbarHideOwn", "hideBlizzardCastbar", "castbarPosition", "castbarDock",

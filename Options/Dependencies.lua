@@ -266,6 +266,7 @@ local RULES = {
     { on("groupLeaderApart"), { "groupLeaderPoint", "groupLeaderX", "groupLeaderY" } },
     { on("rangeFade"), { "rangeAlpha" } },
     { on("targetHighlight"), { "targetHighlightColor", "targetHighlightSize" } },
+    { on("focusHighlight"), { "focusHighlightColor", "focusHighlightSize" } },
     { on("combatFeedback"), { "combatFeedbackPoint", "combatFeedbackX", "combatFeedbackY", "combatFeedbackFont",
         "combatFeedbackSize", "combatFeedbackOutline" } },
     { on("playerFadeOOC"), { "playerFadeAlpha", "playerFadeTarget", "playerFadeHurt", "playerFadeGroup", "playerFadePet" } },

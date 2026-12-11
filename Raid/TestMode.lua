@@ -44,6 +44,8 @@ Test.OUT_OF_RANGE = { [4] = true }
 -- The first tank has aggro; member 2 is your target.
 Test.AGGRO = { [1] = true }
 Test.TARGET = 2
+-- Test mode: the member who is your focus (focusBorder).
+Test.FOCUS = 4
 -- The paladin is low on mana.
 Test.LOW_MANA = { [6] = true }
 -- Your HoTs still to come, as a share of maximum health: on the hunter
@@ -135,7 +137,7 @@ function Test.Members(size)
             debuffs = Test.DEBUFFS[(i - 1) % #Test.SAMPLES + 1] or {}, marker = Test.MARKERS[i],
             groupIcons = Test.GROUP_ICONS[i] or {},
             outOfRange = Test.OUT_OF_RANGE[(i - 1) % #Test.SAMPLES + 1] == true,
-            aggro = Test.AGGRO[i] == true, target = i == Test.TARGET, powerType = Test.POWER[s[1]] or 0,
+            aggro = Test.AGGRO[i] == true, target = i == Test.TARGET, focus = i == Test.FOCUS, powerType = Test.POWER[s[1]] or 0,
             lowMana = Test.LOW_MANA[(i - 1) % #Test.SAMPLES + 1] == true,
             hot = Test.HOTS[(i - 1) % #Test.SAMPLES + 1] or 0,
         }

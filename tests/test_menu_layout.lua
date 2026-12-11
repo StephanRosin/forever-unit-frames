@@ -96,7 +96,7 @@ H.check("corners with the border", shown("target", "layout", "border"),
 H.check("General: corners with the border", keysOf("general", "appearance", "border"),
     "borderShow,borderStyle,borderSize,borderPadding,borderColor,cornerRadius")
 H.check("party highlights", shown("party", "status", "highlights"),
-    "targetHighlight,targetHighlightColor,targetHighlightSize,dispelHighlight,dispelPulse,hoverHighlight")
+    "targetHighlight,targetHighlightColor,targetHighlightSize,focusHighlight,focusHighlightColor,focusHighlightSize,dispelHighlight,dispelPulse,hoverHighlight")
 H.check("player highlights", shown("player", "status", "highlights"), "dispelHighlight,dispelPulse,hoverHighlight")
 H.check("player threat: glow and bar", shown("player", "status", "threat"),
     "threatGlow,threatBar,threatBarHeight,threatBarWarn,threatBarRole,threatBarSolo")

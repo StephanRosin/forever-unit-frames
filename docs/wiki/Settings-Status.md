@@ -172,6 +172,9 @@ Where the marker (Marker style) sits: **Automatic** is its usual place, on the p
 <tr><td><b>Highlight your target</b></td><td>The party member you have targeted</td><td>On, Off</td><td>On</td><td>Party</td></tr>
 <tr><td><b>Target highlight color</b></td><td></td><td>Color</td><td><code>#ffffff</code>, 90 % opaque</td><td>Party</td></tr>
 <tr><td><b>Thickness</b></td><td></td><td>1 – 12</td><td>6</td><td>Party</td></tr>
+<tr><td><b>Highlight your focus</b></td><td>The party member who is your focus</td><td>On, Off</td><td>Off</td><td>Party</td></tr>
+<tr><td><b>Focus highlight color</b></td><td></td><td>Color</td><td><code>#bf59ff</code>, 90 % opaque</td><td>Party</td></tr>
+<tr><td><b>Thickness</b></td><td></td><td>1 – 12</td><td>3</td><td>Party</td></tr>
 <tr><td><b>Tint border on dispellable debuff</b></td><td>In the debuff's color while it carries one you can dispel</td><td>On, Off</td><td>On</td><td>Player, Party</td></tr>
 <tr><td><b>Pulse</b></td><td>The tinted border fades in and out</td><td>On, Off</td><td>Off</td><td>Player, Party</td></tr>
 <tr><td><b>Highlight under the mouse</b></td><td>The frame under the mouse lights up</td><td>On, Off</td><td>Off</td><td>all</td></tr>

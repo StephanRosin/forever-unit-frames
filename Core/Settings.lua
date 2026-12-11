@@ -193,6 +193,10 @@ Settings.Define({ key = "clickCast", code = "CK", scope = "inherit", type = "boo
 Settings.Define({ key = "enabled", code = "E", scope = "frame", type = "bool", default = { targettargettarget = false, focustarget = false, pettarget = false, _ = true } })
 -- The player frame hidden in a party or raid (e.g. you are shown in the
 -- party frames instead); the game's own visibility driver, combat included.
+-- The focus frame hides while your focus is in your party or raid (the
+-- focus highlight shows it there): GitHub #3.
+Settings.Define({ key = "focusHideInGroup", code = "FB", scope = "frame", only = { focus = true }, type = "bool",
+    default = false })
 Settings.Define({ key = "playerHideInGroup", code = "HG", scope = "frame", only = { player = true }, type = "bool",
     default = false })
 -- With ours off, Blizzard's frame comes back unless this is set (e.g. the
@@ -1175,6 +1179,13 @@ Settings.Define({ key = "targetHighlightColor", code = "TK", scope = "inherit", 
     default = { 1, 1, 1, 0.9 } })
 -- The band's thickness in pixels.
 Settings.Define({ key = "targetHighlightSize", code = "TJ", scope = "frame", only = { party = true }, type = "int",
+    min = 1, max = 12, default = 3 })
+-- Focus highlight (GitHub #3): the same band for your focus, off by default.
+Settings.Define({ key = "focusHighlight", code = "FG", scope = "frame", only = { party = true }, type = "bool",
+    default = false })
+Settings.Define({ key = "focusHighlightColor", code = "FJ", scope = "frame", only = { party = true }, type = "color",
+    default = { 0.75, 0.35, 1, 0.9 } })
+Settings.Define({ key = "focusHighlightSize", code = "QJ", scope = "frame", only = { party = true }, type = "int",
     min = 1, max = 12, default = 3 })
 -- The frame under the mouse lights up (Elements/HoverHighlight.lua).
 Settings.Define({ key = "hoverHighlight", code = "HV", scope = "frame", type = "bool", default = false })

@@ -118,7 +118,7 @@ Schema.TABS = {
         icon("summon", "summonIcon"),
         icon("resurrect", "resurrectIcon"),
         icon("phase", "phaseIcon"),
-        { id = "states", keys = { "rangeFade", "rangeAlpha", "aggroBorder", "targetBorder", "hoverHighlight" } },
+        { id = "states", keys = { "rangeFade", "rangeAlpha", "aggroBorder", "targetBorder", "focusBorder", "hoverHighlight" } },
     } },
     { id = "layout", sections = {
         { id = "grouping", keys = { "groupBy", "sortBy", "classOrder", "hideEmpty", "blockTitles" } },
