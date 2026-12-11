@@ -48,6 +48,13 @@ function Size.Current()
     return current
 end
 
+-- In a raid whose frames show size at least: Elements/Range.lua checks its
+-- cells in turns from 20 on, Elements/Castbar.lua thins the time text at 40
+-- (Stephan: a 10 is no problem).
+function Size.AtLeast(size)
+    return current ~= nil and current >= size and IsInRaid() == true
+end
+
 function Size.Update()
     if not ns.RaidConfig.Profile() then return nil end
     local _, instanceType, _, _, maxPlayers = GetInstanceInfo()

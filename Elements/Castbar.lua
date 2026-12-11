@@ -298,6 +298,7 @@ function Castbar.Begin(bar, unit, channel, castGUID)
     bar:SetValue(now())
     if startTimer(bar, bar.cast) then bar.timing = true end
     Castbar.UpdateTime(bar)
+    bar.textAt = now()
     setShown(bar, true)
     return true
 end
@@ -319,18 +320,27 @@ function Castbar.IsOtherCast(bar, castGUID)
     return Secrets.Bool(function() return castGUID == cast.guid end) == false
 end
 
+-- In a raid of BIG_RAID the time and the interrupt strip follow every
+-- BIG_RAID_TEXT_MS, not every frame; the fill stays smooth (GitHub #7).
+Castbar.BIG_RAID = 40
+Castbar.BIG_RAID_TEXT_MS = 100
+
+local function bigRaid() return ns.RaidSize ~= nil and ns.RaidSize.AtLeast(Castbar.BIG_RAID) end
+
 function Castbar.OnUpdate(bar)
     local cast = bar.cast
     if not cast or bar.preview then return end
     local nowMs = now()
     if not bar.timing then bar:SetValue(nowMs) end
-    paintInterrupt(bar)
     local endMs = Secrets.Number(cast.endMs)
     if endMs and nowMs >= endMs then
         -- The stop event went missing; a readable end time is proof enough.
         Castbar.Stop(bar)
         return
     end
+    if bar.textAt and nowMs - bar.textAt < Castbar.BIG_RAID_TEXT_MS and bigRaid() then return end
+    bar.textAt = nowMs
+    paintInterrupt(bar)
     Castbar.UpdateTime(bar, nowMs)
 end
 

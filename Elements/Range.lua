@@ -598,11 +598,24 @@ function Range.Preview(frame, on)
     check(frame)
 end
 
+-- In a raid of BIG_RAID or more each raid cell is checked every
+-- BIG_RAID_SLICES polls, in turns; unit frames every poll (GitHub #7).
+Range.BIG_RAID = 20
+Range.BIG_RAID_SLICES = 2
+
 -- The poll: every shown frame that fades and shows a live unit.
+local turn = 0
 local function poll()
+    turn = turn + 1
+    local slices = ns.RaidSize and ns.RaidSize.AtLeast(Range.BIG_RAID) and Range.BIG_RAID_SLICES or 1
+    local cells = 0
     ns.Units.ForEachFrame(function(frame)
         if frame.rangeSample == nil and frame:IsShown() and enabled(frame) and frame.unit
             and UnitExists(frame.unit) then
+            if slices > 1 and ns.RaidCell.Is(frame) then
+                cells = cells + 1
+                if cells % slices ~= turn % slices then return end
+            end
             check(frame)
         end
     end)
