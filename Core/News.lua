@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.87.0"] = {
+        lines = { "NEWS_0_87_0_FOCUS", "NEWS_0_87_0_RANK", "NEWS_0_87_0_BUFFS" },
+    },
     ["0.86.1"] = {
         lines = { "NEWS_0_86_1_TIMEOUT" },
     },
