@@ -377,6 +377,7 @@ function Themes.SetColor(id, themeId)
     local why = shown and refuse()
     if why then return nil, why end
     ns.UnitProfiles.ThemeColors()[themeId] = id ~= Lib.COLORS[themeId][1].id and id or nil
+    ns.ConfigTouched()
     ns.Fire("CONFIG_CHANGED", nil, nil)
     ns.Fire("RAID_CONFIG_CHANGED", "general", "cellTheme")
     return true

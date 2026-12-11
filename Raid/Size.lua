@@ -59,6 +59,7 @@ function Size.Update()
     end
     if size ~= current then
         current = size
+        ns.ConfigTouched()
         ns.Fire("RAID_SIZE_CHANGED", size)
     end
     return size

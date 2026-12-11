@@ -134,6 +134,7 @@ for _, code in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
     H.check(code .. ": General in one row", rowCount(), 1)
     for _, shown in ipairs({ 10, 20, 40 }) do
         ns.RaidCell.Size = function() return shown end
+        ns.ConfigTouched()   -- as Raid/Size.lua does on a real change
         ns.Fire("RAID_SIZE_CHANGED")
         local used = RO.SIZE_BAR_LEFT + RO.generalTab:GetWidth() + RO.profilesTab:GetWidth()
         for _, size in ipairs(ns.Raid.SIZES) do used = used + RO.sizeTabs[size]:GetWidth() end
@@ -145,6 +146,7 @@ for _, code in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
         end
     end
     ns.RaidCell.Size = sizeOf
+    ns.ConfigTouched()
     RO.Close()
 end
 ns.Config.Set("general", "language", "AUTO")

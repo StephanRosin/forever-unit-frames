@@ -10,7 +10,7 @@ local Profiles = {}
 ns.RaidProfiles = Profiles
 
 local Raid, RaidSettings = ns.Raid, ns.RaidSettings
-local RaidConfig = ns.NewConfig(RaidSettings, "RAID_CONFIG_CHANGED", {})
+local RaidConfig = ns.NewConfig(RaidSettings, "RAID_CONFIG_CHANGED", {}, true)
 ns.RaidConfig = RaidConfig
 local RaidCodec = ns.NewCodec(RaidSettings)
 ns.RaidCodec = RaidCodec

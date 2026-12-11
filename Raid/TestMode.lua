@@ -102,6 +102,7 @@ function Test.Set(state)
     end
     if state == own then return true end
     own = state
+    ns.ConfigTouched()
     relayout()
     ns.Fire("RAID_TEST_MODE", own)
     return true
@@ -111,6 +112,7 @@ end
 function Test.Preview(size)
     if size == preview then return end
     preview = size
+    ns.ConfigTouched()
     if Test.IsOn() then relayout() end
 end
 

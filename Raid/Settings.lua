@@ -18,13 +18,13 @@ Raid.GROUP_COUNT = Raid.SIZES[#Raid.SIZES] / Raid.GROUP_SIZE
 -- The assigned roles in Blizzard's order: the role blocks and their
 -- tokens.
 Raid.ROLES = { "TANK", "HEALER", "DAMAGER" }
-local IS_SIZE = { [5] = true, [10] = true, [20] = true, [40] = true }
+local SCOPE = { [5] = "r5", [10] = "r10", [20] = "r20", [40] = "r40" }
 
 -- The scope that holds the profile of a size; anything but 5, 10, 20 or
--- 40 is a mistake in the caller.
+-- 40 is a mistake in the caller. A table, not "r" .. size: on every raid
+-- setting read.
 function Raid.Scope(size)
-    assert(IS_SIZE[size], "unknown raid size " .. tostring(size))
-    return "r" .. size
+    return SCOPE[size] or error("unknown raid size " .. tostring(size), 2)
 end
 
 -- Blizzard's class order for this game type (CLASS_SORT_ORDER), read

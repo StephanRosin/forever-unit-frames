@@ -5,7 +5,9 @@ local _, ns = ...
 -- ns.NewConfig makes one per settings registry: ns.Config for the unit
 -- frames (below), ns.RaidConfig for the raid frames (Raid/Profiles.lua).
 -- `event` is the internal event fired on every change; `notCopied` lists
--- the keys CopyScope leaves with the target.
+-- the keys CopyScope leaves with the target. `cached`: Get remembers its
+-- answers until the next change or Use (only for a registry whose defaults
+-- never change after loading: no preset, no derived scopes).
 
 -- Setting values: plain, or a colour (four numbers). Shared with the
 -- preset upgrade and the raid templates.
@@ -23,9 +25,26 @@ local function copyValue(v)
 end
 ns.SameValue, ns.CopyValue = sameValue, copyValue
 
-function ns.NewConfig(Settings, event, notCopied)
+-- Goes up whenever anything a setting is read from may have changed: either
+-- profile (a change or Use), a preset, the raid size, raid test mode, a
+-- theme colour. Readers that remember answers (Raid/Cell.lua) start over
+-- when it moved.
+ns.configStamp = 0
+function ns.ConfigTouched()
+    ns.configStamp = ns.configStamp + 1
+end
+
+function ns.NewConfig(Settings, event, notCopied, cached)
     local Config = {}
     local profile
+    -- scope -> key -> value; wiped by every change (all of them below fire).
+    local memo = cached and {} or nil
+
+    local function changed(...)
+        if memo then memo = {} end
+        ns.ConfigTouched()
+        ns.Fire(event, ...)
+    end
 
     local function ensureScopes(p)
         for _, scope in ipairs(Settings.SCOPES) do
@@ -35,6 +54,8 @@ function ns.NewConfig(Settings, event, notCopied)
 
     function Config.Use(p)
         profile = p
+        if memo then memo = {} end
+        ns.ConfigTouched()
         ensureScopes(profile)
     end
 
@@ -96,7 +117,18 @@ function ns.NewConfig(Settings, event, notCopied)
             if v ~= nil then return v end
             return Config.Get(d.base, key)
         end
-        return valueIn(profile, scope, def)
+        if not memo then return valueIn(profile, scope, def) end
+        local byKey = memo[scope]
+        if not byKey then
+            byKey = {}
+            memo[scope] = byKey
+        end
+        local v = byKey[key]
+        if v == nil then
+            v = valueIn(profile, scope, def)
+            byKey[key] = v
+        end
+        return v
     end
 
     function Config.IsOverridden(scope, key)
@@ -127,7 +159,7 @@ function ns.NewConfig(Settings, event, notCopied)
         local def, v = checked(scope, key, value)
         if not def then return false end
         store(scope, def, v)
-        ns.Fire(event, scope, key)
+        changed(scope, key)
         return true
     end
 
@@ -142,7 +174,7 @@ function ns.NewConfig(Settings, event, notCopied)
             list[i] = { def, v }
         end
         for _, entry in ipairs(list) do store(scope, entry[1], entry[2]) end
-        ns.Fire(event, scope, nil)
+        changed(scope, nil)
         return true
     end
 
@@ -160,23 +192,23 @@ function ns.NewConfig(Settings, event, notCopied)
     function Config.Restore(scope, saved)
         if not profile[scope] then return end
         for _, pair in ipairs(saved) do profile[scope][pair[1]] = copyValue(pair[2]) end
-        ns.Fire(event, scope, nil)
+        changed(scope, nil)
     end
 
     function Config.ResetScope(scope)
         profile[scope] = {}
-        ns.Fire(event, scope, nil)
+        changed(scope, nil)
     end
 
     function Config.ResetAll()
         for _, scope in ipairs(Settings.SCOPES) do profile[scope] = {} end
-        ns.Fire(event, nil, nil)
+        changed(nil, nil)
     end
 
     function Config.ClearOverride(scope, key)
         if not profile[scope] then return end
         profile[scope][key] = nil
-        ns.Fire(event, scope, key)
+        changed(scope, key)
     end
 
     -- Removes the given keys' overrides from one scope: they fall back to
@@ -184,7 +216,7 @@ function ns.NewConfig(Settings, event, notCopied)
     function Config.ResetKeys(scope, keys)
         if not profile[scope] then return end
         for _, key in ipairs(keys) do profile[scope][key] = nil end
-        ns.Fire(event, scope, nil)
+        changed(scope, nil)
     end
 
     -- Removes the given keys from every frame scope, so each frame falls
@@ -196,7 +228,7 @@ function ns.NewConfig(Settings, event, notCopied)
                 for _, key in ipairs(keys) do profile[scope][key] = nil end
             end
         end
-        ns.Fire(event, nil, nil)
+        changed(nil, nil)
     end
 
     -- Copying reproduces the source scope's look as it is shown, including
@@ -220,7 +252,7 @@ function ns.NewConfig(Settings, event, notCopied)
                 end
             end
         end
-        ns.Fire(event, to, nil)
+        changed(to, nil)
     end
 
     function Config.CopyScope(from, to)
@@ -241,7 +273,7 @@ function ns.NewConfig(Settings, event, notCopied)
             profile[scope] = type(p[scope]) == "table" and p[scope] or {}
         end
         for _, key in ipairs(personal) do profile.general[key] = kept[key] end
-        ns.Fire(event, nil, nil)
+        changed(nil, nil)
     end
 
     return Config

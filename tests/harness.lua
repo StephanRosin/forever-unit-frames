@@ -89,7 +89,36 @@ function H.LoadAddon(files)
             chunk("ForeverUnitFrames", ns)
         end
     end
+    if os.getenv("FUF_VERIFY_RAID_CACHE") then H.VerifyRaidCache(ns) end
     return ns
+end
+
+-- FUF_VERIFY_RAID_CACHE=1 tests/run: every raid setting read is computed
+-- again without the cache (Core/Config.lua: cached) and must agree.
+function H.VerifyRaidCache(ns)
+    local Cell = ns.RaidCell
+    if Cell and Cell.ResolveFresh then
+        local resolve = Cell.Resolve
+        Cell.Resolve = function(key)
+            local v, fresh = resolve(key), Cell.ResolveFresh(key)
+            if not ns.SameValue(v, fresh) then
+                error(("stale cell cache: %s = %s, fresh %s size %s"):format(key, tostring(v), tostring(fresh), tostring(Cell.Size())) .. debug.traceback("", 2), 2)
+            end
+            return v
+        end
+        ns.Config.Derive(Cell.KEY, ns.Party.KEY, Cell.Resolve)
+    end
+    local RC = ns.RaidConfig
+    if not RC then return end
+    local get = RC.Get
+    RC.Get = function(scope, key)
+        local v = get(scope, key)
+        local fresh = RC.ValueIn(RC.Profile(), scope, key)
+        if not ns.SameValue(v, fresh) then
+            error(("stale raid cache: %s.%s = %s, fresh %s"):format(scope, key, tostring(v), tostring(fresh)), 2)
+        end
+        return v
+    end
 end
 
 -- The addon exactly as shipped, preset included.

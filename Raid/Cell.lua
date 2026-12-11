@@ -181,12 +181,28 @@ local function shipped(key)
     return ns.Settings.Default(ns.Settings.Get(key), ns.Party.KEY)
 end
 
-function Cell.Resolve(key)
+local function resolve(key)
     local fixed = FIXED[key]
     if fixed ~= nil then return fixed end
     local mapped = MAPPED[key]
     if mapped then return mapped() end
     return shipped(key)
+end
+Cell.ResolveFresh = resolve
+
+-- Remembered until ns.configStamp moves: every cell asks the same ~30 keys
+-- on each health or power event, each a dozen calls deep.
+local memo, memoStamp, NONE = {}, nil, {}
+function Cell.Resolve(key)
+    if memoStamp ~= ns.configStamp then memo, memoStamp = {}, ns.configStamp end
+    local v = memo[key]
+    if v == nil then
+        v = resolve(key)
+        if v == nil then v = NONE end
+        memo[key] = v
+    end
+    if v == NONE then return nil end
+    return v
 end
 Config.Derive(Cell.KEY, ns.Party.KEY, Cell.Resolve)
 Config.Derive(Cell.PET_KEY, Cell.KEY, function(key)

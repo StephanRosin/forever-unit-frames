@@ -131,6 +131,7 @@ function ns.NewRegistry(scopes, prefix)
             def.default = withPreset(d, preset, def.key)
         end
         R.presetApplied = true
+        if ns.ConfigTouched then ns.ConfigTouched() end
     end
 
     -- The defaults as another preset would make them (an earlier version's

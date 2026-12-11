@@ -219,6 +219,7 @@ for _, code in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
     local sizeOf = ns.RaidCell.Size
     for _, shown in ipairs({ 10, 20, 40 }) do
         ns.RaidCell.Size = function() return shown end
+        ns.ConfigTouched()   -- as Raid/Size.lua does on a real change
         ns.Fire("RAID_SIZE_CHANGED")
         local used = RO.SIZE_BAR_LEFT
         for _, size in ipairs(ns.Raid.SIZES) do used = used + RO.sizeTabs[size]:GetWidth() end
@@ -228,6 +229,7 @@ for _, code in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
         H.checkTrue(code .. " size bar fits, " .. shown .. " shown", used + right <= RO.frame:GetWidth())
     end
     ns.RaidCell.Size = sizeOf
+    ns.ConfigTouched()
     RO.Close()
 end
 -- The copy mode's hint names what it means (decision 53's "without layout").
