@@ -1845,6 +1845,7 @@ L.NEWS_0_85_1_MENU = "Klickzauber: „Menü öffnen“ wirkt jetzt auf jedem Kli
 L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere Beschwörungen von Nicht-Schamanen erscheinen im Kampf wieder."
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
+L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
 L.NEWS_TRY_CLASSIC2 = "Klassisch 2.0 ausprobieren"
 L.NEWS_OPEN_WIZARD = "Assistent öffnen"
 L.NEWS_OPEN_THEME = "Theme öffnen"
