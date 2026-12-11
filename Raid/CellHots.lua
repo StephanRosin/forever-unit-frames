@@ -166,16 +166,22 @@ local function redraw(unit)
     end)
 end
 
--- Running HoTs shrink on a ticker that stops once none is left.
+-- Running HoTs shrink on a ticker that stops once none is left. One pass
+-- over the frames per tick, not one per unit with a HoT.
+local due = {}
 local function tick()
     local now, any = GetTime(), false
+    for unit in pairs(due) do due[unit] = nil end
     for unit, list in pairs(active) do
         for id, hot in pairs(list) do
             if now >= hot.expires then list[id] = nil else any = true end
         end
         if next(list) == nil then active[unit] = nil end
-        redraw(unit)
+        due[unit] = true
     end
+    ns.Units.ForEachFrame(function(frame)
+        if frame.raidHots and frame.unit and due[frame.unit] then Hots.Update(frame) end
+    end)
     if not any and ticker then
         ticker:Cancel()
         ticker = nil

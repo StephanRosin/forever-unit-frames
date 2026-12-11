@@ -42,6 +42,7 @@ H.check("value", ann.raidHots:GetValue(), 200)
 -- Ticks pass: the segment shrinks; it ends with the HoT.
 M.Tick(3.1)
 H.check("a tick later", Hots.Remaining(ann.unit, M.now), 160)
+H.check("the segment follows the tick", ann.raidHots:GetValue(), 160)
 M.Tick(12)
 H.check("over", Hots.Remaining(ann.unit, M.now), 0)
 H.check("hidden", ann.raidHots:IsShown(), false)
