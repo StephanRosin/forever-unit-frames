@@ -144,7 +144,7 @@ end
 function Window.MoverSpec()
     return {
         scope = "general", config = ns.RaidConfig, xKey = "buffWatchX", yKey = "buffWatchY", id = "raidBuffWatch",
-        group = "raid", point = "TOPLEFT", origin = "TOPLEFT", anchor = false, size = Window.Size,
+        group = "raid", alsoGroup = "units", point = "TOPLEFT", origin = "TOPLEFT", anchor = false, size = Window.Size,
         active = Window.Shown, clamp = Window.Reachable, label = function() return L.RAID_BUFF_WATCH_TITLE end,
     }
 end

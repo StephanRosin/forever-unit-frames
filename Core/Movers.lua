@@ -84,6 +84,9 @@ local function complete(spec)
     spec.id = spec.id or spec.scope
     spec.group = spec.group or "units"
     assert(unlocked[spec.group] ~= nil, "mover spec: unknown group")
+    -- alsoGroup: a second group whose unlocking frees it too (the Smart
+    -- Buffs window with the unit frames: players looked for it there).
+    assert(spec.alsoGroup == nil or unlocked[spec.alsoGroup] ~= nil, "mover spec: unknown alsoGroup")
     return spec
 end
 
@@ -192,13 +195,19 @@ end
 
 function Movers.IsUnlocked(group) return unlocked[groupOf(group)] end
 
+-- Whether a mover's handle is free: its group or its second one unlocked.
+local function free(spec)
+    return unlocked[spec.group] or (spec.alsoGroup ~= nil and unlocked[spec.alsoGroup]) or false
+end
+local function inGroup(spec, group) return spec.group == group or spec.alsoGroup == group end
+
 -- Shows the handles of the unlocked groups that are active right now (a
 -- castbar's only while it is detached). Also run when settings change
 -- while unlocked.
 local function showActive()
     for _, target in ipairs(targets) do
         local mover = target.mover
-        if unlocked[mover.spec.group] then
+        if free(mover.spec) then
             local on = isActive(mover)
             mover:EnableMouse(on)
             mover:SetShown(on)
@@ -224,7 +233,7 @@ local function lockGroup(group)
     ns.Fire("MOVERS_UNLOCKED", false, group)
     for _, target in ipairs(targets) do
         local mover = target.mover
-        if mover.spec.group == group then
+        if inGroup(mover.spec, group) and not free(mover.spec) then
             if mover.dragging then
                 Movers.OnDragStop(mover)
             else
@@ -235,7 +244,7 @@ local function lockGroup(group)
     ns.AfterCombat("lockMovers:" .. group, function()
         if unlocked[group] then return end
         for _, target in ipairs(targets) do
-            if target.mover.spec.group == group then
+            if inGroup(target.mover.spec, group) and not free(target.mover.spec) then
                 target.mover:EnableMouse(false)
                 target.mover:Hide()
             end

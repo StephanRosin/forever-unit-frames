@@ -3,7 +3,8 @@
 -- that buff on whoever needs it most (a secure button set out of combat);
 -- hidden solo and while nothing is
 -- watched, optionally while nothing is missing; in combat its last state,
--- greyed, the rows casting nothing. Moved with the raid window's lock.
+-- greyed, the rows casting nothing. Moved with the raid window's lock or
+-- the unit frames'.
 local M = H.M
 local ns = H.LoadAddon()
 M.units.player = { name = "Me", class = "PRIEST", className = "Priest", isPlayer = true, auras = {} }
@@ -30,6 +31,20 @@ M.units.party2 = { name = "Bob", class = "MAGE", className = "Mage", isPlayer = 
 M.SetGroup({ "party1", "party2" })
 M.Tick(1)
 H.check("in a group: shown", f:IsShown(), true)
+-- "Unlock frames" of the unit frames frees it too (GitHub #5).
+H.check("also with the unit frames", f.mover.spec.alsoGroup, "units")
+H.checkTrue("units unlocked", ns.Movers.Unlock("units"))
+H.checkTrue("its handle shows", f.mover:IsShown())
+ns.Movers.Lock("units")
+M.RunTimers()
+H.check("locked again: hidden", f.mover:IsShown(), false)
+ns.Movers.Unlock("units")
+ns.Movers.Unlock("raid")
+ns.Movers.Lock("raid")
+M.RunTimers()
+H.checkTrue("raid locked, units still open: stays", f.mover:IsShown())
+ns.Movers.Lock("units")
+M.RunTimers()
 local row = Win.rows[1]
 H.check("one row", row:IsShown() and (not Win.rows[2] or not Win.rows[2]:IsShown()), true)
 H.check("a secure button", row._template, "SecureActionButtonTemplate")
