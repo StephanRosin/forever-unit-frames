@@ -10,7 +10,7 @@ local w, h = ns.Single.Size("player")
 -- Settings: own codes, off by default; the new tags appended.
 H.check("height code", S.Get("footerHeight").code, "FY")
 H.check("off by default", S.Default(S.Get("footerHeight"), "player"), 0)
-H.check("tags appended", table.concat(S.TEXT_TAGS, ",", 9), "INFO,POWER_CURRENT_MAX,ROLE")
+H.check("tags appended", table.concat(S.TEXT_TAGS, ",", 9), "INFO,POWER_CURRENT_MAX,ROLE,NAME_GROUP")
 H.checkTrue("no footer: hidden", not f.footer:IsShown())
 
 -- On: the frame grows by it, the power bar sits on top of it.

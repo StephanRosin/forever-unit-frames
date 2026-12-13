@@ -17,7 +17,7 @@ ns.Settings = Settings
 -- ("60 Mage Gnome"); creatures: level and type ("60 Humanoid").
 -- POWER_CURRENT_MAX: power on any row; ROLE: the group role's icon.
 local TEXT_TAGS = { "NONE", "NAME", "NAME_LEVEL", "LEVEL", "CURRENT", "CURRENT_MAX", "PERCENT", "DEFICIT", "INFO",
-    "POWER_CURRENT_MAX", "ROLE" }
+    "POWER_CURRENT_MAX", "ROLE", "NAME_GROUP" }
 Settings.TEXT_TAGS = TEXT_TAGS
 -- The anchor points a placed icon or group chooses from.
 Settings.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }

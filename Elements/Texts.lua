@@ -175,12 +175,14 @@ end
 -- Every text that shows a name goes through here; soft-outline copies
 -- follow through the mirrored setters. Off: a surname returned apart is
 -- simply left out; one inside the first value is cut off (see above).
-function Texts.SetName(fs, unit, showSurname, prefix)
+function Texts.SetName(fs, unit, showSurname, prefix, suffix)
     local name, surname = UnitName(unit)
     local hasSurname = type(surname) ~= "nil"
     if showSurname and hasSurname then
         if prefix then
             fs:SetFormattedText("%s %s %s", prefix, name, surname)
+        elseif suffix then
+            fs:SetFormattedText("%s %s %s", name, surname, suffix)
         else
             fs:SetFormattedText("%s %s", name, surname)
         end
@@ -189,9 +191,23 @@ function Texts.SetName(fs, unit, showSurname, prefix)
     if not showSurname and not hasSurname and mayHoldSurname(unit) then name = firstName(name) end
     if prefix then
         fs:SetFormattedText("%s %s", prefix, name)
+    elseif suffix then
+        fs:SetFormattedText("%s %s", name, suffix)
     else
         fs:SetText(name)
     end
+end
+
+-- "[2]": the unit's raid group (GitHub #10); nil outside a raid or when
+-- the roster cannot be read (secret, unknown).
+local GROUP_TEXT = {}
+for i = 1, 8 do GROUP_TEXT[i] = "[" .. i .. "]" end
+function Texts.RaidGroup(unit)
+    local ok, index = pcall(UnitInRaid, unit)
+    if not ok or Secrets.IsSecret(index) or type(index) ~= "number" then return nil end
+    local ok2, _, _, subgroup = pcall(GetRaidRosterInfo, index)
+    if not ok2 or Secrets.IsSecret(subgroup) then return nil end
+    return GROUP_TEXT[subgroup]
 end
 
 -- Test mode: health values that match the sample health bar
@@ -264,6 +280,8 @@ function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
         Texts.SetName(fs, unit, showSurname)
     elseif tag == "NAME_LEVEL" then
         Texts.SetName(fs, unit, showSurname, levelText(unit, opts.levelColored))
+    elseif tag == "NAME_GROUP" then
+        Texts.SetName(fs, unit, showSurname, nil, Texts.RaidGroup(unit))
     elseif tag == "LEVEL" then
         fs:SetText(levelText(unit, opts.levelColored))
     elseif tag == "INFO" then
@@ -932,7 +950,7 @@ end
 
 -- Texts on the bars that name the unit take barNameColorMode; value
 -- texts and the status word stay white.
-Texts.NAME_TAGS = { NAME = true, NAME_LEVEL = true, INFO = true }
+Texts.NAME_TAGS = { NAME = true, NAME_LEVEL = true, INFO = true, NAME_GROUP = true }
 
 -- Raid cells (Raid/Cell.lua) set frame.textColors: it returns the colours
 -- of a name and of the other texts in place of white (a name in the class
@@ -1051,11 +1069,12 @@ function Texts.Preview(frame)
     if frame.unit and UnitExists(frame.unit) then Texts.Update(frame) end
 end
 
--- The role tag follows the group's roles. Only frames that show the tag:
+-- The role and group tags follow the roster. Only frames that show one:
 -- names follow the headers' unit attribute (OnUnitChanged), not this.
 local function showsRole(frame)
     for _, slot in ipairs(SLOTS) do
-        if Config.Get(frame.key, slot.setting) == "ROLE" then return true end
+        local tag = Config.Get(frame.key, slot.setting)
+        if tag == "ROLE" or tag == "NAME_GROUP" then return true end
     end
     return false
 end
