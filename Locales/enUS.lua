@@ -1903,6 +1903,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: a hunter's Summon Hawk and other summons of a no
 L.NEWS_0_85_2_KEY = "Raid window: the page with the smart buff key opens again (a Lua error since 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Options window: many more sections have an icon of their own: health bar, buffs and debuffs, shields, incoming heals, mana, click-casting, PvP, elite marker, range, totems, combo points and more."
 L.NEWS_0_86_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when entering a battleground with several raid panels."
+L.NEWS_0_91_0_ROLES = "Raid buffs (paladins): a blessing per role under each class, e.g. Kings for bear tanks and Might for cats (raid options, Buffs, \"Blessing per class\")."
 L.NEWS_0_90_0_SELFCAST = "Click casting: spells on the game's self-cast key (Alt by default) now reach the frame you click instead of you."
 L.NEWS_0_90_0_TIMECOLOR = "Auras: a colour for the time left on the icons (aura icons, \"Time left colour\")."
 L.NEWS_0_89_0_ALLOW = "Auras: \"Also from others\" lists spells that show from anyone while \"Only mine\" is on, e.g. another warrior's Demoralizing Shout on your target."

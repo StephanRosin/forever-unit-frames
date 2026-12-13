@@ -1874,6 +1874,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
 L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
+L.NEWS_0_91_0_ROLES = "Raid-Buffs (Paladine): ein Segen pro Rolle unter jeder Klasse, etwa Könige für Bärentanks und Macht für Katzen (Raid-Optionen, Buffs, „Segen je Klasse“)."
 L.NEWS_0_90_0_SELFCAST = "Click-Casting: Zauber auf der Selbstzauber-Taste des Spiels (Alt) treffen jetzt den angeklickten Rahmen statt dich."
 L.NEWS_0_90_0_TIMECOLOR = "Auren: eine Farbe für die Restzeit auf den Symbolen (Aura-Symbole, „Farbe der Restzeit“)."
 L.NEWS_0_89_0_ALLOW = "Auren: „Auch von anderen“ listet Zauber, die bei „Nur eigene“ auch von anderen erscheinen, etwa der Demoralisierungsruf eines anderen Kriegers auf deinem Ziel."
