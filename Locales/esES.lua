@@ -1876,6 +1876,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_92_0_GROUP = "Textos: «Nombre y grupo de banda» muestra el nombre con el grupo de banda, p. ej. «Aria [3]»."
 L.NEWS_0_91_0_ROLES = "Beneficios de banda (paladines): una bendición por rol bajo cada clase, p. ej. Reyes para tanques oso y Poderío para gatos (opciones de banda, Beneficios)."
 L.NEWS_0_90_0_SELFCAST = "Lanzamiento con clic: los hechizos en la tecla de autolanzamiento del juego (Alt) ahora llegan al marco pulsado y no a ti."
 L.NEWS_0_90_0_TIMECOLOR = "Auras: un color para el tiempo restante en los iconos («Color del tiempo restante»)."
