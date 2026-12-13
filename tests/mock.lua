@@ -2157,6 +2157,10 @@ function M.Reset()
     _G.UnitIsPlayerControlledOrGroupMember = function(unit)
         return u(unit) ~= nil and groupOrOwnToken(unit)
     end
+    -- The modifier of a modified click (Options > Combat): M.modifiedClicks,
+    -- the self-cast key Alt by default as in the client; "NONE" for none.
+    M.modifiedClicks = { SELFCAST = "ALT", FOCUSCAST = "NONE" }
+    _G.GetModifiedClick = function(action) return M.modifiedClicks[action] or "NONE" end
     -- UnitCanAssist(unit, target, ignoreImmune, ignoreUninteractable):
     -- d.canAssist; else friendly units only: d.friend, or you, your pet
     -- and your group by token, unless d.hostile (mind control). A neutral

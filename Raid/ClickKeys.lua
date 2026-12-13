@@ -42,6 +42,7 @@ local function castName(value, list, bare)
     if text == "" then return spell.name end
     return spell.name .. "(" .. text .. ")"
 end
+ClickKeys.CastName = castName
 
 -- The macro a key runs for a binding (Raid.ParseBinding), or nil when it
 -- does nothing: a spell or an item on the friendly, living unit under

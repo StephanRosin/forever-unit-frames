@@ -256,6 +256,15 @@ local function menuButton(frame)
 end
 ClickCast.MenuButton = menuButton
 
+-- Whether a slot's modifiers hold the game's self-cast key (Alt by
+-- default): the client casts a spell on you then, whatever unit the
+-- button names (CurseForge: Alt-right Cure Poison landed on the druid).
+function ClickCast.SelfCastSlot(slot)
+    local key = rawget(_G, "GetModifiedClick") and GetModifiedClick("SELFCAST")
+    if type(key) ~= "string" or key == "NONE" then return false end
+    return slot.modifiers:upper():find(key, 1, true) ~= nil
+end
+
 -- One slot's attribute values: { attribute = value } (nothing for a
 -- binding that does nothing, a kind without its value included).
 local function slotAttributes(slot, binding)
@@ -273,6 +282,14 @@ local function slotAttributes(slot, binding)
         if kind == "item" and value:match("^%d+$") then value = "item:" .. value end
         -- A spell ID (a fixed rank) stays a number's text: the client
         -- casts it with CastSpellByID, a name with CastSpellByName.
+        if kind == "spell" and ClickCast.SelfCastSlot(slot) then
+            -- A macro's own target wins over the self-cast key. shortcut: a
+            -- fixed rank whose text is not loaded yet casts the highest
+            -- rank until the next apply; a wait like the keys' if it matters.
+            local name = ns.ClickKeys.CastName(value, nil, true)
+            if not name then return {} end
+            return { type = ACTION_TYPE.macro, macrotext = "/cast [@mouseover] " .. name }
+        end
         if kind == "spell" then value = ClickCast.CastValue(value) end
         if not value then return {} end
         return { type = ACTION_TYPE[kind], [attr] = value }
@@ -481,6 +498,8 @@ ns.On("SPELLS_CHANGED", function()
         end
     end
 end)
+-- The self-cast key changed (Options > Combat): which slots cast by macro.
+ns.On("UPDATE_BINDINGS", applyAfterCombat)
 -- The unit frames' clickCast (any scope: a frame's own or General's).
 ns.Listen("CONFIG_CHANGED", function(_, key)
     if key == nil or key == "clickCast" then applyAfterCombat() end
