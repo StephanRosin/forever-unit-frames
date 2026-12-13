@@ -31,10 +31,14 @@ Out of combat, a click on a row of the buff window or the smart buff key casts t
 <thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
 <tbody>
 <tr><td><b>Warrior</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Might</td></tr>
+<tr><td><b>Tank</b></td><td>Marked as tank</td><td>Same as class, None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Same as class</td></tr>
+<tr><td><b>DPS</b></td><td>Marked as DPS</td><td>Same as class, None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Same as class</td></tr>
 <tr><td><b>Paladin</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Wisdom</td></tr>
+<tr><td><b>Healer</b></td><td>Marked as healer</td><td>Same as class, None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Same as class</td></tr>
 <tr><td><b>Priest</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Wisdom</td></tr>
 <tr><td><b>Shaman</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Wisdom</td></tr>
 <tr><td><b>Druid</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Wisdom</td></tr>
+<tr><td><b>Cat DPS</b></td><td>Marked as DPS, in cat form</td><td>Same as class, None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Same as class</td></tr>
 <tr><td><b>Rogue</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Might</td></tr>
 <tr><td><b>Mage</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Wisdom</td></tr>
 <tr><td><b>Warlock</b></td><td></td><td>None, Blessing of Might, Blessing of Wisdom, Blessing of Kings, Blessing of Salvation, Blessing of Light, Blessing of Sanctuary</td><td>Blessing of Wisdom</td></tr>

@@ -818,12 +818,37 @@ RaidSettings.Define({ key = BuffData.BLESSINGS_KEY, code = "BO", scope = "genera
 local BLESSING_CODES = { WARRIOR = "ZW", PALADIN = "ZP", PRIEST = "ZR", SHAMAN = "ZC", DRUID = "ZD", ROGUE = "ZU",
     MAGE = "ZM", WARLOCK = "ZK", HUNTER = "ZH" }
 local BLESSING_DEFAULTS = { WARRIOR = "MIGHT", ROGUE = "MIGHT", HUNTER = "MIGHT" }
+-- A blessing per role, right under its class, for the classes that play
+-- more than one (GitHub #8): a bear tank Kings while druids get Wisdom.
+-- "CLASS" (the default) takes the class's; Raid/BuffWatch.lua tells the
+-- role. Stored by index: append only, roles and values alike.
+Raid.BLESSING_ROLES = {
+    WARRIOR = { "TANK", "DPS" },
+    PALADIN = { "TANK", "HEALER", "DPS" },
+    PRIEST = { "HEALER", "DPS" },
+    SHAMAN = { "HEALER", "DPS" },
+    DRUID = { "TANK", "HEALER", "CAT", "DPS" },
+}
+Raid.BLESSING_ROLE_KEYS = {}  -- key -> { class, role }
+local ROLE_CODES = "ABCDEFGHIJKLM"
+local roleValues = { "CLASS" }
+for _, b in ipairs(BuffData.BLESSINGS) do roleValues[#roleValues + 1] = b end
+function Raid.BlessingRoleKey(class, role) return "blessingRole" .. class .. role end
 Raid.BLESSING_KEYS = {}
+local roleCount = 0
 for _, class in ipairs(BuffData.CLASSES) do
     local key = "blessing" .. class
     RaidSettings.Define({ key = key, code = BLESSING_CODES[class], scope = "general", type = "enum",
         values = BuffData.BLESSINGS, default = BLESSING_DEFAULTS[class] or "WISDOM" })
     Raid.BLESSING_KEYS[#Raid.BLESSING_KEYS + 1] = key
+    for _, role in ipairs(Raid.BLESSING_ROLES[class] or {}) do
+        roleCount = roleCount + 1
+        local roleKey = Raid.BlessingRoleKey(class, role)
+        RaidSettings.Define({ key = roleKey, code = "E" .. ROLE_CODES:sub(roleCount, roleCount), scope = "general",
+            type = "enum", values = roleValues, default = "CLASS" })
+        Raid.BLESSING_KEYS[#Raid.BLESSING_KEYS + 1] = roleKey
+        Raid.BLESSING_ROLE_KEYS[roleKey] = { class = class, role = role }
+    end
 end
 -- A buff runs out with less than this many minutes left (at most a third
 -- of how long it lasts); the group form is cast when this many members

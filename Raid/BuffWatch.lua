@@ -77,9 +77,13 @@ function BuffWatch.Watched()
             local any = false
             for _, c in ipairs(Data.CLASSES) do
                 if general("blessing" .. c) == blessing then classes[c], any = true, true end
+                for _, role in ipairs(ns.Raid.BLESSING_ROLES[c] or {}) do
+                    if general(ns.Raid.BlessingRoleKey(c, role)) == blessing then any = true end
+                end
             end
             local entry = spells and any and entryOf("blessing" .. blessing, spells, "CLASSES")
             if entry then
+                entry.blessing = blessing
                 entry.by, entry.classes = "CLASS", classes
                 list[#list + 1] = entry
             end
@@ -97,9 +101,17 @@ local function token(v)
     return nil
 end
 
+-- The role the group gave a unit ("TANK", "HEALER", "DAMAGER"), nil
+-- when none or unknown.
+local function groupRole(unit)
+    local role = token(Secrets.Call(UnitGroupRolesAssigned, unit))
+    if role ~= "NONE" then return role end
+    return nil
+end
+
 local function isTank(unit, rosterRole)
     if rosterRole == "MAINTANK" then return true end
-    if token(Secrets.Call(UnitGroupRolesAssigned, unit)) == "TANK" then return true end
+    if groupRole(unit) == "TANK" then return true end
     return Secrets.Call(GetPartyAssignment, "MAINTANK", unit) == true
 end
 
@@ -125,7 +137,7 @@ function BuffWatch.Members()
             if ok and Secrets.Call(UnitExists, unit) == true then
                 local group = Secrets.Plain(subgroup, "number")
                 list[#list + 1] = { unit = unit, group = group, class = token(class),
-                    tank = isTank(unit, token(role)), guid = BuffWatch.GUID(unit) }
+                    tank = isTank(unit, token(role)), role = groupRole(unit), guid = BuffWatch.GUID(unit) }
             end
         end
     elseif BuffWatch.Active() then
@@ -135,15 +147,79 @@ function BuffWatch.Members()
             if Secrets.Call(UnitExists, unit) == true then
                 local ok, _, class = pcall(UnitClass, unit)
                 list[#list + 1] = { unit = unit, group = 1, class = ok and token(class) or nil,
-                    tank = isTank(unit), guid = BuffWatch.GUID(unit) }
+                    tank = isTank(unit), role = groupRole(unit), guid = BuffWatch.GUID(unit) }
             end
         end
     end
     return list
 end
 
+-- A member's role for its blessing (Raid.BLESSING_ROLES), nil when it
+-- cannot be told: the class's blessing then. Forms and auras are read
+-- during the scan, out of combat; a secret answer is "cannot tell".
+local POWER_RAGE, POWER_ENERGY = 1, 3
+BuffWatch.RIGHTEOUS_FURY, BuffWatch.SHADOWFORM = 25780, 15473
+
+local function hasAura(unit, spellID)
+    local name = Secrets.Call(C_Spell.GetSpellName, spellID)
+    if type(name) ~= "string" or name == "" then return false end
+    local ok, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, unit, name, BuffWatch.FILTER)
+    return ok and not Secrets.IsSecret(aura) and aura ~= nil
+end
+
+local function roleOf(member)
+    local class, marked, unit = member.class, member.role, member.unit
+    if class == "DRUID" then
+        local power = Secrets.Call(UnitPowerType, unit)
+        if member.tank or power == POWER_RAGE then return "TANK" end
+        if marked == "HEALER" then return "HEALER" end
+        if marked == "DAMAGER" then return power == POWER_ENERGY and "CAT" or "DPS" end
+    elseif class == "PALADIN" then
+        if member.tank or hasAura(unit, BuffWatch.RIGHTEOUS_FURY) then return "TANK" end
+        if marked == "HEALER" or marked == "DAMAGER" then return marked == "HEALER" and "HEALER" or "DPS" end
+    elseif class == "WARRIOR" then
+        if member.tank then return "TANK" end
+        if marked == "DAMAGER" then return "DPS" end
+    elseif class == "PRIEST" then
+        if hasAura(unit, BuffWatch.SHADOWFORM) then return "DPS" end
+        if marked == "HEALER" or marked == "DAMAGER" then return marked == "HEALER" and "HEALER" or "DPS" end
+    elseif class == "SHAMAN" then
+        if marked == "HEALER" or marked == "DAMAGER" then return marked == "HEALER" and "HEALER" or "DPS" end
+    end
+    return nil
+end
+BuffWatch.RoleOf = roleOf
+
+-- The blessing a member gets: its role's row unless "CLASS", else the
+-- class's; nil for an unknown class. Asked once per member and scan.
+function BuffWatch.BlessingOf(member)
+    if member.blessing == nil then
+        local class, choice = member.class, false
+        if class then
+            choice = general("blessing" .. class) or false
+            local role = ns.Raid.BLESSING_ROLES[class] and roleOf(member)
+            local own = role and general(ns.Raid.BlessingRoleKey(class, role))
+            if own and own ~= "CLASS" then choice = own end
+        end
+        member.blessing = choice
+    end
+    return member.blessing or nil
+end
+
+-- Whether a role of the class gets another blessing than the class: no
+-- greater blessing for it then, it would bless every member the same.
+function BuffWatch.SplitClass(class)
+    local base = general("blessing" .. class)
+    for _, role in ipairs(ns.Raid.BLESSING_ROLES[class] or {}) do
+        local own = general(ns.Raid.BlessingRoleKey(class, role))
+        if own ~= "CLASS" and own ~= base then return true end
+    end
+    return false
+end
+
 -- Whether a buff is for the member.
 local function applies(entry, member)
+    if entry.blessing then return BuffWatch.BlessingOf(member) == entry.blessing end
     if entry.who == "MANA" then return member.class == nil or not Data.NO_MANA[member.class] end
     if entry.who == "TANK" then return member.tank end
     if entry.who == "CLASSES" then return member.class ~= nil and entry.classes[member.class] == true end
@@ -332,7 +408,10 @@ end
 -- target's raid group; a greater blessing every member of the class.
 BuffWatch.EVERYONE = "ALL"
 local function groupKey(entry, member)
-    if entry.by == "CLASS" then return member.class end
+    if entry.by == "CLASS" then
+        if member.class and BuffWatch.SplitClass(member.class) then return nil end
+        return member.class
+    end
     return BuffWatch.EVERYONE
 end
 
@@ -422,6 +501,11 @@ ns.On("GROUP_ROSTER_UPDATE", function()
     BuffWatch.Mark()
 end)
 ns.On("BAG_UPDATE_DELAYED", BuffWatch.Mark)
+-- A druid's form, the group's roles: a role's blessing may change.
+ns.On("UNIT_DISPLAYPOWER", function(_, unit)
+    if groupUnit(unit) then BuffWatch.Mark() end
+end)
+ns.On("PLAYER_ROLES_ASSIGNED", BuffWatch.Mark)
 ns.On("SPELLS_CHANGED", BuffWatch.Mark)
 ns.On("PLAYER_REGEN_ENABLED", BuffWatch.Mark)
 
@@ -430,7 +514,7 @@ BuffWatch.KEYS = { buffExpiring = true, buffGroupMin = true, buffKey = true, buf
     buffWatchOnlyMissing = true, buffWatchX = true, buffWatchY = true, buffCellIcon = true,
     buffCellIconPoint = true, [Data.BLESSINGS_KEY] = true }
 for _, buff in ipairs(Data.BUFFS) do BuffWatch.KEYS[buff.key] = true end
-for _, c in ipairs(Data.CLASSES) do BuffWatch.KEYS["blessing" .. c] = true end
+for _, key in ipairs(ns.Raid.BLESSING_KEYS) do BuffWatch.KEYS[key] = true end
 for key in pairs(BuffWatch.KEYS) do ns.RaidPanel.UNRELATED_KEYS[key] = true end
 
 ns.Listen("RAID_CONFIG_CHANGED", function(scope, key)

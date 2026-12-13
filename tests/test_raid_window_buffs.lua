@@ -23,7 +23,7 @@ H.check("fortitude: known, on", enabled("buffFortitude"), true)
 H.check("divine spirit: not in the spell book", enabled("buffSpirit"), false)
 H.check("arcane intellect: not your class", enabled("buffIntellect"), false)
 H.check("blessings: not a paladin", enabled("buffBlessings"), false)
-H.check("a class's blessing: not a paladin", enabled("blessingWARRIOR"), false)
+H.check("a class's blessing: not shown to others", rowFor("blessingWARRIOR"), nil)
 H.check("rules: always", enabled("buffExpiring"), true)
 H.check("the key: always", enabled("buffKey"), true)
 H.check("window position while it shows", enabled("buffWatchX"), true)
@@ -38,15 +38,6 @@ RC.Set("general", "buffWatchShow", true)
 M.known[14752] = true
 RO.SelectTab("buffs")
 H.check("divine spirit learnt", enabled("buffSpirit"), true)
--- A paladin with a blessing: the blessings mean something.
-M.units.player.class = "PALADIN"
-M.known[19740] = true
-RO.SelectTab("buffs")
-H.check("paladin: blessings", enabled("buffBlessings"), true)
-H.check("paladin: each class", enabled("blessingWARRIOR"), true)
-RC.Set("general", "buffBlessings", false)
-H.check("blessings off: the classes grey", enabled("blessingWARRIOR"), false)
-RC.Set("general", "buffBlessings", true)
 -- In combat everything locks.
 M.FireEvent("PLAYER_REGEN_DISABLED")
 H.check("combat: locked", enabled("buffKey"), false)

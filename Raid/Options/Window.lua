@@ -167,9 +167,12 @@ local function settingRow(parent, key, store)
     local panel, axis = ns.RaidPanel.ByPositionKey(key)
     if panel then row = positionRow(parent, def, opts, panel, axis) else row = ns.Options.Control(parent, def, opts) end
     row.key = key
+    -- A role's blessing reads as part of the class above it.
+    if ns.Raid.BLESSING_ROLE_KEYS[key] then row.indent = RaidOptions.ROLE_INDENT end
     return row
 end
 RaidOptions.SettingRow = settingRow
+RaidOptions.ROLE_INDENT = 28
 
 -- Pages -------------------------------------------------------------------------
 
@@ -180,7 +183,7 @@ local function restack(page)
     for _, row in ipairs(page.rows) do
         y = y + row.stackGap
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -y)
+        row:SetPoint("TOPLEFT", page, "TOPLEFT", row.indent or 0, -y)
         row:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -y)
         y = y + row:GetHeight()
     end
@@ -193,7 +196,7 @@ local function newStack(page)
     function stack.add(row, height)
         row.stackGap = (row.isSection and #stack.rows > 0) and SECTION_GAP or 0
         stack.y = stack.y + row.stackGap
-        row:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -stack.y)
+        row:SetPoint("TOPLEFT", page, "TOPLEFT", row.indent or 0, -stack.y)
         row:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -stack.y)
         row:SetHeight(height or row:GetHeight())
         stack.rows[#stack.rows + 1] = row
@@ -241,10 +244,12 @@ local function buildPage(page, tab)
         for _, row in ipairs({ fn(page) }) do stack.add(row) end
     end
     for _, section in ipairs(tab.sections) do
-        local header = Widgets.Header(page, Schema.SectionTitle(section.id), ns.Options.HeaderIcon(page, section.id))
-        header.isSection = true
-        stack.add(header)
-        for _, key in ipairs(section.keys) do stack.add(settingRow(page, key)) end
+        if not section.shown or section.shown() then
+            local header = Widgets.Header(page, Schema.SectionTitle(section.id), ns.Options.HeaderIcon(page, section.id))
+            header.isSection = true
+            stack.add(header)
+            for _, key in ipairs(section.keys) do stack.add(settingRow(page, key)) end
+        end
     end
     stack.finish()
 end
@@ -788,7 +793,7 @@ local function searchEntries()
         local tabTitle = Schema.TabTitle(tab.id)
         if tab.custom then list[#list + 1] = { title = tabTitle, path = part, tab = tab.id } end
         for _, section in ipairs(tab.sections) do
-            for _, key in ipairs(section.keys) do
+            for _, key in ipairs((not section.shown or section.shown()) and section.keys or {}) do
                 list[#list + 1] = { title = Schema.Label(key), hint = Schema.Hint(key),
                     path = part .. " > " .. tabTitle .. " > " .. Schema.SectionTitle(section.id), tab = tab.id,
                     key = key }

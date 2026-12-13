@@ -143,7 +143,9 @@ Schema.TABS = {
     -- for the end of combat and which buffs are offered.
     { id = "buffs", note = "buffs", sections = {
         { id = "buffsWatched", keys = buffKeys() },
-        { id = "blessings", keys = ns.Raid.BLESSING_KEYS },
+        -- Only a paladin blesses: no one else sees the section (shown).
+        { id = "blessings", keys = ns.Raid.BLESSING_KEYS,
+            shown = function() return ns.RaidBuffWatch.PlayerClass() == "PALADIN" end },
         { id = "buffRules", keys = { "buffExpiring", "buffGroupMin", "buffKey", "buffSolo" } },
         { id = "buffWindow", keys = { "buffWatchShow", "buffWatchOnlyMissing", "buffWatchX", "buffWatchY" } },
         { id = "buffCell", keys = { "buffCellIcon", "buffCellIconPoint" } },
@@ -224,11 +226,24 @@ local function className(key)
     return type(name) == "string" and name or class
 end
 
+-- A role's row under its class (Raid.BLESSING_ROLE_KEYS): named by the
+-- role, the class's own word first (a druid's "Cat"); its hint says how
+-- the role is told.
+local function roleWord(prefix, row)
+    return word(prefix, row.class .. "_" .. row.role) or word(prefix, row.role)
+end
+
 function Schema.Label(key)
+    local row = ns.Raid.BLESSING_ROLE_KEYS[key]
+    if row then return roleWord("RAID_BLESSING_ROLE_", row) or row.role end
     if ns.RaidSettings.Get(key) and SHARED[key] == "blessing" then return className(key) end
     return word("RAID_SETTING_", Schema.WordKey(key)) or key
 end
-function Schema.Hint(key) return word("RAID_HINT_", Schema.WordKey(key)) end
+function Schema.Hint(key)
+    local row = ns.Raid.BLESSING_ROLE_KEYS[key]
+    if row then return roleWord("RAID_BLESSING_ROLE_HINT_", row) end
+    return word("RAID_HINT_", Schema.WordKey(key))
+end
 function Schema.SectionTitle(id) return word("RAID_SECTION_", id) or id end
 function Schema.TabTitle(id) return word("RAID_TAB_", id) or id end
 function Schema.Note(id) return word("RAID_NOTE_", id) end

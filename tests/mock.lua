@@ -2328,6 +2328,7 @@ function M.Reset()
         [19740] = { name = "Blessing of Might", maxRange = 30 }, [19834] = { name = "Blessing of Might", maxRange = 30 },
         [25782] = { name = "Greater Blessing of Might", maxRange = 30 },
         [19742] = { name = "Blessing of Wisdom", maxRange = 30 }, [25894] = { name = "Greater Blessing of Wisdom", maxRange = 30 },
+        [15473] = { name = "Shadowform" }, [25780] = { name = "Righteous Fury" },
         [20217] = { name = "Blessing of Kings", maxRange = 30 }, [25898] = { name = "Greater Blessing of Kings", maxRange = 30 },
         -- Not in any class list: a user's own pick.
         [5019] = { name = "Shoot", maxRange = 30, harmful = true },
