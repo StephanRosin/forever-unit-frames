@@ -616,6 +616,8 @@ Settings.Define({ key = "auraTimeScale", code = "AS", scope = "inherit", type = 
 -- One short unit ("15m") instead of the client's own format ("15 min",
 -- "12:45"), which can be wider than the icon.
 Settings.Define({ key = "auraTimeShort", code = "AF", scope = "inherit", type = "bool", default = false })
+-- Its colour: white as the client's, gold reads better on bright icons (CurseForge).
+Settings.Define({ key = "auraTimeColor", code = "AQ", scope = "inherit", type = "color", default = { 1, 1, 1, 1 } })
 
 -- Auras. Buffs and debuffs are two groups with the same settings, each
 -- configured on its own. Codes: J + letter for buffs, D + letter for

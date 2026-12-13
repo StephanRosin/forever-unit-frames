@@ -63,7 +63,7 @@ Schema.GENERAL = {
     -- cell.
     { id = "auras", sections = {
         { id = "auraIcons", keys = { "auraBorder", "auraBorderSize", "auraTimeX", "auraTimeY", "auraTimeScale",
-            "auraTimeShort" } },
+            "auraTimeShort", "auraTimeColor" } },
         { id = "auraBlock", keys = { "auraBlockAccount" } },
     } },
     -- The bars as on a frame's Bars tab: health colours, textures, the
@@ -183,7 +183,7 @@ Schema.FRAME = {
     -- Buffs and debuffs: what shows first, then a block for your own.
     { id = "auras", sections = {
         { id = "auraIcons", keys = { "auraBorder", "auraBorderSize", "auraTimeX", "auraTimeY", "auraTimeScale",
-            "auraTimeShort" } },
+            "auraTimeShort", "auraTimeColor" } },
         { id = "buffs", keys = { "buffsEnabled", "hideBlizzardAuras", "cancelBuffs", "weaponEnchants", "weaponEnchantsSameRow", "buffsOnlyMine", "buffsHideTracking", "buffsHidePermanent", "buffsHideLonger", "buffsShowTime", "buffsAnchor", "buffsFramePoint",
             "buffsPoint", "buffsX", "buffsY", "buffsFreeX", "buffsFreeY", "buffsGrowth", "buffsRowGrowth", "buffsSize", "buffsSpacing", "buffsRowGap",
             "buffsPerRow", "buffsMax" },

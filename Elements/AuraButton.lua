@@ -166,6 +166,7 @@ local function shape(button, scope, size, showTime)
         ns.Texts.SetFont(numbers, font, timeSize, ns.Texts.CountdownFlags(outline))
         numbers:ClearAllPoints()
         numbers:SetPoint("CENTER", button, "CENTER", Config.Get(scope, "auraTimeX"), Config.Get(scope, "auraTimeY"))
+        numbers:SetTextColor(unpack(Config.Get(scope, "auraTimeColor")))
     end
     button.cooldown:SetHideCountdownNumbers(not showTime)
     formatTime(button, Config.Get(scope, "auraTimeShort") == true)
