@@ -1876,6 +1876,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les au
 L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Fenêtre d'options : bien plus de sections ont leur propre icône : barre de vie, améliorations et affaiblissements, boucliers, soins entrants, mana, sorts au clic, JcJ, marqueur d'élite, portée, totems, points de combo, etc."
 L.NEWS_0_86_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » en entrant sur un champ de bataille avec plusieurs panneaux de raid."
+L.NEWS_0_93_0_DEFICIT = "Textes : « Actuelle / max. (déficit) » affiche par ex. « 4359 / 5343 (984) », sans parenthèses quand la barre est pleine."
 L.NEWS_0_92_0_GROUP = "Textes : « Nom et groupe de raid » affiche le nom avec le groupe de raid, par ex. « Aria [3] »."
 L.NEWS_0_91_0_ROLES = "Buffs de raid (paladins) : une bénédiction par rôle sous chaque classe, par ex. Rois pour les tanks ours et Puissance pour les chats (options de raid, Buffs)."
 L.NEWS_0_90_0_SELFCAST = "Sorts au clic : les sorts sur la touche d'auto-incantation du jeu (Alt) touchent maintenant le cadre cliqué et plus vous."
