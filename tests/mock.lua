@@ -2699,6 +2699,14 @@ function M.Reset()
 
     -- Curves: Evaluate passes secrets through as secrets.
     _G.C_CurveUtil = {
+        EvaluateColorValueFromBoolean = function(value, ifTrue, ifFalse)
+            assert(type(M.Reveal(value)) == "boolean")
+            local alpha = M.Reveal(value) and ifTrue or ifFalse
+            if M.IsSecret(value) or M.IsSecret(ifTrue) or M.IsSecret(ifFalse) then
+                return M.Secret(M.Reveal(alpha))
+            end
+            return alpha
+        end,
         CreateCurve = function()
             local c = { points = {} }
             function c:SetType(t) self.type = t end

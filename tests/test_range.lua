@@ -115,12 +115,21 @@ do
     M.units.party1.inRange = true
     M.Tick(0.25)
     H.check("secret: back", b:GetAlpha(), 1)
-    -- A secret "checked": the range is unknown, full opacity.
+    -- Both flags secret: the client selects the opacity.
     M.rangeSecret = true
     M.units.party1.inRange = false
     ok = pcall(M.Tick, 0.25)
     H.check("secret checked: no error", ok, true)
-    H.check("secret checked: full", b:GetAlpha(), 1)
+    H.check("secret checked: faded", b:GetAlpha(), 0.5)
+    M.units.party1.rangeChecked = false
+    M.Tick(0.25)
+    H.check("secret unchecked: full", b:GetAlpha(), 1)
+    M.units.party1.rangeChecked = true
+    local choose = C_CurveUtil.EvaluateColorValueFromBoolean
+    C_CurveUtil.EvaluateColorValueFromBoolean = nil
+    M.Tick(0.25)
+    H.check("no secret selector: full", b:GetAlpha(), 1)
+    C_CurveUtil.EvaluateColorValueFromBoolean = choose
     M.rangeSecret = false
     M.SetCombat(false)
 

@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Range fading: party members (and their pets), the target, the focus and
+-- Range fading: raid and party members (and their pets), target, focus and
 -- the pet are drawn at a lower opacity while out of range.
 --
 -- Where the range comes from, first answer wins:
@@ -15,22 +15,18 @@ local _, ns = ...
 --      (SpellDocumentation.lua): true, false, or nil when the check is
 --      invalid. A spell the player does not know gives no answer.
 --    * Yards: UnitDistanceSquared when the client checked it (group
---      members), compared as a plain number; else an item probe
---      (C_Item.IsItemInRange, ITEMS below, the largest range at or below
---      the setting, friendly ones out of combat only); else, outside the
---      group, CheckInteractDistance at the threshold nearest the setting.
+--      members). For the standard 40 yards on friendly group members
+--      fall back to the client's group check, since item restrictions
+--      can make a nearby member look far away. Other thresholds use
+--      an item probe (friendly ones out of combat only), then outside
+--      the group CheckInteractDistance at the nearest threshold.
 --    Only a plain true or false counts; nil, a secret or an error goes on
 --    to the next source. A spell blocked by the client (ADDON_ACTION_
 --    BLOCKED / _FORBIDDEN naming IsSpellInRange) is not asked again this
 --    session.
--- 3. Group members out of sight (UnitIsVisible false): out of range.
---    Group members (party tokens, or a target or focus in the group):
---    UnitInRange, as Blizzard's raid frames (CompactUnitFrame_UpdateInRange:
---    out of range = checked and not in range). Both answers are documented
---    with SecretReturns. A secret "in range" goes untouched to
---    SetAlphaFromBoolean, which takes secret booleans from tainted code
---    (SimpleFrameAPIDocumentation.lua: AllowedWhenTainted); nothing is
---    compared. "Not checked", or a secret "checked", means unknown.
+-- 3. Group members: UnitInRange, as Blizzard's raid frames do. Both
+--    results can be secret. Let the client select the opacity in apply.
+--    Only without a checked answer does being out of sight count as far.
 -- 4. Everyone else (an enemy target, your pet): CheckInteractDistance(unit,
 --    4), the follow distance (about 28 yards). Not documented as secret or
 --    restricted; only a plain true or false counts. Units you cannot
@@ -80,11 +76,17 @@ local function groupToken(unit)
     return unit:match("^party%d$") ~= nil or unit:match("^partypet%d$") ~= nil or unit:match("^raid") ~= nil
 end
 
--- A plain or secret boolean ("in range"), or nil when unknown.
+-- Out of sight (e.g. in another zone) is a last resort, never a veto
+-- over a spell, measured distance or checked group range.
+local function outOfSight(unit)
+    return Secrets.Call(UnitIsVisible, unit) == false
+end
+
 local function groupRange(unit)
     local ok, inRange, checked = pcall(UnitInRange, unit)
-    if not ok or Secrets.IsSecret(checked) or checked ~= true then return nil end
-    return inRange
+    if ok and (Secrets.IsSecret(checked) or checked == true) then return inRange, checked end
+    if outOfSight(unit) then return false end
+    return nil
 end
 
 -- Set once CheckInteractDistance was refused or blocked.
@@ -418,10 +420,12 @@ local function itemRange(unit, reaction, yards)
 end
 
 -- Group members without a distance or item answer go on to UnitInRange.
+local GROUP_YARDS = 40
 local function yardsRange(unit, reaction, group)
     local yards = setting(YARDS[reaction], 30)
     local r = distanceRange(unit, yards)
     if r ~= nil then return r end
+    if group and reaction == "friendly" and yards == GROUP_YARDS then return nil end
     r = itemRange(unit, reaction, yards)
     if r ~= nil or group then return r end
     return interactRange(unit, interactFor(yards).index)
@@ -456,13 +460,11 @@ local function loadItems()
 end
 ns.On("PLAYER_LOGIN", function() ns.AfterCombat("rangeItems", loadItems) end)
 
--- A plain or secret boolean, or nil when unknown.
+-- A plain or secret boolean, or nil when unknown. UnitInRange also
+-- returns the checked flag, which can itself be secret.
 function Range.InRange(unit)
     if unit == "player" or Secrets.Bool(UnitIsUnit, unit, "player") then return true end
     local group = groupToken(unit) or Secrets.Bool(UnitInParty, unit) == true
-    -- Out of sight (another zone, ~100 yards): no spell, distance or
-    -- UnitInRange answers, which read as unknown (CurseForge).
-    if group and Secrets.Call(UnitIsVisible, unit) == false then return false end
     local reaction = reactionOf(unit)
     if reaction then
         local how, r = method(reaction), nil
@@ -507,13 +509,22 @@ local function setFromBoolean(region, inRange, full, out)
 end
 
 -- Opacity from a plain or secret boolean; nil is full opacity.
-local function apply(frame, inRange)
+local function apply(frame, inRange, checked)
     local full = Range.FullAlpha(frame)
     if type(inRange) == "nil" then
         Range.SetAlpha(frame, full)
         return
     end
     local out = full * outAlpha(frame)
+    if Secrets.IsSecret(checked) then
+        -- CompactUnitFrame fades only when checked AND out of range.
+        -- Neither flag nor the intermediate alpha can be tested in Lua.
+        local unknown = outOfSight(frame.unit) and out or full
+        local choose = C_CurveUtil and C_CurveUtil.EvaluateColorValueFromBoolean
+        if not choose then return Range.SetAlpha(frame, unknown) end
+        local measured = choose(inRange, full, out)
+        return Range.SetAlpha(frame, choose(checked, measured, unknown))
+    end
     if setFromBoolean(frame, inRange, full, out) then
         if frame.portrait3D then setFromBoolean(frame.portrait3D, inRange, full, out) end
         return
