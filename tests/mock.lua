@@ -2040,6 +2040,11 @@ function M.Reset()
         local text = whole == 0 and "" or ("%d"):format(whole)
         if M.IsSecret(n) then return M.Secret(text) end
         return text
+    end, WrapString = function(infix, prefix, suffix)
+        local v = M.Reveal(infix)
+        local text = v == "" and "" or (prefix or "") .. v .. (suffix or "")
+        if M.IsSecret(infix) then return M.Secret(text) end
+        return text
     end }
     _G.UnitPowerMissing = function(unit) local d = u(unit); return d and d.powerMissing or 0 end
     -- Shields and heals (UnitDocumentation.lua): the total absorb is never

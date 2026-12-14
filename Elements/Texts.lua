@@ -226,6 +226,12 @@ local function sampleHealth(frame)
     return { current = current, max = max, missing = max - current, percent = share * 100 }
 end
 
+-- " (984)" after "current / max" (GitHub #10), nothing at full: the
+-- client drops the brackets of an empty text, so a secret number works.
+local function deficitSuffix(missing)
+    return C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(missing), " (", ")")
+end
+
 -- The value tags drawn from sample numbers.
 local function applySample(fs, tag, sample, compact)
     if tag == "CURRENT" then
@@ -233,13 +239,16 @@ local function applySample(fs, tag, sample, compact)
     elseif tag == "CURRENT_MAX" then
         fs:SetFormattedText(compact and "%s/%s" or "%s / %s", Secrets.Abbreviate(sample.current),
             Secrets.Abbreviate(sample.max))
+    elseif tag == "CURRENT_MAX_DEFICIT" then
+        fs:SetFormattedText(compact and "%s/%s%s" or "%s / %s%s", Secrets.Abbreviate(sample.current),
+            Secrets.Abbreviate(sample.max), deficitSuffix(sample.missing))
     elseif tag == "PERCENT" then
         fs:SetFormattedText("%.0f%%", sample.percent)
     else
         fs:SetText(C_StringUtil.TruncateWhenZero(sample.missing))
     end
 end
-local SAMPLE_TAGS = { CURRENT = true, CURRENT_MAX = true, PERCENT = true, DEFICIT = true }
+local SAMPLE_TAGS = { CURRENT = true, CURRENT_MAX = true, PERCENT = true, DEFICIT = true, CURRENT_MAX_DEFICIT = true }
 -- Value tags that name their bar, whatever row they are on: the tag they
 -- stand for and its kind.
 local OWN_KIND = { POWER_CURRENT_MAX = { tag = "CURRENT_MAX", kind = "power" } }
@@ -293,6 +302,10 @@ function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
     elseif tag == "CURRENT_MAX" then
         fs:SetFormattedText(opts.compact and "%s/%s" or "%s / %s", Secrets.Abbreviate(current(unit, kind)),
             Secrets.Abbreviate(maximum(unit, kind)))
+    elseif tag == "CURRENT_MAX_DEFICIT" then
+        local missing = kind == "health" and UnitHealthMissing(unit) or UnitPowerMissing(unit)
+        fs:SetFormattedText(opts.compact and "%s/%s%s" or "%s / %s%s", Secrets.Abbreviate(current(unit, kind)),
+            Secrets.Abbreviate(maximum(unit, kind)), deficitSuffix(missing))
     elseif tag == "PERCENT" then
         local pct
         if kind == "health" then

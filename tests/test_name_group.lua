@@ -4,7 +4,7 @@ local M = H.M
 local ns = H.LoadAddon()
 local S = ns.Settings
 
-H.check("appended (stored by index)", S.TEXT_TAGS[#S.TEXT_TAGS], "NAME_GROUP")
+H.check("appended (stored by index)", S.TEXT_TAGS[12], "NAME_GROUP")
 H.check("label", ns.L.ENUM_NAME_GROUP, "Name and raid group")
 H.checkTrue("counts as a name", ns.Texts.NAME_TAGS.NAME_GROUP)
 

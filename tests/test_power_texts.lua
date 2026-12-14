@@ -37,6 +37,21 @@ ns.Config.Set("player", "textHealthRight", "DEFICIT")
 H.checkTrue("deficit: secret in, secret text out", M.IsSecret(t.healthRight._text))
 H.check("deficit: the client's whole number", M.Reveal(t.healthRight._text), "100")
 
+-- Current / max (deficit), GitHub #10: the bracket comes from the client,
+-- empty at full, so secret numbers pass untouched.
+M.units.player.powerMissing = M.Secret(984)
+ns.Config.Set("player", "textPowerLeft", "CURRENT_MAX_DEFICIT")
+H.check("cmd: format", t.powerLeft._fmt, "%s / %s%s")
+H.check("cmd: current passes secret", t.powerLeft._args[1], M.units.player.power)
+H.checkTrue("cmd: deficit secret", M.IsSecret(t.powerLeft._args[3]))
+H.check("cmd: deficit in brackets", M.Reveal(t.powerLeft._args[3]), " (984)")
+M.units.player.powerMissing = M.Secret(0)
+M.FireEvent("UNIT_POWER_FREQUENT", "player")
+H.check("cmd: full, no brackets", M.Reveal(t.powerLeft._args[3]), "")
+ns.Config.Set("player", "textHealthRight", "CURRENT_MAX_DEFICIT")
+H.check("cmd: on the health bar, health's deficit", M.Reveal(t.healthRight._args[3]), " (100)")
+H.check("label", ns.L.ENUM_CURRENT_MAX_DEFICIT, "Current / max (deficit)")
+
 -- Level ?? for unknown (-1) level
 M.units.target = { name = "Boss", level = -1, health = 1, healthMax = 1 }
 M.FireEvent("PLAYER_TARGET_CHANGED")
