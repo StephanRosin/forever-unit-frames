@@ -79,13 +79,14 @@ Where the marker (Marker style) sits: **Automatic** is its usual place, on the p
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
 <tr><td><b>Elite / rare marker</b></td><td>On the portrait, else above the frame</td><td>On, Off</td><td>On</td><td>Target, Target of Target, Focus, Boss</td></tr>
-<tr><td><b>Elite / rare style</b></td><td>Border: gold for elites, silver for rares</td><td>Marker, Border</td><td>Marker</td><td>Target, Target of Target, Focus, Boss</td></tr>
+<tr><td><b>Elite / rare style</b></td><td>Border: gold elite, silver rare; Text: the word</td><td>Marker, Border, Text</td><td>Marker</td><td>Target, Target of Target, Focus, Boss</td></tr>
 <tr><td><b>Elite border thickness</b></td><td></td><td>1 – 6</td><td>Target: 4; Target of Target, Focus, Boss: 2</td><td>Target, Target of Target, Focus, Boss</td></tr>
 <tr><td><b>Marker: point on the frame</b></td><td>Automatic: on the portrait, else above the frame</td><td>Automatic, Top left, Top, Top right, Left, Center, Right, Bottom left, Bottom, Bottom right</td><td>Automatic</td><td>Target, Target of Target, Focus, Boss</td></tr>
 <tr><td><b>Marker: its own point</b></td><td></td><td>Any of the 9 points (corners, edges, center)</td><td>Center</td><td>Target, Target of Target, Focus, Boss</td></tr>
-<tr><td><b>Marker: offset X</b></td><td>Marker style; with Automatic, moves it from there</td><td>-200 – 200</td><td>0</td><td>Target, Target of Target, Focus, Boss</td></tr>
-<tr><td><b>Marker: offset Y</b></td><td>Marker style; with Automatic, moves it from there</td><td>-200 – 200</td><td>0</td><td>Target, Target of Target, Focus, Boss</td></tr>
+<tr><td><b>Marker: offset X</b></td><td>Marker or Text; with Automatic, moves it from there</td><td>-200 – 200</td><td>0</td><td>Target, Target of Target, Focus, Boss</td></tr>
+<tr><td><b>Marker: offset Y</b></td><td>Marker or Text; with Automatic, moves it from there</td><td>-200 – 200</td><td>0</td><td>Target, Target of Target, Focus, Boss</td></tr>
 <tr><td><b>Marker: size</b></td><td>Badge, or the word's font size; Auto: as always</td><td>8 – 64 (0: Auto)</td><td>Target: 49; Target of Target, Focus, Boss: Auto</td><td>Target, Target of Target, Focus, Boss</td></tr>
+<tr><td><b>Text: size</b></td><td>Text style: font size; Auto: a little below the frame's</td><td>8 – 64 (0: Auto)</td><td>Auto</td><td>Target, Target of Target, Focus, Boss</td></tr>
 </tbody>
 </table>
 

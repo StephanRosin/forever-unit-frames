@@ -323,18 +323,19 @@ Settings.Define({ key = "portraitAuraDefensive", code = "QK", scope = "frame", o
 -- your party (players are never elite).
 Settings.Define({ key = "eliteMarker", code = "EM", scope = "frame",
     only = { target = true, targettarget = true, targettargettarget = true, focustarget = true, pettarget = true, focus = true, boss = true }, type = "bool", default = true })
--- How: the marker (badge on the portrait, or a word), or a thin ring
--- around the frame, gold for elites and bosses, silver for rares.
+-- How: the marker (badge on the portrait, or a word without one), a thin
+-- ring around the frame, gold for elites and bosses, silver for rares, or
+-- always the word. Stored by index: append only.
 -- Grey health bar while a creature is tapped by someone else (you get
 -- no experience or loot from it), as Blizzard's target frame shows it.
 Settings.Define({ key = "tapDenied", code = "TD", scope = "frame",
     only = { target = true, targettarget = true, targettargettarget = true, focustarget = true, pettarget = true, focus = true, boss = true }, type = "bool", default = true })
 Settings.Define({ key = "eliteMarkerStyle", code = "EZ", scope = "frame",
-    only = { target = true, targettarget = true, targettargettarget = true, focustarget = true, pettarget = true, focus = true, boss = true }, type = "enum", values = { "MARKER", "BORDER" },
+    only = { target = true, targettarget = true, targettargettarget = true, focustarget = true, pettarget = true, focus = true, boss = true }, type = "enum", values = { "MARKER", "BORDER", "TEXT" },
     default = "MARKER" })
 Settings.Define({ key = "eliteBorderSize", code = "EU", scope = "frame",
     only = { target = true, targettarget = true, targettargettarget = true, focustarget = true, pettarget = true, focus = true, boss = true }, type = "int", min = 1, max = 6, default = 2 })
--- Where the marker (MARKER style) sits: AUTO, the default, is the place it
+-- Where the marker (MARKER and TEXT style) sits: AUTO, the default, is the place it
 -- always had (Elements/Classification.lua); X and Y then move it from
 -- there. A point on the frame instead puts the marker's own point there.
 -- Stored by index: append only.
@@ -352,6 +353,10 @@ Settings.Define({ key = "eliteMarkerY", code = "MY", scope = "frame", only = ELI
 -- Its size: the badge's, or the word's font size. 0, Automatic, is the
 -- size it always had (Elements/Classification.lua).
 Settings.Define({ key = "eliteMarkerSize", code = "MZ", scope = "frame", only = ELITE, type = "int", min = 0, lowest = 8,
+    max = 64, default = 0, zeroText = "AUTO" })
+-- The word's font size in the TEXT style, apart from the badge's: the
+-- shipped profile's badge is 49. 0, Automatic: a little below the frame's.
+Settings.Define({ key = "eliteTextSize", code = "ET", scope = "frame", only = ELITE, type = "int", min = 0, lowest = 8,
     max = 64, default = 0, zeroText = "AUTO" })
 -- Damage and heal numbers inside the frame (Blizzard shows them on the
 -- player and pet frames).

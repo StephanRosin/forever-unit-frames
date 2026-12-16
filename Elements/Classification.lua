@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- Elite / rare / boss marker. With a portrait: Blizzard's nameplate badge
--- on the portrait's outer top corner. Without: a short word above the
--- frame's top right corner. UnitClassification is not documented as
+-- on the portrait's outer top corner. Without, or with the style TEXT: a
+-- short word above the frame's top right corner. UnitClassification is not documented as
 -- secret; it is still only compared when it is a plain string.
 --
 -- The class badge (Elements/Texts.lua) also sits on the top right corner,
@@ -233,11 +233,13 @@ function Classification.FontSize(scope)
     return math.max(Config.Get(scope, "fontSize") - 2, 6)
 end
 
--- The sizes in use: the marker's own (eliteMarkerSize), or with 0
+-- The sizes in use: the marker's own (eliteMarkerSize; the TEXT style's
+-- word has eliteTextSize), or with 0
 -- (Automatic) the ones it always had: the word's font above, the badge
 -- 45 % of the frame's height, at least 10.
 function Classification.TextSize(scope)
-    local size = Config.Get(scope, "eliteMarkerSize")
+    local size = Config.Get(scope, Config.Get(scope, "eliteMarkerStyle") == "TEXT" and "eliteTextSize"
+        or "eliteMarkerSize")
     if size > 0 then return size end
     return Classification.FontSize(scope)
 end
@@ -269,7 +271,7 @@ function Classification.Style(frame)
         frame.eliteMode = nil
     elseif Config.Get(scope, "eliteMarkerStyle") == "BORDER" then
         frame.eliteMode = "BORDER"
-    elseif Config.Get(scope, "portraitMode") == "OFF" then
+    elseif Config.Get(scope, "eliteMarkerStyle") == "TEXT" or Config.Get(scope, "portraitMode") == "OFF" then
         frame.eliteMode = "TEXT"
     else
         frame.eliteMode = "ICON"
