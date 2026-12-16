@@ -190,10 +190,44 @@ function Debug.Threat()
     ns.Print("bar: " .. (bar and ("shown=" .. yesNo(bar.IsShown, bar) .. " visible=" .. yesNo(bar.IsVisible, bar)) or "none"))
 end
 
+-- One live sample through the same path as the frames. Never print a unit
+-- name, a protected flag or the contents of a user's custom spell field.
+function Debug.Range(unit)
+    if not unit or unit == "" then unit = "target" end
+    local raid = tonumber(unit:match("^raid([1-9]%d?)$"))
+    if not (unit == "target" or unit == "focus" or unit == "mouseover" or unit == "pet"
+        or unit:match("^party[1-4]$") or (raid and raid <= 40) or unit:match("^boss[1-5]$")) then
+        ns.Print("/fuf rangedebug [target|focus|mouseover|pet|party1-4|raid1-40|boss1-5]")
+        return
+    end
+    if not UnitExists(unit) then return ns.Print("rangedebug: no " .. unit) end
+    local result, checked, source, id = ns.Range.InRange(unit)
+    ns.Print(("rangedebug: %s combat=%s source=%s spell=%s inRange=%s checked=%s"):format(
+        unit, yesNo(InCombatLockdown), source, show(id), show(result), show(checked)))
+    for _, reaction in ipairs({ "Friendly", "Hostile" }) do
+        local mode = ns.Config.Get("general", "range" .. reaction .. "Mode")
+        local spell = ns.Range.Spells(reaction:lower())[1]
+        local yards = ns.Config.Get("general", "range" .. reaction .. "Yards")
+        ns.Print(("%s: mode=%s yards=%d candidate=%s max=%s"):format(reaction, mode, yards,
+            spell and spell.id or "none", spell and spell.maxRange or "?"))
+    end
+    ns.Units.ForEachFrame(function(frame)
+        if frame.unit == unit and frame:IsShown() then
+            ns.Print(("%s: rangeFade=%s rangeAlpha=%s"):format(frame.key,
+                show(ns.Config.Get(frame.key, "rangeFade")), show(ns.Config.Get(frame.key, "rangeAlpha"))))
+        end
+    end)
+end
+
 -- Hooked in front of the regular /fuf handler so this file can go again
 -- without touching the command code.
 local handler = SlashCmdList.FOREVERUNITFRAMES
 SlashCmdList.FOREVERUNITFRAMES = function(msg)
+    local unit = type(msg) == "string" and msg:lower():match("^%s*rangedebug%f[%W]%s*(%w*)%s*$")
+    if unit then
+        Debug.Range(unit)
+        return
+    end
     if type(msg) == "string" and msg:lower():match("^%s*auradebug%s*$") then
         Debug.Auras()
         return

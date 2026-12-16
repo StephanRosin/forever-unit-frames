@@ -181,6 +181,93 @@ do
     M.SetCombat(false)
 end
 
+-- A group check at 40 yards cannot establish that a 30-yard spell reaches.
+do
+    local ns = boot("MAGE", { 1459 })
+    local C = ns.Config
+    C.Set("general", "rangeFriendlyMode", "SPELL")
+    C.Set("general", "rangeFriendlySpell", "1459")
+    local member = { name = "Ann", friend = true, health = 5, healthMax = 10, distance = 35, inRange = true }
+    M.units.party1 = member
+    local spellCheck = C_Spell.IsSpellInRange
+    C_Spell.IsSpellInRange = function() return nil end
+    M.SetGroup({ "party1" })
+    local b = ns.Party.buttons[1]
+    H.check("spell unavailable: 35 yards exceeds 30", b:GetAlpha(), 0.5)
+    member.distance = 30
+    M.Tick(0.25)
+    H.check("spell unavailable: exact boundary", b:GetAlpha(), 1)
+    member.distance, member.distanceChecked = 35, false
+    M.Tick(0.25)
+    H.check("unchecked distance: use group check", b:GetAlpha(), 1)
+    member.distanceChecked, M.distanceSecret = true, true
+    M.Tick(0.25)
+    H.check("secret distance: use group check", b:GetAlpha(), 1)
+    M.distanceSecret = false
+    C_Spell.IsSpellInRange = function() return true end
+    M.Tick(0.25)
+    H.check("direct answer beats nominal distance", b:GetAlpha(), 1)
+    C_Spell.IsSpellInRange = spellCheck
+    C.Set("general", "rangeFriendlyMode", "YARDS")
+    H.check("yards: no claim that a saved spell is active", ns.Range.SpellHint("friendly"), ns.L.RANGE_SPELL_INACTIVE)
+    M.Tick(0.25)
+    H.check("yards still use the configured 40", b:GetAlpha(), 1)
+end
+
+-- Some spell IDs give no answer, even though the learned slot can measure.
+do
+    local ns = boot("MAGE", { 1459 })
+    local calls = 0
+    C_SpellBook.FindSpellBookSlotForSpell = function(id) if id == 1459 then return 7, 0 end end
+    C_SpellBook.IsSpellBookItemInRange = function(slot, bank, unit)
+        assert(slot == 7 and bank == 0 and unit == "party1")
+        calls = calls + 1
+        return false
+    end
+    C_Spell.IsSpellInRange = function() return nil end
+    ns.Range.Invalidate()
+    M.units.party1 = { friend = true, inRange = true }
+    H.check("spell book: a negative answer beats group range", ns.Range.InRange("party1"), false)
+    H.check("spell book: asked once", calls, 1)
+    C_Spell.IsSpellInRange = function() return true end
+    H.check("spell book: explicit spell answer wins", ns.Range.InRange("party1"), true)
+    C_Spell.IsSpellInRange = function() return M.Secret(false) end
+    H.check("spell book: secret answer uses group fallback", ns.Range.InRange("party1"), true)
+    C_Spell.IsSpellInRange = function() error("refused") end
+    H.check("spell book: error uses group fallback", ns.Range.InRange("party1"), true)
+    M.FireEvent("ADDON_ACTION_BLOCKED", "ForeverUnitFrames", "C_SpellBook.IsSpellBookItemInRange()")
+    C_Spell.IsSpellInRange = function() return nil end
+    H.check("spell book: blocked uses group fallback", ns.Range.InRange("party1"), true)
+    H.check("spell book: never retried after a refusal or block", calls, 1)
+end
+
+-- The diagnostic takes one sample and prints no character names or secret values.
+do
+    local ns = boot("PRIEST", { 2050 })
+    M.units.target = { name = "Sample", friend = true, distance = 45 }
+    M.units.raid2 = { name = "Sample", friend = true, inRange = false }
+    local function debugRange(command)
+        M.chat = {}
+        SlashCmdList.FOREVERUNITFRAMES(command)
+        return table.concat(M.chat, " ")
+    end
+    H.checkTrue("range debug defaults to target", debugRange("rangedebug"):find("source=spell spell=2050 inRange=false", 1, true))
+    M.rangeSecret = true
+    local out = debugRange("rangedebug raid2")
+    H.checkTrue("range debug reports protected group flags", out:find("source=group spell=nil inRange=secret checked=secret", 1, true))
+    H.check("range debug omits names", out:find("Sample", 1, true), nil)
+    H.checkTrue("range debug: missing focus", debugRange("rangedebug focus"):find("no focus", 1, true))
+end
+
+-- A raid member targeted outside the player's subgroup may have no party flag.
+do
+    local ns = boot("PRIEST", { 2050 })
+    M.combat = true
+    H.check("raid target: checked group fallback in combat", target(ns, {
+        friend = true, raidIndex = 9, inRange = false, rangeChecked = true }), 0.5)
+    M.SetCombat(false)
+end
+
 -- Classes without a friendly spell keep UnitInRange and never ask a spell.
 do
     local ns = boot("WARRIOR", { 78 })
@@ -239,6 +326,8 @@ do
     M.known[5019] = true
     ns.Config.Set("general", "rangeFriendlySpell", "Shoot")
     H.check("harmful spell as friendly: no answer", target(ns, { friend = true, distance = 45, near = true }), 1)
+    H.check("wrong reaction: no distance estimate", target(ns, {
+        friend = true, distance = 45, distanceChecked = true, inRange = true, inParty = true }), 1)
 end
 do
     local ns = boot("WARRIOR", { 2061 })
@@ -263,6 +352,9 @@ do
     M.units.target.distance, M.units.target.near = 5, "nil"
     M.Tick(0.25)
     H.check("dead zone, no follow distance: full", ns.Frames.target:GetAlpha(), 1)
+    ns.Config.Set("general", "rangeHostileMode", "SPELL")
+    M.Tick(0.25)
+    H.check("explicit spell mode: dead zone is out of range", ns.Frames.target:GetAlpha(), 0.5)
     M.units.pet = { name = "Wolf", health = 5, healthMax = 10, inParty = true, inRange = true, friend = true,
         distance = 25 }
     M.FireEvent("UNIT_PET", "player")
@@ -271,6 +363,18 @@ do
         inRange = true }
     M.SetGroup({ "party1" })
     H.check("party: not by mend pet", ns.Party.buttons[1]:GetAlpha(), 1)
+end
+
+-- A deliberate spell choice measures cast range, even inside follow distance.
+do
+    local ns = boot("WARRIOR", { 100 })
+    M.spells[100] = { name = "Charge", minRange = 8, maxRange = 25, harmful = true }
+    ns.Config.Set("general", "rangeHostileSpell", "100")
+    H.check("custom spell: 26 is too far despite follow distance", target(ns, { hostile = true, distance = 26 }), 0.5)
+    H.check("custom spell: below minimum", target(ns, { hostile = true, distance = 5 }), 0.5)
+    H.check("custom spell: just inside", target(ns, { hostile = true, distance = 25 }), 1)
+    ns.Config.Set("general", "rangeHostileMode", "SPELL")
+    H.check("spell mode: no interaction check needed", target(ns, { hostile = true, distance = 27, near = "nil" }), 0.5)
 end
 
 -- Without C_SpellBook: the old IsPlayerSpell global.

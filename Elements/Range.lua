@@ -13,7 +13,9 @@ local _, ns = ...
 --      picks (CLASS_SPELLS below); rangeFriendlySpell / rangeHostileSpell
 --      replace them by name or ID. Documented without SecretReturns
 --      (SpellDocumentation.lua): true, false, or nil when the check is
---      invalid. A spell the player does not know gives no answer.
+--      invalid. On nil, try the learned spell's book slot. Without a
+--      spell answer, compare a checked distance with that spell's range
+--      before falling back to the coarser group check.
 --    * Yards: UnitDistanceSquared when the client checked it (group
 --      members). For the standard 40 yards on friendly group members
 --      fall back to the client's group check, since item restrictions
@@ -84,9 +86,9 @@ end
 
 local function groupRange(unit)
     local ok, inRange, checked = pcall(UnitInRange, unit)
-    if ok and (Secrets.IsSecret(checked) or checked == true) then return inRange, checked end
-    if outOfSight(unit) then return false end
-    return nil
+    if ok and (Secrets.IsSecret(checked) or checked == true) then return inRange, checked, "group" end
+    if outOfSight(unit) then return false, nil, "visibility" end
+    return nil, nil, "unknown"
 end
 
 -- Set once CheckInteractDistance was refused or blocked.
@@ -126,6 +128,7 @@ end
 -- yards would fade every enemy not in melee), Charge (8 to 25 yards, so
 -- false up close) and Throw (needs a thrown weapon, and reaches barely
 -- further than the follow distance).
+local AUTO_SHOT = 75
 Range.CLASS_SPELLS = {
     PRIEST = {
         friendly = {
@@ -159,12 +162,13 @@ Range.CLASS_SPELLS = {
     },
     HUNTER = {
         friendly = { { 136, 3111, 3661, 3662, 13542, 13543, 13544, petOnly = true } },        -- Mend Pet, pet only
-        hostile = { { 75 } },                                                                 -- Auto Shot, 8-35 yd
+        hostile = { { AUTO_SHOT } },                                                          -- Auto Shot, 8-35 yd
     },
     ROGUE = { friendly = {}, hostile = {} },
     WARRIOR = { friendly = {}, hostile = {} },
 }
 
+local MODE = { friendly = "rangeFriendlyMode", hostile = "rangeHostileMode" }
 local OVERRIDE = { friendly = "rangeFriendlySpell", hostile = "rangeHostileSpell" }
 
 local function playerClass()
@@ -218,11 +222,23 @@ local function familySpell(family)
     return knownSpell(family[1])
 end
 
-local function describe(id, petOnly)
+local function describe(id, reaction, petOnly)
     local info = spellInfo(id)
     local minRange = info and Secrets.Number(info.minRange) or 0
     local name = info and not Secrets.IsSecret(info.name) and info.name or tostring(id)
-    return { id = id, name = name, minRange = minRange, petOnly = petOnly == true }
+    local maxRange = info and Secrets.Number(info.maxRange)
+    local valid = C_Spell and C_Spell[reaction == "friendly" and "IsSpellHelpful" or "IsSpellHarmful"]
+    -- A rejected spell for the wrong reaction cannot supply a distance limit.
+    if valid and Secrets.Call(valid, id) == false then maxRange = nil end
+    local spell = { id = id, name = name, minRange = minRange, maxRange = maxRange, petOnly = petOnly == true }
+    local book = C_SpellBook
+    if book and book.FindSpellBookSlotForSpell and book.IsSpellBookItemInRange then
+        local ok, slot, bank = pcall(book.FindSpellBookSlotForSpell, id)
+        if ok and Secrets.Number(slot) and slot > 0 and Secrets.Number(bank) then
+            spell.slot, spell.bank = slot, bank
+        end
+    end
+    return spell
 end
 
 -- The user's spell for a reaction; "" is the class's own.
@@ -235,12 +251,12 @@ local function resolve(reaction)
     local text = override(reaction)
     if text ~= "" then
         local id = knownSpell(tonumber(text:match("^%d+$") or "") or text)
-        return { spells = id and { describe(id) } or {}, custom = true }
+        return { spells = id and { describe(id, reaction) } or {}, custom = true }
     end
     local spells = {}
     for _, family in ipairs(classFamilies(reaction)) do
         local id = familySpell(family)
-        if id then spells[#spells + 1] = describe(id, family.petOnly) end
+        if id then spells[#spells + 1] = describe(id, reaction, family.petOnly) end
     end
     return { spells = spells }
 end
@@ -261,13 +277,15 @@ local function resolved(reaction)
     return r
 end
 
--- The spells asked for a reaction: { id, name, minRange, petOnly } each.
+-- The resolved spells for a reaction, in order of preference.
 function Range.Spells(reaction)
     return resolved(reaction).spells
 end
 
 -- The options hint under a spell field.
 function Range.SpellHint(reaction)
+    local mode = Config.Profile() and Config.Get("general", MODE[reaction])
+    if mode == "YARDS" or mode == "OFF" then return L.RANGE_SPELL_INACTIVE end
     local r = resolved(reaction)
     local names = {}
     for _, spell in ipairs(r.spells) do names[#names + 1] = spell.name end
@@ -279,8 +297,8 @@ function Range.SpellHint(reaction)
     return L.RANGE_SPELL_AUTO:format(table.concat(names, ", "))
 end
 
--- Set once IsSpellInRange was blocked.
-local spellBroken = false
+-- Each range API can be blocked independently for the session.
+local spellBroken, bookBroken = false, false
 
 local function isPet(unit)
     return unit == "pet" or Secrets.Bool(UnitIsUnit, unit, "pet") == true
@@ -292,24 +310,56 @@ local function reactionOf(unit)
     return nil
 end
 
--- A plain boolean, or nil when no spell answers.
+-- The exact distance: plain numbers only, as checked by the client.
+local function distanceRange(unit, yards, minimum)
+    if not UnitDistanceSquared then return nil end
+    local ok, squared, checked = pcall(UnitDistanceSquared, unit)
+    if not ok or Secrets.IsSecret(checked) or checked ~= true then return nil end
+    squared = Secrets.Number(squared)
+    if not squared then return nil end
+    return squared <= yards * yards and (not minimum or squared >= minimum * minimum)
+end
+
+-- Only a missing answer merits another lookup. Never retry a refused call
+-- through the spell book, or inspect a protected result.
+local function querySpell(spell, unit)
+    local ok, answer = pcall(C_Spell.IsSpellInRange, spell.id, unit)
+    if not ok or Secrets.IsSecret(answer) then return nil end
+    if type(answer) == "boolean" then return answer, "spell" end
+    if spell.slot and not spellBroken and not bookBroken and C_SpellBook then
+        ok, answer = pcall(C_SpellBook.IsSpellBookItemInRange, spell.slot, spell.bank, unit)
+        if not ok or Secrets.IsSecret(answer) then return nil end
+        if type(answer) == "boolean" then return answer, "spellbook" end
+    end
+    return nil, "missing"
+end
+
 local function spellRange(unit, reaction)
     if spellBroken or not (C_Spell and C_Spell.IsSpellInRange) then return nil end
-    for _, spell in ipairs(Range.Spells(reaction)) do
+    local choice = resolved(reaction)
+    local fallback, minimum
+    for _, spell in ipairs(choice.spells) do
         if not spell.petOnly or isPet(unit) then
-            local ok, inRange = pcall(C_Spell.IsSpellInRange, spell.id, unit)
-            if ok and not Secrets.IsSecret(inRange) and type(inRange) == "boolean" then
-                -- Closer than a spell's minimum range reads as out of
-                -- range: within the follow distance it is near.
-                if inRange == false and spell.minRange > 0 then
-                    local near = interactRange(unit)
-                    if near ~= false then return near end
+            local answer, source = querySpell(spell, unit)
+            -- Only automatic Auto Shot treats the hunter's dead zone as near.
+            -- An explicit spell must keep a negative answer, even within 28 yd.
+            local ignoreMinimum = spell.id == AUTO_SHOT and spell.minRange > 0 and not choice.custom
+                and Config.Get("general", MODE[reaction]) == "AUTO"
+            if answer ~= nil then
+                if not answer and ignoreMinimum then
+                    return interactRange(unit), "minimum", spell.id
                 end
-                return inRange
+                return answer, source, spell.id
+            end
+            if not fallback and source == "missing" and spell.maxRange and spell.maxRange > 0 then
+                fallback = spell
+                minimum = ignoreMinimum and 0 or spell.minRange
             end
         end
     end
-    return nil
+    if fallback then
+        return distanceRange(unit, fallback.maxRange, minimum), "spell-distance", fallback.id
+    end
 end
 
 -- Yards ---------------------------------------------------------------------------
@@ -341,7 +391,6 @@ Range.ITEMS = {
 -- CheckInteractDistance's indexes by their yards, the last resort.
 Range.INTERACT_YARDS = { { yards = 10, index = 3 }, { yards = 11, index = 2 }, { yards = 28, index = 4 } }
 
-local MODE = { friendly = "rangeFriendlyMode", hostile = "rangeHostileMode" }
 local YARDS = { friendly = "rangeFriendlyYards", hostile = "rangeHostileYards" }
 
 local function setting(key, fallback)
@@ -393,16 +442,6 @@ local function interactFor(yards)
     return best
 end
 
--- The exact distance: plain numbers only, as checked by the client.
-local function distanceRange(unit, yards)
-    if not UnitDistanceSquared then return nil end
-    local ok, squared, checked = pcall(UnitDistanceSquared, unit)
-    if not ok or Secrets.IsSecret(checked) or checked ~= true then return nil end
-    squared = Secrets.Number(squared)
-    if not squared then return nil end
-    return squared <= yards * yards
-end
-
 local function itemInRange()
     return (C_Item and C_Item.IsItemInRange) or IsItemInRange
 end
@@ -424,11 +463,11 @@ local GROUP_YARDS = 40
 local function yardsRange(unit, reaction, group)
     local yards = setting(YARDS[reaction], 30)
     local r = distanceRange(unit, yards)
-    if r ~= nil then return r end
+    if r ~= nil then return r, "distance" end
     if group and reaction == "friendly" and yards == GROUP_YARDS then return nil end
     r = itemRange(unit, reaction, yards)
-    if r ~= nil or group then return r end
-    return interactRange(unit, interactFor(yards).index)
+    if r ~= nil or group then return r, "item" end
+    return interactRange(unit, interactFor(yards).index), "interact"
 end
 
 -- The options hint under a mode: what measures, for units outside the
@@ -462,24 +501,29 @@ ns.On("PLAYER_LOGIN", function() ns.AfterCombat("rangeItems", loadItems) end)
 
 -- A plain or secret boolean, or nil when unknown. UnitInRange also
 -- returns the checked flag, which can itself be secret.
+-- The extra source and spell ID are for /fuf rangedebug only.
 function Range.InRange(unit)
-    if unit == "player" or Secrets.Bool(UnitIsUnit, unit, "player") then return true end
+    if unit == "player" or Secrets.Bool(UnitIsUnit, unit, "player") then return true, nil, "self" end
     local group = groupToken(unit) or Secrets.Bool(UnitInParty, unit) == true
+        or Secrets.Number(Secrets.Call(UnitInRaid, unit)) ~= nil
     local reaction = reactionOf(unit)
     if reaction then
-        local how, r = method(reaction), nil
-        if how == "off" then return true end
-        if how == "spell" then r = spellRange(unit, reaction) else r = yardsRange(unit, reaction, group) end
-        if r ~= nil then return r end
+        local how = method(reaction)
+        if how == "off" then return true, nil, "off" end
+        local r, source, id
+        if how == "spell" then r, source, id = spellRange(unit, reaction)
+        else r, source = yardsRange(unit, reaction, group) end
+        if r ~= nil then return r, nil, source, id end
     end
     if group then return groupRange(unit) end
-    return interactRange(unit)
+    return interactRange(unit), nil, "interact"
 end
 
 local function blocked(_, addon, fn)
     if addon ~= ns.name or type(fn) ~= "string" then return end
     if fn:find("CheckInteractDistance", 1, true) then interactBroken = true end
     if fn:find("IsSpellInRange", 1, true) then spellBroken = true end
+    if fn:find("IsSpellBookItemInRange", 1, true) then bookBroken = true end
 end
 ns.On("ADDON_ACTION_BLOCKED", blocked)
 ns.On("ADDON_ACTION_FORBIDDEN", blocked)

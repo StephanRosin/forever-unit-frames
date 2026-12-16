@@ -43,6 +43,16 @@ H.check("10: off even out of sight", cell(2):GetAlpha(), 1)
 ns.Config.Set("general", "rangeFriendlyMode", "SPELL")
 M.Tick(0.25)
 H.check("10: healing spell reaches neighbour", cell(2):GetAlpha(), 1)
+local checkSpell = C_Spell.IsSpellInRange
+C_Spell.IsSpellInRange = function() return nil end
+near.visible, near.distance, near.distanceChecked, near.rangeChecked = true, 43, true, true
+M.Tick(0.25)
+H.check("10: checked distance beyond the heal beats an in-range group flag", cell(2):GetAlpha(), 0.4)
+near.distance = 40
+M.Tick(0.25)
+H.check("10: back at the heal boundary", cell(2):GetAlpha(), 1)
+C_Spell.IsSpellInRange = checkSpell
+near.distanceChecked = false
 ns.Config.Set("general", "rangeFriendlyMode", "YARDS")
 
 -- An item can reject the target even next to the player. It must not
