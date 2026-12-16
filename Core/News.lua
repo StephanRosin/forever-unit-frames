@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.94.0"] = {
+        lines = { "NEWS_0_94_0_ELITE", "NEWS_0_94_0_RANGE", "NEWS_0_94_0_LOWMANA" },
+    },
     ["0.93.0"] = {
         lines = { "NEWS_0_93_0_DEFICIT" },
     },
