@@ -7,8 +7,8 @@ local _, ns = ...
 -- client's result goes straight into the red layer's opacity, as the
 -- player frame's fade does with health (Elements/CombatFade.lua). Nothing
 -- here compares it.
--- Raid cells track mana users by class, even in animal forms. In a
--- party the warning follows the visible resource in either layout.
+-- A druid can have a hidden mana pool in bear or cat form. Only warn
+-- when the displayed resource is known to be mana, in every group size.
 -- The layer lies over the strip, so a cell without one shows nothing.
 -- Plain frames: they change in combat.
 local LowMana = { name = "RaidLowMana", unitEvents = { "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER" } }
@@ -48,11 +48,9 @@ function LowMana.Build(frame)
 end
 
 local function manaUser(frame)
-    if frame.key == ns.Party.KEY or Cell.Size() == ns.Raid.PARTY_SIZE then
-        local powerType = frame.sample and frame.sample.powerType
-        if powerType == nil then powerType = Secrets.Call(UnitPowerType, frame.unit) end
-        if powerType ~= LowMana.MANA then return false end
-    end
+    local powerType = frame.sample and frame.sample.powerType
+    if powerType == nil then powerType = Secrets.Call(UnitPowerType, frame.unit) end
+    if powerType ~= LowMana.MANA then return false end
     local class = frame.sample and frame.sample.class
     if not class and frame.unit then
         local ok, _, token = pcall(UnitClass, frame.unit)

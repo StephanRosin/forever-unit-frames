@@ -13,21 +13,23 @@ M.SetGroup({ "party1" })
 M.RunTimers()
 
 local function checkForms(frame)
+    local unit = frame.unit
+    local member = M.units[unit]
     local lm = frame.raidLowMana
     M.SetCombat(true)
-    for _, form in ipairs({ { 3, "ENERGY" }, { 1, "RAGE" } }) do
+    for _, form in ipairs({ { 3, "ENERGY" }, { 1, "RAGE" }, { 2, "FOCUS" }, { M.Secret(0), "UNKNOWN" } }) do
         local power, token = unpack(form)
         H.checkTrue("low mana shown", lm.holder:IsShown())
         H.check("low mana red", lm.holder:GetAlpha(), 1)
-        druid.powerType = power
-        M.FireEvent("UNIT_DISPLAYPOWER", "party1")
+        member.powerType, member.powerPercent = power, M.Secret(0)
+        M.FireEvent("UNIT_DISPLAYPOWER", unit)
         H.check(token .. ": hidden on shift", lm.holder:IsShown(), false)
         H.check(token .. ": pulse stopped", lm.layer.fufPulse:IsPlaying(), false)
-        M.FireEvent("UNIT_POWER_UPDATE", "party1", token)
-        M.FireEvent("UNIT_POWER_UPDATE", "party1", "MANA")
+        M.FireEvent("UNIT_POWER_UPDATE", unit, token)
+        M.FireEvent("UNIT_POWER_UPDATE", unit, "MANA")
         H.check(token .. ": hidden after mana update", lm.holder:IsShown(), false)
-        druid.powerType = 0
-        M.FireEvent("UNIT_DISPLAYPOWER", "party1")
+        member.powerType, member.powerPercent = 0, M.Secret(0.1)
+        M.FireEvent("UNIT_DISPLAYPOWER", unit)
         H.checkTrue("back to mana: pulse resumes", lm.layer.fufPulse:IsPlaying())
     end
     M.SetCombat(false)
@@ -43,12 +45,11 @@ for _, cell in ipairs(ns.RaidCell.buttons) do
 end
 checkForms(assert(partyCell, "party member in raid view"))
 
--- The raid itself still tracks a druid's mana pool in cat form.
+-- A raid must also ignore the hidden mana pool during form changes.
 ns.RaidConfig.Set("r10", "powerStrip", "ALL")
-druid.powerType = 3
 M.SetRaidRoster({ { name = druid.name, class = druid.class, subgroup = 1, unit = druid } })
 M.RunTimers()
 local raid = ns.RaidHeader.headers[1]:GetAttribute("child1")
-H.checkTrue("raid: low mana still shown", raid.raidLowMana.holder:IsShown())
+checkForms(raid)
 H.check("nothing blocked", #M.blocked, 0)
 H.check("no errors", #M.errors, 0)

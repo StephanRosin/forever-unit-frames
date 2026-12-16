@@ -105,7 +105,7 @@ The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in 
 <table>
 <thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
 <tbody>
-<tr><td><b>Warn on low mana</b></td><td>The power strip of a mana user turns red</td><td>On, Off</td><td>On</td></tr>
+<tr><td><b>Warn on low mana</b></td><td>Only a visible mana bar turns red</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Below (%)</b></td><td>Mana share that starts the warning</td><td>5 – 60</td><td>20</td></tr>
 <tr><td><b>Pulse</b></td><td>The red strip fades in and out</td><td>On, Off</td><td>On</td></tr>
 </tbody>
