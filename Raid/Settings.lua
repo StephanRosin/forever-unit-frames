@@ -195,7 +195,7 @@ RaidSettings.Define({ key = "cellCornerRadius", code = "CR", scope = "frame", cl
 -- health in the class or fixed colour and the health dark
 -- (Elements/Health.lua). Stored by index: append only.
 RaidSettings.Define({ key = "healthColorMode", code = "HM", scope = "frame", class = "behaviour", type = "enum",
-    values = { "CLASS", "STATIC", "GRADIENT", "INVERTED_CLASS", "INVERTED_STATIC" }, default = "CLASS" })
+    values = { "CLASS", "STATIC", "GRADIENT", "INVERTED_CLASS", "INVERTED_STATIC", "THRESHOLDS" }, default = "CLASS" })
 RaidSettings.Define({ key = "healthColor", code = "HC", scope = "frame", class = "behaviour", type = "color",
     default = { 0.2, 0.75, 0.3, 1 } })
 -- The bars' texture and the colour behind them.
@@ -230,12 +230,17 @@ local function unitDefault(key) return ns.CopyValue(ns.Settings.Default(ns.Setti
 for _, d in ipairs({
     { key = "healMyColor", code = "HY" }, { key = "healOtherColor", code = "HO" }, { key = "absorbColor", code = "CX" },
     { key = "healthMissingCustom", code = "HZ", type = "bool" }, { key = "healthMissingColor", code = "HQ" },
-    { key = "powerColorMode", code = "CM", type = "enum", values = { "TYPE", "CLASS" } },
+    { key = "powerColorMode", code = "CM", type = "enum", values = { "TYPE", "CLASS", "GRADIENT", "THRESHOLDS" } },
     { key = "powerColorMana", code = "CN" }, { key = "powerColorRage", code = "CQ" },
     { key = "powerColorFocus", code = "CF" }, { key = "powerColorEnergy", code = "CE" },
 }) do
     RaidSettings.Define({ key = d.key, code = d.code, scope = "frame", class = "behaviour", type = d.type or "color",
         values = d.values, default = unitDefault(d.key) })
+end
+for _, key in ipairs(ns.Settings.BAR_COLOR_KEYS) do
+    local d = ns.Settings.Get(key)
+    RaidSettings.Define({ key = key, code = d.code, scope = "frame", class = "behaviour", type = d.type,
+        min = d.min, max = d.max, default = unitDefault(key) })
 end
 -- The power strip at the bottom: everyone, mana users, healers, nobody.
 RaidSettings.Define({ key = "powerStrip", code = "PS", scope = "frame", class = "behaviour", type = "enum",

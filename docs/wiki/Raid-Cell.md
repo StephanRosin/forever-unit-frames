@@ -6,7 +6,7 @@ The size of a cell, its bars and colors (the power strip's height too), its bord
 
 The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in the top bar (General | 10 | 20 | 40 | Profiles). Each raid size (10, 20, 40) has a profile of its own: the size picked at the top is the one you edit; a default that differs per size is listed per size.
 
-**On this page:** [Size](#size) · [Bars](#bars) · [Power strip colors](#power-strip-colors) · [Border and corners](#border-and-corners) · [Heals and shields](#heals-and-shields) · [Low mana](#low-mana)
+**On this page:** [Size](#size) · [Bars](#bars) · [Power strip colors](#power-strip-colors) · [Border and corners](#border-and-corners) · [Heals and shields](#heals-and-shields) · [Low mana](#low-mana) · [Health and power colors](#health-and-power-colors)
 
 ## Size
 
@@ -23,7 +23,17 @@ The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in 
 <table>
 <thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
 <tbody>
-<tr><td><b>Health color</b></td><td>Missing health: the bar stays dark and fills with color where health is missing; the dark is the Background color</td><td>Class, Fixed color, Gradient by health, Missing health: class color, Missing health: fixed color</td><td>Class</td></tr>
+<tr><td><b>Health color</b></td><td>Missing health: the bar stays dark and fills with color where health is missing; the dark is the Background color</td><td>Class, Fixed color, Gradient by health, Missing health: class color, Missing health: fixed color, Thresholds</td><td>Class</td></tr>
+<tr><td><b>Color at 0%</b></td><td></td><td>Color</td><td><code>#d93333</code></td></tr>
+<tr><td><b>Color at 50%</b></td><td></td><td>Color</td><td><code>#e6cc40</code></td></tr>
+<tr><td><b>Color at 100%</b></td><td></td><td>Color</td><td><code>#33bf4d</code></td></tr>
+<tr><td><b>Starting color</b></td><td>Below the lowest threshold</td><td>Color</td><td><code>#ff1a1a</code></td></tr>
+<tr><td><b>Threshold 1 (%)</b></td><td></td><td>1 – 99</td><td>20</td></tr>
+<tr><td><b>Color from threshold 1</b></td><td></td><td>Color</td><td><code>#ff7300</code></td></tr>
+<tr><td><b>Threshold 2 (%)</b></td><td></td><td>1 – 99</td><td>40</td></tr>
+<tr><td><b>Color from threshold 2</b></td><td></td><td>Color</td><td><code>#ffe61a</code></td></tr>
+<tr><td><b>Threshold 3 (%)</b></td><td></td><td>1 – 99</td><td>70</td></tr>
+<tr><td><b>Color from threshold 3</b></td><td></td><td>Color</td><td><code>#33bf4d</code></td></tr>
 <tr><td><b>Fixed health color</b></td><td></td><td>Color</td><td><code>#33bf4d</code></td></tr>
 <tr><td><b>Bar texture</b></td><td></td><td>Texture</td><td>Raid</td></tr>
 <tr><td><b>Background color</b></td><td></td><td>Color</td><td><code>#000000</code>, 60 % opaque</td></tr>
@@ -42,7 +52,17 @@ The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in 
 <table>
 <thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
 <tbody>
-<tr><td><b>Power color</b></td><td>Class: players in their class color, everyone else by power type</td><td>By power type, Class (players)</td><td>By power type</td></tr>
+<tr><td><b>Power color</b></td><td>Class: players in their class color, everyone else by power type</td><td>By power type, Class (players), Gradient by power, Thresholds</td><td>By power type</td></tr>
+<tr><td><b>Color at 0%</b></td><td></td><td>Color</td><td><code>#d93333</code></td></tr>
+<tr><td><b>Color at 50%</b></td><td></td><td>Color</td><td><code>#e6cc40</code></td></tr>
+<tr><td><b>Color at 100%</b></td><td></td><td>Color</td><td><code>#4080ff</code></td></tr>
+<tr><td><b>Starting color</b></td><td>Below the lowest threshold</td><td>Color</td><td><code>#ff1a1a</code></td></tr>
+<tr><td><b>Threshold 1 (%)</b></td><td></td><td>1 – 99</td><td>20</td></tr>
+<tr><td><b>Color from threshold 1</b></td><td></td><td>Color</td><td><code>#ff7300</code></td></tr>
+<tr><td><b>Threshold 2 (%)</b></td><td></td><td>1 – 99</td><td>40</td></tr>
+<tr><td><b>Color from threshold 2</b></td><td></td><td>Color</td><td><code>#ffe61a</code></td></tr>
+<tr><td><b>Threshold 3 (%)</b></td><td></td><td>1 – 99</td><td>70</td></tr>
+<tr><td><b>Color from threshold 3</b></td><td></td><td>Color</td><td><code>#4080ff</code></td></tr>
 <tr><td><b>Mana</b></td><td></td><td>Color</td><td><code>#4080ff</code></td></tr>
 <tr><td><b>Rage</b></td><td></td><td>Color</td><td><code>#d93333</code></td></tr>
 <tr><td><b>Focus</b></td><td></td><td>Color</td><td><code>#ff8040</code></td></tr>
@@ -90,4 +110,10 @@ The **Cell** tab of the raid options window (`/fuf raid`), under a raid size in 
 <tr><td><b>Pulse</b></td><td>The red strip fades in and out</td><td>On, Off</td><td>On</td></tr>
 </tbody>
 </table>
+
+## Health and power colors
+
+Choose a gradient or **Thresholds**, then expand the row below the color selector. A gradient blends the colors at 0%, 50% and 100%. Thresholds switch colors immediately. The starting color applies below the lowest threshold. Each other color starts at its own percentage (20%, 40% and 70% by default). If two percentages match, the last one wins. If the game refuses a color, the bar uses its fixed health color or its usual power type color.
+
+Each size keeps separate health and power colors. The low mana warning can still cover the power strip.
 

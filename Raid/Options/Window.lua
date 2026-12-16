@@ -181,11 +181,13 @@ RaidOptions.ROLE_INDENT = 28
 local function restack(page)
     local y = PAGE_TOP
     for _, row in ipairs(page.rows) do
-        y = y + row.stackGap
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", page, "TOPLEFT", row.indent or 0, -y)
-        row:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -y)
-        y = y + row:GetHeight()
+        if ns.Options.ShowRow(row) then
+            y = y + row.stackGap
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", page, "TOPLEFT", row.indent or 0, -y)
+            row:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -y)
+            y = y + row:GetHeight()
+        end
     end
     page.height = y + PAGE_BOTTOM
     RaidOptions.PageResized(page)
@@ -248,7 +250,7 @@ local function buildPage(page, tab)
             local header = Widgets.Header(page, Schema.SectionTitle(section.id), ns.Options.HeaderIcon(page, section.id))
             header.isSection = true
             stack.add(header)
-            for _, key in ipairs(section.keys) do stack.add(settingRow(page, key)) end
+            for _, key in ipairs(section.keys) do ns.Options.AddSetting(page, stack, settingRow(page, key)) end
             if section.themeCopy then ns.Options.AddThemeCopies(page, stack, true) end
         end
     end
@@ -795,9 +797,11 @@ local function searchEntries()
         if tab.custom then list[#list + 1] = { title = tabTitle, path = part, tab = tab.id } end
         for _, section in ipairs(tab.sections) do
             for _, key in ipairs((not section.shown or section.shown()) and section.keys or {}) do
-                list[#list + 1] = { title = Schema.Label(key), hint = Schema.Hint(key),
-                    path = part .. " > " .. tabTitle .. " > " .. Schema.SectionTitle(section.id), tab = tab.id,
-                    key = key }
+                if ns.Options.PaletteShown(key) then
+                    list[#list + 1] = { title = Schema.Label(key), hint = Schema.Hint(key),
+                        path = part .. " > " .. tabTitle .. " > " .. Schema.SectionTitle(section.id), tab = tab.id,
+                        key = key }
+                end
             end
         end
     end
@@ -853,6 +857,7 @@ local function ensureWindow()
 end
 
 local function refreshAll()
+    if RaidOptions.page and RaidOptions.page.hasFolds then RaidOptions.page.Restack() end
     forEachRow(function(row) row:Refresh() end)
     setRowStates()
     RaidOptions.sizeModeRow:Refresh()
@@ -876,6 +881,7 @@ local function showPage(page)
     end
     if page.onShow then page.onShow() end
     RaidOptions.page, RaidOptions.rows = page, page.rows
+    if page.hasFolds then page.Restack() end
     frame.scrollChild:SetHeight(page.height)
     frame.scroll:SetVerticalScroll(0)
     page:Show()

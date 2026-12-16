@@ -41,6 +41,7 @@ Core\Layout.lua
 Core\Corners.lua
 Core\Border.lua
 Units\Units.lua
+Elements\BarColors.lua
 Elements\Health.lua
 Elements\HealPrediction.lua
 Elements\Absorb.lua

@@ -160,7 +160,15 @@ local function tableStart(lines, columns)
 end
 
 -- A section's first paragraph, where its table alone does not say enough.
+local PALETTE_NOTE = "Choose a gradient or **Thresholds**, then expand the row below the color selector."
+    .. " A gradient blends the colors at 0%, 50% and 100%. Thresholds switch colors immediately."
+    .. " The starting color applies below the lowest threshold. Each other color starts at its own percentage"
+    .. " (20%, 40% and 70% by default). If two percentages match, the last one wins."
+    .. " If the game refuses a color, the bar uses its fixed health color or its usual power type color."
 local SECTION_NOTE = {
+    health = PALETTE_NOTE,
+    powerColors = "The power bar has its own gradient and thresholds for the current resource."
+        .. " Expand the row below **Power color** to change them. A separate low mana warning can still cover the bar.",
     theme = "**Copy from theme** replaces the current unit frame settings with a saved theme's settings."
         .. " **Copy to theme** saves the current settings to another theme, even one you have never used."
         .. " Select a theme and click **Copy** twice to confirm. This includes every frame, its position and"
@@ -497,6 +505,12 @@ local perCharacter = RaidSchema.PerCharacter
 
 -- More after a raid tab's settings: sections { title, lines }.
 local RAID_TAB_EXTRA = {
+    cell = {
+        { "Health and power colors", {
+            PALETTE_NOTE, "",
+            "Each size keeps separate health and power colors. The low mana warning can still cover the power strip.", "",
+        } },
+    },
     general = {
         { "Copy between themes", {
         "Each character keeps separate raid settings for each cell theme. A new theme starts with the current"

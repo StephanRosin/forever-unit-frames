@@ -87,7 +87,7 @@ Settings.Define({ key = "frameAlpha", code = "OA", scope = "inherit", type = "in
 
 -- Colors
 Settings.Define({ key = "healthColorMode", code = "HM", scope = "inherit", type = "enum",
-    values = { "CLASS", "REACTION", "STATIC", "GRADIENT" }, default = "STATIC" })
+    values = { "CLASS", "REACTION", "STATIC", "GRADIENT", "THRESHOLDS" }, default = "STATIC" })
 Settings.Define({ key = "healthColor", code = "HC", scope = "inherit", type = "color", default = { 0.2, 0.75, 0.3, 1 } })
 -- The reaction colours (health bar and title "by reaction").
 Settings.Define({ key = "reactionFriendlyColor", code = "RG", scope = "inherit", type = "color",
@@ -111,8 +111,37 @@ Settings.Define({ key = "powerColorRage", code = "UG", scope = "inherit", type =
 Settings.Define({ key = "powerColorFocus", code = "UF", scope = "inherit", type = "color", default = { 1, 0.5, 0.25, 1 } })
 Settings.Define({ key = "powerColorEnergy", code = "UE", scope = "inherit", type = "color", default = { 1, 0.85, 0.2, 1 } })
 -- CLASS: a player's bar in their class colour, everyone else's by power type.
-Settings.Define({ key = "powerColorMode", code = "UT", scope = "inherit", type = "enum", values = { "TYPE", "CLASS" },
+Settings.Define({ key = "powerColorMode", code = "UT", scope = "inherit", type = "enum", values = { "TYPE", "CLASS", "GRADIENT", "THRESHOLDS" },
     default = "TYPE" })
+
+-- Independent palettes for the two modes. The health gradient starts
+-- with the original three colours. The order is also the editor order.
+Settings.BAR_COLOR_KEYS = {}
+Settings.PALETTES = {}
+local function barColors(bar, full)
+    local gradient = { selector = bar .. "ColorMode", mode = "GRADIENT" }
+    local steps = { selector = bar .. "ColorMode", mode = "THRESHOLDS" }
+    local function define(editor, suffix, healthCode, powerCode, value)
+        local key = bar .. suffix
+        local percent = type(value) == "number"
+        Settings.Define({ key = key, code = bar == "health" and healthCode or powerCode, scope = "inherit",
+            type = percent and "int" or "color", default = value, min = percent and 1 or nil, max = percent and 99 or nil })
+        Settings.PALETTES[key] = editor
+        table.insert(Settings.BAR_COLOR_KEYS, key)
+    end
+    define(gradient, "GradientLow", "GA", "GJ", { 0.85, 0.2, 0.2, 1 })
+    define(gradient, "GradientMid", "GH", "GK", { 0.9, 0.8, 0.25, 1 })
+    define(gradient, "GradientHigh", "GI", "GV", full)
+    define(steps, "StepBase", "XA", "XN", { 1, 0.1, 0.1, 1 })
+    define(steps, "Threshold1", "AH", "NH", 20)
+    define(steps, "Step1", "XG", "XQ", { 1, 0.45, 0, 1 })
+    define(steps, "Threshold2", "AI", "NI", 40)
+    define(steps, "Step2", "XI", "XU", { 1, 0.9, 0.1, 1 })
+    define(steps, "Threshold3", "AJ", "NJ", 70)
+    define(steps, "Step3", "XJ", "XK", { unpack(full) })
+end
+barColors("health", { 0.2, 0.75, 0.3, 1 })
+barColors("power", { 0.25, 0.5, 1, 1 })
 
 -- Own class colours (CurseForge wish: classes hard to tell apart on a TV):
 -- off, Blizzard's colours as before. Each starts at Blizzard's colour on

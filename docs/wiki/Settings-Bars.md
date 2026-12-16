@@ -10,10 +10,22 @@ The **Bars** tab on each frame's page in `/fuf`. The last column says which fram
 
 ## Health bar
 
+Choose a gradient or **Thresholds**, then expand the row below the color selector. A gradient blends the colors at 0%, 50% and 100%. Thresholds switch colors immediately. The starting color applies below the lowest threshold. Each other color starts at its own percentage (20%, 40% and 70% by default). If two percentages match, the last one wins. If the game refuses a color, the bar uses its fixed health color or its usual power type color.
+
 <table>
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
-<tr><td><b>Health color</b></td><td>Class: players in their class color, NPCs in reaction color</td><td>Class, Reaction, Static color, Gradient by health</td><td>Player, Target, Target of Target, Party: Class; Focus, Pet, Boss: Static color</td><td>all</td></tr>
+<tr><td><b>Health color</b></td><td>Class: players in their class color, NPCs in reaction color</td><td>Class, Reaction, Static color, Gradient by health, Thresholds</td><td>Player, Target, Target of Target, Party: Class; Focus, Pet, Boss: Static color</td><td>all</td></tr>
+<tr><td><b>Color at 0%</b></td><td></td><td>Color</td><td><code>#d93333</code></td><td>all</td></tr>
+<tr><td><b>Color at 50%</b></td><td></td><td>Color</td><td><code>#e6cc40</code></td><td>all</td></tr>
+<tr><td><b>Color at 100%</b></td><td></td><td>Color</td><td><code>#33bf4d</code></td><td>all</td></tr>
+<tr><td><b>Starting color</b></td><td>Below the lowest threshold</td><td>Color</td><td><code>#ff1a1a</code></td><td>all</td></tr>
+<tr><td><b>Threshold 1 (%)</b></td><td></td><td>1 – 99</td><td>20</td><td>all</td></tr>
+<tr><td><b>Color from threshold 1</b></td><td></td><td>Color</td><td><code>#ff7300</code></td><td>all</td></tr>
+<tr><td><b>Threshold 2 (%)</b></td><td></td><td>1 – 99</td><td>40</td><td>all</td></tr>
+<tr><td><b>Color from threshold 2</b></td><td></td><td>Color</td><td><code>#ffe61a</code></td><td>all</td></tr>
+<tr><td><b>Threshold 3 (%)</b></td><td></td><td>1 – 99</td><td>70</td><td>all</td></tr>
+<tr><td><b>Color from threshold 3</b></td><td></td><td>Color</td><td><code>#33bf4d</code></td><td>all</td></tr>
 <tr><td><b>Static health color</b></td><td></td><td>Color</td><td><code>#33bf4d</code></td><td>all</td></tr>
 <tr><td><b>Friendly color</b></td><td>For health and title colors by reaction</td><td>Color</td><td><code>#33bf4d</code></td><td>all</td></tr>
 <tr><td><b>Neutral color</b></td><td></td><td>Color</td><td><code>#e6cc40</code></td><td>all</td></tr>
@@ -75,10 +87,22 @@ The **Bars** tab on each frame's page in `/fuf`. The last column says which fram
 
 ## Power colors
 
+The power bar has its own gradient and thresholds for the current resource. Expand the row below **Power color** to change them. A separate low mana warning can still cover the bar.
+
 <table>
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
-<tr><td><b>Power color</b></td><td>Class: players in their class color, everyone else by power type</td><td>By power type, Class (players)</td><td>By power type</td><td>all</td></tr>
+<tr><td><b>Power color</b></td><td>Class: players in their class color, everyone else by power type</td><td>By power type, Class (players), Gradient by power, Thresholds</td><td>By power type</td><td>all</td></tr>
+<tr><td><b>Color at 0%</b></td><td></td><td>Color</td><td><code>#d93333</code></td><td>all</td></tr>
+<tr><td><b>Color at 50%</b></td><td></td><td>Color</td><td><code>#e6cc40</code></td><td>all</td></tr>
+<tr><td><b>Color at 100%</b></td><td></td><td>Color</td><td><code>#4080ff</code></td><td>all</td></tr>
+<tr><td><b>Starting color</b></td><td>Below the lowest threshold</td><td>Color</td><td><code>#ff1a1a</code></td><td>all</td></tr>
+<tr><td><b>Threshold 1 (%)</b></td><td></td><td>1 – 99</td><td>20</td><td>all</td></tr>
+<tr><td><b>Color from threshold 1</b></td><td></td><td>Color</td><td><code>#ff7300</code></td><td>all</td></tr>
+<tr><td><b>Threshold 2 (%)</b></td><td></td><td>1 – 99</td><td>40</td><td>all</td></tr>
+<tr><td><b>Color from threshold 2</b></td><td></td><td>Color</td><td><code>#ffe61a</code></td><td>all</td></tr>
+<tr><td><b>Threshold 3 (%)</b></td><td></td><td>1 – 99</td><td>70</td><td>all</td></tr>
+<tr><td><b>Color from threshold 3</b></td><td></td><td>Color</td><td><code>#4080ff</code></td><td>all</td></tr>
 <tr><td><b>Mana</b></td><td></td><td>Color</td><td><code>#4080ff</code></td><td>all</td></tr>
 <tr><td><b>Rage</b></td><td></td><td>Color</td><td><code>#d93333</code></td><td>all</td></tr>
 <tr><td><b>Focus</b></td><td></td><td>Color</td><td><code>#ff8040</code></td><td>all</td></tr>

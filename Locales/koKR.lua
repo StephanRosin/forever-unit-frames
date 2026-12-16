@@ -2042,3 +2042,28 @@ L.SETTING_lowManaPulse = L.RAID_SETTING_lowManaPulse
 L.HINT_lowManaPulse = L.RAID_HINT_lowManaPulse
 L.SETTING_debuffsPriority = "우두머리와 군중 제어 먼저"
 L.HINT_debuffsPriority = "우두머리 약화 효과(금색 테두리)와 군중 제어를 나머지보다 먼저 표시"
+
+-- Health and power palettes, shared by unit frames and raid cells.
+L.ENUM_THRESHOLDS = "단계별 색상"
+L.RAID_ENUM_healthColorMode_THRESHOLDS = L.ENUM_THRESHOLDS
+L.RAID_ENUM_powerColorMode_THRESHOLDS = L.ENUM_THRESHOLDS
+L.ENUM_powerColorMode_GRADIENT = "자원에 따른 그라데이션"
+L.RAID_ENUM_powerColorMode_GRADIENT = L.ENUM_powerColorMode_GRADIENT
+L.FOLD_GRADIENT = "그라데이션 색상"
+L.FOLD_THRESHOLDS = "기준값 및 색상"
+for _, bar in ipairs({ "health", "power" }) do
+    local function label(suffix, text)
+        L["SETTING_" .. bar .. suffix] = text
+        L["RAID_SETTING_" .. bar .. suffix] = text
+    end
+    label("GradientLow", "0%일 때 색상")
+    label("GradientMid", "50%일 때 색상")
+    label("GradientHigh", "100%일 때 색상")
+    label("StepBase", "기본 색상")
+    for i = 1, 3 do
+        label("Threshold" .. i, "기준값 " .. i .. " (%)")
+        label("Step" .. i, "기준값 " .. i .. " 이상 색상")
+    end
+    L["HINT_" .. bar .. "StepBase"] = "가장 낮은 기준값 미만"
+    L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
+end

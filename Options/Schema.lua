@@ -2,6 +2,18 @@ local _, ns = ...
 local Schema = {}
 ns.Schema = Schema
 
+-- Put both editors immediately after their selector. Only the active
+-- mode offers its fold (Options/Window.lua, shared by both windows).
+function Schema.BarKeys(bar, rest)
+    local selector = bar .. "ColorMode"
+    local keys = { selector }
+    for _, key in ipairs(ns.Settings.BAR_COLOR_KEYS) do
+        if ns.Settings.PALETTES[key].selector == selector then keys[#keys + 1] = key end
+    end
+    for _, key in ipairs(rest) do keys[#keys + 1] = key end
+    return keys
+end
+
 -- The unit's outer border and its shadow: General > Appearance and each
 -- frame's Layout tab.
 -- The border section holds the corners too ("Border and corners").
@@ -69,12 +81,12 @@ Schema.GENERAL = {
     -- The bars as on a frame's Bars tab: health colours, textures, the
     -- shield beside its colour, heals, power colours.
     { id = "bars", sections = {
-        { id = "health", keys = { "healthColorMode", "healthColor", "reactionFriendlyColor", "reactionNeutralColor",
-            "reactionHostileColor" } },
+        { id = "health", keys = Schema.BarKeys("health", { "healthColor", "reactionFriendlyColor", "reactionNeutralColor",
+            "reactionHostileColor" }) },
         { id = "textures", keys = { "barTexture", "backgroundColor", "titleBackground", "healthMissingCustom", "healthMissingColor" } },
         { id = "absorbs", keys = { "absorbMode", "absorbColor" } },
         { id = "healPrediction", keys = { "healMyColor", "healOtherColor" } },
-        { id = "powerColors", keys = { "powerColorMode", "powerColorMana", "powerColorRage", "powerColorFocus", "powerColorEnergy" } },
+        { id = "powerColors", keys = Schema.BarKeys("power", { "powerColorMana", "powerColorRage", "powerColorFocus", "powerColorEnergy" }) },
     } },
     -- Own class colours and pet colours by kind (Elements/Health.lua),
     -- each list under its switch.
@@ -143,14 +155,14 @@ Schema.FRAME = {
         { id = "partyRaidView", keys = {}, raidKeys = { "showInParty" } },
     } },
     { id = "bars", sections = {
-        { id = "health", keys = { "healthColorMode", "healthColor", "reactionFriendlyColor", "reactionNeutralColor",
-            "reactionHostileColor", "tapDenied" } },
+        { id = "health", keys = Schema.BarKeys("health", { "healthColor", "reactionFriendlyColor", "reactionNeutralColor",
+            "reactionHostileColor", "tapDenied" }) },
         { id = "textures", keys = { "barTexture", "backgroundColor", "titleBackground", "healthMissingCustom", "healthMissingColor" } },
         { id = "absorbs", keys = { "absorbEnabled", "absorbMode", "absorbColor" } },
         { id = "healPrediction", keys = { "healPrediction", "healOverflow", "healBeyond", "powerMatchesHealth", "healMyColor", "healOtherColor",
             "hotPrediction", "hotColor" } },
         { id = "lowMana", keys = { "lowManaWarn", "lowManaBelow", "lowManaPulse" } },
-        { id = "powerColors", keys = { "powerColorMode", "powerColorMana", "powerColorRage", "powerColorFocus", "powerColorEnergy" } },
+        { id = "powerColors", keys = Schema.BarKeys("power", { "powerColorMana", "powerColorRage", "powerColorFocus", "powerColorEnergy" }) },
         { id = "powerCost", keys = { "powerCostPrediction", "powerCostColor" } },
         { id = "druidMana", keys = { "druidMana", "druidManaHeight" } },
         { id = "fiveSecondRule", keys = { "fsrEnabled", "fsrSpark", "fsrSparkDirection", "fsrSparkWidth", "fsrSparkColor", "fsrText",

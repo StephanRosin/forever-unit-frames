@@ -12,17 +12,6 @@ local REACTION = {
     friendly = { 0.2, 0.75, 0.3 },
 }
 
-local gradientCurve
-local function gradient()
-    if not gradientCurve then
-        gradientCurve = C_CurveUtil.CreateColorCurve()
-        gradientCurve:AddPoint(0, CreateColor(0.85, 0.2, 0.2))
-        gradientCurve:AddPoint(0.5, CreateColor(0.9, 0.8, 0.25))
-        gradientCurve:AddPoint(1, CreateColor(0.2, 0.75, 0.3))
-    end
-    return gradientCurve
-end
-
 -- { r, g, b } of the unit's reaction to the player.
 -- scope (optional): its own colours (reaction*Color), else the defaults.
 local REACTION_KEYS = { hostile = "reactionHostileColor", neutral = "reactionNeutralColor",
@@ -161,26 +150,6 @@ function Health.IsInverted(frame)
     return INVERTED[Config.Get(frame.key, "healthColorMode")] ~= nil
 end
 
-function Health.ColorFor(frame)
-    local scope, unit = frame.key, frame.unit
-    if Health.IsTapDenied(frame) then
-        local t = Health.TAPPED
-        return t[1], t[2], t[3]
-    end
-    local mode = Config.Get(scope, "healthColorMode")
-    mode = INVERTED[mode] or mode
-    if mode == "CLASS" or mode == "REACTION" then
-        return Health.FrameColor(frame, mode)
-    end
-    if mode == "GRADIENT" then
-        local sample = Health.Sample(frame)
-        if sample then return gradient():Evaluate(sample.health):GetRGB() end
-        return UnitHealthPercent(unit, true, gradient()):GetRGB()
-    end
-    local c = Config.Get(scope, "healthColor")
-    return c[1], c[2], c[3]
-end
-
 function Health.Build(frame)
     -- The title row: its own background above the health bar; its text
     -- is Elements/Texts.lua's.
@@ -262,8 +231,19 @@ function Health.Update(frame)
         paint(frame, grey[1], grey[2], grey[3], true)
         return
     end
-    local r, g, b = Health.ColorFor(frame)
-    paint(frame, r, g, b)
+    if Health.IsTapDenied(frame) then
+        local t = Health.TAPPED
+        paint(frame, t[1], t[2], t[3])
+        return
+    end
+    local mode = Config.Get(frame.key, "healthColorMode")
+    mode = INVERTED[mode] or mode
+    if mode == "CLASS" or mode == "REACTION" then
+        paint(frame, Health.FrameColor(frame, mode))
+    elseif not ns.BarColors.Paint(frame, "health", mode) then
+        local c = Config.Get(frame.key, "healthColor")
+        paint(frame, c[1], c[2], c[3])
+    end
 end
 
 -- Live values come back with the next Update (test mode runs one).

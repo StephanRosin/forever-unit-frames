@@ -72,13 +72,13 @@ end
 -- The colour by power type, or by class for a player. A pretend raid
 -- cell (Raid/TestMode.lua) sits on you: its sample's power type and
 -- class count, not yours.
-local function colorOf(frame)
+local function colorOf(frame, mode)
     local unit, sample = frame.unit, ns.Health.Sample(frame)
     local powerType = sample and sample.powerType
     if powerType == nil then powerType = UnitPowerType(unit) end
     local key = Power.COLOR_KEYS[ns.Secrets.Number(powerType) or -1]
     local c = key and Config.Get(frame.key, key) or DEFAULT
-    if Config.Get(frame.key, "powerColorMode") ~= "CLASS" then return c[1], c[2], c[3] end
+    if mode ~= "CLASS" then return c[1], c[2], c[3] end
     -- By class: players only (the colour may be secret, so presence by type()).
     local cr, cg, cb
     if sample then
@@ -93,13 +93,13 @@ end
 function Power.Update(frame)
     local unit = frame.unit
     checkEmpty(frame)
-    local r, g, b = colorOf(frame)
-    -- Dead, ghost and offline units (Elements/UnitStatus.lua) are grey.
+    local mode = Config.Get(frame.key, "powerColorMode")
     if ns.UnitStatus.Of(frame) then
         local c = ns.UnitStatus.GREY
-        r, g, b = c[1], c[2], c[3]
+        frame.power:SetStatusBarColor(c[1], c[2], c[3])
+    elseif not ns.BarColors.Paint(frame, "power", mode) then
+        frame.power:SetStatusBarColor(colorOf(frame, mode))
     end
-    frame.power:SetStatusBarColor(r, g, b)
     frame.power:SetMinMaxValues(0, UnitPowerMax(unit))
     frame.power:SetValue(UnitPower(unit))
 end

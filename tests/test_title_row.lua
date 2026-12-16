@@ -8,7 +8,7 @@ H.check("title text code", S.Get("titleText").code, "NT")
 H.check("title colour code", S.Get("titleColorMode").code, "NC")
 H.check("colour modes", table.concat(S.Get("titleColorMode").values, ","), "CLASS,REACTION,WHITE")
 H.check("health colour modes unchanged", table.concat(S.Get("healthColorMode").values, ","),
-    "CLASS,REACTION,STATIC,GRADIENT")
+    "CLASS,REACTION,STATIC,GRADIENT,THRESHOLDS")
 H.check("health colour now static", S.Default(S.Get("healthColorMode"), "general"), "STATIC")
 H.check("static colour is green", S.Default(S.Get("healthColor"), "general")[2], 0.75)
 for scope, want in pairs({ player = 30, target = 30, focus = 30, party = 30, targettarget = 0, pet = 0 }) do

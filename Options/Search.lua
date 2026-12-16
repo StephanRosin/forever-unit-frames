@@ -79,7 +79,7 @@ function Search.Reveal(scroll, page, key)
     local y = 0
     for _, row in ipairs(page.rows or {}) do
         -- A row folded away takes no room.
-        if not (row.fold and not row.fold.open) then
+        if row:IsShown() then
             y = y + (row.stackGap or 0)
             if row.key == key then
                 scroll:UpdateScrollChildRect()

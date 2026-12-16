@@ -279,11 +279,12 @@ end
 
 -- Pages -------------------------------------------------------------------------
 
--- Whether a row is folded away (a closed placement fold, below) or not
--- offered now (row.visible, the theme's colours).
-local function folded(row)
-    if row.visible and not row.visible() then return true end
-    return row.fold ~= nil and not row.fold.open
+-- Both windows leave closed folds and unavailable rows out of the layout.
+function Options.ShowRow(row)
+    if not row.fold and not row.visible then return true end
+    local shown = (not row.fold or row.fold.open) and (not row.visible or row.visible())
+    row:SetShown(shown)
+    return shown
 end
 
 -- The page's rows laid out anew with their gaps, after a row changed its
@@ -292,8 +293,7 @@ end
 local function restack(page)
     local y = PAGE_TOP
     for _, row in ipairs(page.rows) do
-        if row.fold or row.visible then row:SetShown(not folded(row)) end
-        if not folded(row) then
+        if Options.ShowRow(row) then
             y = y + row.stackGap
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -y)
@@ -453,7 +453,7 @@ end
 -- offsets, growth) fold under one row, closed until clicked. A fold opened
 -- stays open while the game runs (openFolds, by page and section).
 local openFolds = {}
-local function foldRow(page, id)
+local function foldRow(page, id, label)
     local row = Widgets.NewRow(page, { label = "" })
     row.isFold = true
     local button = CreateFrame("Button", nil, row)
@@ -463,7 +463,7 @@ local function foldRow(page, id)
     function row:SetOpen(open)
         row.open = open
         openFolds[id] = open or nil
-        row:SetLabel((open and "- " or "+ ") .. L.FOLD_PLACEMENT)
+        row:SetLabel((open and "- " or "+ ") .. label)
     end
     button:SetScript("OnClick", function()
         row:SetOpen(not row.open)
@@ -476,6 +476,35 @@ local function foldRow(page, id)
     return row
 end
 
+-- Share the editor and its visibility with raid sizes. A hidden
+-- palette also stays out of the title bar's search results.
+function Options.PaletteShown(key, scope)
+    local editor = ns.Settings.PALETTES[key]
+    if not editor then return true end
+    if scope then return Config.Get(scope, editor.selector) == editor.mode end
+    local raidScope = ns.Raid.Scope(ns.RaidOptions.Size())
+    if editor.selector == "powerColorMode" and ns.RaidConfig.Get(raidScope, "powerStrip") == "OFF" then return false end
+    return ns.RaidConfig.Get(raidScope, editor.selector) == editor.mode
+end
+
+function Options.AddSetting(page, stack, row, scope)
+    local editor = ns.Settings.PALETTES[row.key]
+    if editor then
+        page.hasFolds = true
+        page.palettes = page.palettes or {}
+        local fold = page.palettes[editor]
+        if not fold then
+            local id = (scope or "raid") .. ":" .. editor.selector .. ":" .. editor.mode
+            fold = foldRow(page, id, L["FOLD_" .. editor.mode])
+            fold.visible = function() return Options.PaletteShown(row.key, scope) end
+            page.palettes[editor] = fold
+            stack.add(fold)
+        end
+        row.fold, row.visible = fold, fold.visible
+    end
+    stack.add(row)
+end
+
 -- The section's rows: its settings, those of section.placement folded at
 -- the end (in the section's order).
 local function addSectionRows(page, stack, scope, section, keys)
@@ -483,10 +512,14 @@ local function addSectionRows(page, stack, scope, section, keys)
     for _, key in ipairs(section.placement or {}) do placement[key] = true end
     local foldKeys = {}
     for _, key in ipairs(keys) do
-        if placement[key] then foldKeys[#foldKeys + 1] = key else stack.add(settingRow(page, scope, key)) end
+        if placement[key] then
+            foldKeys[#foldKeys + 1] = key
+        else
+            Options.AddSetting(page, stack, settingRow(page, scope, key), scope)
+        end
     end
     if #foldKeys == 0 then return end
-    local fold = foldRow(page, scope .. ":" .. section.id)
+    local fold = foldRow(page, scope .. ":" .. section.id, L.FOLD_PLACEMENT)
     stack.add(fold)
     for _, key in ipairs(foldKeys) do
         local row = settingRow(page, scope, key)
@@ -1548,7 +1581,7 @@ local function searchEntries()
                         path = tabPath .. " > " .. L["SECTION_" .. section.id], scope = scope, tab = tab.id, key = key }
                 end
                 for _, key in ipairs(Schema.SectionKeys(section, scope)) do
-                    if scope == "general" or not seen[key] then
+                    if (scope == "general" or not seen[key]) and Options.PaletteShown(key, scope) then
                         if scope ~= "general" then seen[key] = true end
                         list[#list + 1] = { title = L["SETTING_" .. key], hint = hintFor(scope, key),
                             path = tabPath .. " > " .. L["SECTION_" .. section.id], scope = scope, tab = tab.id,

@@ -2104,3 +2104,28 @@ L.SETTING_lowManaPulse = L.RAID_SETTING_lowManaPulse
 L.HINT_lowManaPulse = L.RAID_HINT_lowManaPulse
 L.SETTING_debuffsPriority = "Boss und Kontrolle zuerst"
 L.HINT_debuffsPriority = "Boss-Debuffs (goldener Rand) und Kontrolleffekte vor den übrigen"
+
+-- Health and power palettes, shared by unit frames and raid cells.
+L.ENUM_THRESHOLDS = "Schwellenwerte"
+L.RAID_ENUM_healthColorMode_THRESHOLDS = L.ENUM_THRESHOLDS
+L.RAID_ENUM_powerColorMode_THRESHOLDS = L.ENUM_THRESHOLDS
+L.ENUM_powerColorMode_GRADIENT = "Verlauf nach Ressource"
+L.RAID_ENUM_powerColorMode_GRADIENT = L.ENUM_powerColorMode_GRADIENT
+L.FOLD_GRADIENT = "Verlaufsfarben"
+L.FOLD_THRESHOLDS = "Schwellen und Farben"
+for _, bar in ipairs({ "health", "power" }) do
+    local function label(suffix, text)
+        L["SETTING_" .. bar .. suffix] = text
+        L["RAID_SETTING_" .. bar .. suffix] = text
+    end
+    label("GradientLow", "Farbe bei 0 %")
+    label("GradientMid", "Farbe bei 50 %")
+    label("GradientHigh", "Farbe bei 100 %")
+    label("StepBase", "Grundfarbe")
+    for i = 1, 3 do
+        label("Threshold" .. i, "Schwelle " .. i .. " (%)")
+        label("Step" .. i, "Farbe ab Schwelle " .. i)
+    end
+    L["HINT_" .. bar .. "StepBase"] = "Unter der niedrigsten Schwelle"
+    L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
+end

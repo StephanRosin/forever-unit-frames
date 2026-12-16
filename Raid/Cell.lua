@@ -175,6 +175,10 @@ local MAPPED = {
     frameAlpha = function() return ns.RaidConfig.Get("general", "frameAlpha") end,
 }
 
+for _, key in ipairs(ns.Settings.BAR_COLOR_KEYS) do
+    MAPPED[key] = function() return get(key) end
+end
+
 -- Everything else is the unit frames' shipped default for a party frame
 -- (Core/Settings.lua with the look of Core/Preset.lua), whatever the party
 -- frame or General is set to: the aura icons' border, and what a cell has

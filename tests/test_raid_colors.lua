@@ -133,7 +133,9 @@ local function tab(id)
     end
 end
 H.check("bars section", table.concat(tab("cell").sections[2].keys, ","),
-    "healthColorMode,healthColor,barTexture,backgroundColor,healthMissingCustom,healthMissingColor,fillVertical,"
+    "healthColorMode,healthGradientLow,healthGradientMid,healthGradientHigh,healthStepBase,healthThreshold1,"
+    .. "healthStep1,healthThreshold2,healthStep2,healthThreshold3,healthStep3,healthColor,barTexture,backgroundColor,"
+    .. "healthMissingCustom,healthMissingColor,fillVertical,"
     .. "fillReverse,powerStrip,powerStripHeight,powerFill")
 H.check("texts section", table.concat(tab("texts").sections[1].keys, ","),
     "nameClassColor,nameColor,secondLine,secondLineColor")
