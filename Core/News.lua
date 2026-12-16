@@ -286,6 +286,10 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.95.0"] = {
+        lines = { "NEWS_0_95_0_COPY", "NEWS_0_95_0_RAID", "NEWS_0_95_0_LOOK" },
+        action = { text = "NEWS_OPEN_RAID", run = function() ns.RaidOptions.Open(nil, "general") end },
+    },
     ["0.94.1"] = {
         lines = { "NEWS_0_94_1_TOTEMS" },
     },
