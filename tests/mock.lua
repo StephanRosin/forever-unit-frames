@@ -3003,6 +3003,7 @@ function M.Reset()
     -- code (M.SecureClick); M.destroyedTotems lists the slots.
     M.totems = {}
     M.totemsSecret = false
+    M.emptyTotemObject = false
     M.destroyedTotems = {}
     _G.MAX_TOTEMS = 4
     _G.FIRE_TOTEM_SLOT, _G.EARTH_TOTEM_SLOT, _G.WATER_TOTEM_SLOT, _G.AIR_TOTEM_SLOT = 1, 2, 3, 4
@@ -3031,9 +3032,13 @@ function M.Reset()
         end
         return unpack(r)
     end
+    -- An empty slot has no duration object (measured in game, in combat,
+    -- 16.12.2026; the docs say never nil). M.emptyTotemObject: an object of
+    -- zero length instead.
     _G.GetTotemDuration = function(slot)
         assert(validSlot(slot), "GetTotemDuration: bad slot")
         local t = M.totems[slot]
+        if not t and not M.emptyTotemObject then return nil end
         local d = { _start = t and t.start or 0, _duration = t and t.duration or 0 }
         -- LuaDurationObjectAPIDocumentation.lua: the curve at the time left.
         function d:EvaluateRemainingDuration(curve)

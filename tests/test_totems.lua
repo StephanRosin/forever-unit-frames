@@ -424,6 +424,52 @@ do
     H.checkTrue("row built without pass-through", ns.Frames.player.totems and #ns.Frames.player.totems.slots == 4)
 end
 
+-- Black boxes in empty slots (CurseForge, and a shaman by mail 16.12.2026):
+-- an empty slot has no duration object in game, and the error that raised
+-- showed the slot. Both kinds of empty: no object, one of zero length.
+for _, object in ipairs({ false, true }) do
+    local ns = boot("SHAMAN")
+    local t = ns.Frames.player.totems
+    local earth, fire = t.slots[1], t.slots[2]
+    local kind = object and " (zero object)" or " (no object)"
+    local function seen(s) return s.art:IsShown() and M.Reveal(s.art:GetAlpha()) > 0 end
+    local function visible(label, want)
+        local got = {}
+        for i, s in ipairs(t.slots) do got[i] = seen(s) and "x" or "-" end
+        H.check(label .. kind, table.concat(got), want)
+    end
+    M.emptyTotemObject = object
+    M.combat, M.totemsSecret = true, true
+    M.FireEvent("PLAYER_TOTEM_UPDATE", 1)
+    visible("four empty slots", "----")
+    M.Tick(0.2)
+    visible("still at the next check", "----")
+    -- Already standing when first read, never named by an event; and an
+    -- event whose slot number cannot be read.
+    M.totems[2] = { name = "Stoneskin", start = M.now, duration = 120, icon = 136098 }
+    M.totems[1] = { name = "Searing Totem", start = M.now, duration = 60, icon = 135825 }
+    M.FireEvent("PLAYER_TOTEM_UPDATE", M.Secret(1))
+    visible("two totems, two empty", "xx--")
+    H.check("countdown" .. kind, fire.art.cooldown._cooldown.object._duration, 60)
+    M.totems[1] = nil
+    M.FireEvent("PLAYER_TOTEM_UPDATE", 1)
+    visible("one destroyed", "x---")
+    H.check("its swipe ended" .. kind, not fire.art.cooldown._cooldown
+        or fire.art.cooldown._cooldown.object._duration == 0, true)
+    M.totems[2] = nil
+    M.Tick(0.2)
+    visible("the last one gone without an event", "----")
+    M.totems[2] = { name = "Stoneskin", start = M.now, duration = 120, icon = 136098 }
+    -- A refused call keeps showing the slot: a totem must not vanish over it.
+    local real = GetTotemDuration
+    _G.GetTotemDuration = function() error("refused") end
+    M.FireEvent("PLAYER_TOTEM_UPDATE", 2)
+    H.check("refused: the totem shows" .. kind, seen(earth), true)
+    _G.GetTotemDuration = real
+    M.totems[2] = nil
+    M.combat, M.totemsSecret, M.emptyTotemObject = false, false, false
+end
+
 -- Secret data through the end of combat: the totems are read again when
 -- combat ends and once more a frame later.
 do

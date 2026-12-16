@@ -164,7 +164,12 @@ end
 -- The swipe: readable times, else the slot's duration object (guarded),
 -- else none.
 local function durationObject(art, slot)
-    art.cooldown:SetCooldownFromDurationObject(GetTotemDuration(slot), true)
+    local object = GetTotemDuration(slot)
+    if type(object) == "nil" then
+        art.cooldown:Clear()
+        return
+    end
+    art.cooldown:SetCooldownFromDurationObject(object, true)
 end
 
 local function showDuration(art, slot, start, duration)
@@ -190,8 +195,13 @@ local function curve()
     return leftCurve
 end
 
+-- An empty slot has no duration object in combat (measured in game
+-- 16.12.2026, against the API docs). Indexing it raised, and the refusal
+-- below showed the slot: the black boxes of every version up to 0.94.0.
 local function timeLeftAlpha(slot)
-    return GetTotemDuration(slot):EvaluateRemainingDuration(curve())
+    local object = GetTotemDuration(slot)
+    if type(object) == "nil" then return 0 end
+    return object:EvaluateRemainingDuration(curve())
 end
 
 -- With secret data a slot is seen by the time it has left alone, read
