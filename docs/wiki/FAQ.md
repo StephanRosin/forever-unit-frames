@@ -10,6 +10,20 @@ faction shows no PvP crest. Nothing breaks, and it all comes back as soon as the
 again. Where the game itself can draw a secret value (health bars, aura borders, combo points), it
 still shows in full.
 
+### Why is a frame still bright when my spell is out of range?
+
+Open `/fuf` and go to **General > Status > Range**. Friends default to **40 yards**.
+To check a specific spell, choose **Spell** for friends or enemies and enter the name or ID of
+a spell you know. A spell saved in **Yards** mode has no effect.
+
+If WoW cannot check the spell or provide a reliable distance, the addon may fall back to the
+broader group range check. A frame can stay bright when the distance is unknown.
+
+While the issue is happening, target the unit and type `/fuf rangedebug`. To check a party or
+raid slot directly, use `/fuf rangedebug party1` or `/fuf rangedebug raid2`, replacing the number
+with the affected slot. Please include the output, your class, the spell and the affected frame
+in your report.
+
 ### Click-casting (Clique) doesn't work
 
 Every unit frame registers with click-casting addons through the common `ClickCastFrames` table
