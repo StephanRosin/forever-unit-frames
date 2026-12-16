@@ -1908,6 +1908,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: a hunter's Summon Hawk and other summons of a no
 L.NEWS_0_85_2_KEY = "Raid window: the page with the smart buff key opens again (a Lua error since 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Options window: many more sections have an icon of their own: health bar, buffs and debuffs, shields, incoming heals, mana, click-casting, PvP, elite marker, range, totems, combo points and more."
 L.NEWS_0_86_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when entering a battleground with several raid panels."
+L.NEWS_0_94_1_TOTEMS = "Totems: empty slots no longer show as black boxes in combat."
 L.NEWS_0_94_0_ELITE = "Elite / rare style: \"Text\" writes Elite, Rare Elite, Rare or Boss at the frame, with a portrait too, in a size of its own."
 L.NEWS_0_94_0_RANGE = "Range: group members nearby no longer fade by mistake in combat."
 L.NEWS_0_94_0_LOWMANA = "Party: the low mana warning only shows while the mana bar is the active one (not in bear or cat form)."

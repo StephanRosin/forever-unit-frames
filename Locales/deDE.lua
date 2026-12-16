@@ -1879,6 +1879,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
 L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
+L.NEWS_0_94_1_TOTEMS = "Totems: Leere Plätze erscheinen im Kampf nicht mehr als schwarze Kästen."
 L.NEWS_0_94_0_ELITE = "Elite-/Rar-Anzeige: „Text“ schreibt Elite, Rar-Elite, Rar oder Boss an den Rahmen, auch mit Porträt und in eigener Größe."
 L.NEWS_0_94_0_RANGE = "Reichweite: Gruppenmitglieder in der Nähe verblassen im Kampf nicht mehr fälschlich."
 L.NEWS_0_94_0_LOWMANA = "Gruppe: Die Warnung bei wenig Mana erscheint nur noch, wenn Mana die aktive Ressource ist (nicht in Bären- oder Katzengestalt)."

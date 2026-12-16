@@ -1880,6 +1880,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_94_1_TOTEMS = "Tótems: los huecos vacíos ya no aparecen como cuadros negros en combate."
 L.NEWS_0_94_0_ELITE = "Estilo élite / raro: «Texto» escribe la palabra junto al marco (élite, raro o jefe), también con retrato y con su propio tamaño."
 L.NEWS_0_94_0_RANGE = "Alcance: los miembros del grupo cercanos ya no se atenúan por error en combate."
 L.NEWS_0_94_0_LOWMANA = "Grupo: el aviso de poco maná solo aparece mientras el maná es el recurso activo (no en forma de oso o felino)."
