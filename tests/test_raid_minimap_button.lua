@@ -31,8 +31,8 @@ do
     H.check("default angle: below the unit frames' button", RS.Default(RS.Get("minimapAngle"), "general"), 260)
     H.check("angle range", RS.Get("minimapAngle").min .. "-" .. RS.Get("minimapAngle").max, "0-359")
     local general = ns.RaidSchema.TABS[1]
-    H.check("minimap section", general.sections[2].id, "minimap")
-    H.check("section keys", table.concat(general.sections[2].keys, ","), "minimapShow,minimapAngle")
+    H.check("minimap section", general.sections[3].id, "minimap")
+    H.check("section keys", table.concat(general.sections[3].keys, ","), "minimapShow,minimapAngle")
     H.check("section title", ns.RaidSchema.SectionTitle("minimap"), "Minimap button")
 end
 

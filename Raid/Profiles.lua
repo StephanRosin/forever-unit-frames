@@ -120,6 +120,54 @@ local function addPartyProfile(db)
     db.raidPartyProfileAdded = true
 end
 
+-- The live set stays in db.raid for compatibility and for copies from
+-- another character. Only inactive sets sit in db.raidThemeSets. Remember
+-- the last effective theme too: a shared unit profile can change while
+-- this character is logged out.
+local themeSets
+function Profiles.ThemeSets() return themeSets end
+
+-- The selector (follow the unit frames, own look, or a fixed theme)
+-- stays live. It never travels with a saved set.
+function Profiles.StoreTheme(id)
+    local saved = RaidSettings.Sanitise(RaidConfig.Profile())
+    saved.general.cellTheme = nil
+    themeSets[id] = saved
+end
+
+function Profiles.ApplyTheme(source, atLogin)
+    local profile = RaidSettings.Sanitise(source)
+    profile.general.cellTheme = RaidConfig.Profile().general.cellTheme
+    if atLogin then
+        store[charKey] = profile
+        RaidConfig.Use(profile)
+    else
+        RaidConfig.Import(profile)
+    end
+end
+
+local function syncTheme(atLogin)
+    if not themeSets or not ns.Config.Profile() then return end
+    local id = LibForeverThemes.SetKey(ns.RaidCell.Theme())
+    local previous = themeSets.active
+    if previous == id then return end
+    -- Set this first: Import fires RAID_CONFIG_CHANGED for all scopes.
+    themeSets.active = id
+    if not ns.Themes.SPECS[previous] then return end
+    Profiles.StoreTheme(previous)
+    local nextSet = themeSets[id]
+    themeSets[id] = nil
+    -- A new theme starts with the current settings.
+    if type(nextSet) == "table" then Profiles.ApplyTheme(nextSet, atLogin) end
+end
+
+ns.Listen("CONFIG_CHANGED", function(scope, key)
+    if scope == nil or (scope == "general" and (not key or key == "theme")) then syncTheme(false) end
+end)
+ns.Listen("RAID_CONFIG_CHANGED", function(scope, key)
+    if scope == nil or (scope == "general" and (not key or key == "cellTheme")) then syncTheme(false) end
+end)
+
 -- At PLAYER_LOGIN: this character's profile, cleaned, becomes the one in use.
 function Profiles.Attach(db)
     if type(db.raid) ~= "table" then db.raid = {} end
@@ -133,6 +181,10 @@ function Profiles.Attach(db)
     local profile = RaidSettings.Sanitise(type(own) == "table" and own or {})
     store[charKey] = profile
     RaidConfig.Use(profile)
+    if type(db.raidThemeSets) ~= "table" then db.raidThemeSets = {} end
+    if type(db.raidThemeSets[charKey]) ~= "table" then db.raidThemeSets[charKey] = {} end
+    themeSets = db.raidThemeSets[charKey]
+    syncTheme(true)
 end
 
 -- The other characters that have a raid profile, sorted.

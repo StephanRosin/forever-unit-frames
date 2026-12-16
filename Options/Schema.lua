@@ -28,7 +28,7 @@ Schema.GENERAL = {
     -- button.
     { id = "frames", sections = {
         -- The theme first: it swaps every other setting (Core/Themes.lua).
-        -- themeCopy: the "Take positions from" list (Options/Window.lua).
+        -- themeCopy: copy all settings or only positions (Options/Window.lua).
         -- hub: the lines and buttons of the hub "Forever Themes" (Options/Window.lua).
         { id = "theme", keys = { "theme" }, themeCopy = true, hub = { "follows", "missing" },
             actions = { "themeApplyAll", "themeReset" } },

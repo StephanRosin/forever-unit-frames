@@ -77,8 +77,8 @@ Schema.TABS = {
     -- The switches only; the templates are on the Profiles page.
     { id = "general", sections = {
         { id = "raidFrames", keys = { "enabled", "showInParty", "hideBlizzard" } },
+        { id = "appearance", keys = { "cellTheme", "frameAlpha" }, themeCopy = true },
         { id = "minimap", keys = { "minimapShow", "minimapAngle" } },
-        { id = "appearance", keys = { "cellTheme", "frameAlpha" } },
     } },
     { id = "cell", sections = {
         { id = "size", keys = { "cellWidth", "cellHeight" } },

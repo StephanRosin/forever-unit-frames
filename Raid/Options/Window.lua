@@ -249,6 +249,7 @@ local function buildPage(page, tab)
             header.isSection = true
             stack.add(header)
             for _, key in ipairs(section.keys) do stack.add(settingRow(page, key)) end
+            if section.themeCopy then ns.Options.AddThemeCopies(page, stack, true) end
         end
     end
     stack.finish()

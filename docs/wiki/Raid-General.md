@@ -6,7 +6,7 @@ The raid frames as a whole: on or off, the raid view in a 5-player group, Blizza
 
 The **General** tab of the raid options window (`/fuf raid`), under **General** in the top bar (General | 10 | 20 | 40 | Profiles). Its settings belong to the character, not to a raid size: they are the same at every size.
 
-**On this page:** [Header bar](#header-bar) · [Raid frames](#raid-frames) · [Minimap button](#minimap-button) · [Appearance](#appearance)
+**On this page:** [Header bar](#header-bar) · [Raid frames](#raid-frames) · [Appearance](#appearance) · [Minimap button](#minimap-button) · [Copy between themes](#copy-between-themes)
 
 ## Header bar
 
@@ -28,6 +28,16 @@ The **General** tab of the raid options window (`/fuf raid`), under **General** 
 </tbody>
 </table>
 
+## Appearance
+
+<table>
+<thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
+<tbody>
+<tr><td><b>Cell theme</b></td><td>The unit frames' theme, your raid look, or a theme of its own</td><td>Like the unit frames, Own look (raid settings), Wooden plaque, Technology / AI, Parchment &amp; seal, Runestone, Stained glass, Comic, Frost, Pixel, Swiss Clean, Console, Pitwall, Wooden plaque HD, Technology / AI HD, Parchment &amp; seal HD, Runestone HD, Stained glass HD, Comic HD, Frost HD, Goblin workshop, Classic 2.0</td><td>Like the unit frames</td></tr>
+<tr><td><b>Cell opacity (%)</b></td><td>Every raid size; fading out of range comes on top</td><td>10 – 100</td><td>100</td></tr>
+</tbody>
+</table>
+
 ## Minimap button
 
 <table>
@@ -38,13 +48,9 @@ The **General** tab of the raid options window (`/fuf raid`), under **General** 
 </tbody>
 </table>
 
-## Appearance
+## Copy between themes
 
-<table>
-<thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
-<tbody>
-<tr><td><b>Cell theme</b></td><td>The unit frames' theme, your raid look, or a theme of its own</td><td>Like the unit frames, Own look (raid settings), Wooden plaque, Technology / AI, Parchment &amp; seal, Runestone, Stained glass, Comic, Frost, Pixel, Swiss Clean, Console, Pitwall, Wooden plaque HD, Technology / AI HD, Parchment &amp; seal HD, Runestone HD, Stained glass HD, Comic HD, Frost HD, Goblin workshop, Classic 2.0</td><td>Like the unit frames</td></tr>
-<tr><td><b>Cell opacity (%)</b></td><td>Every raid size; fading out of range comes on top</td><td>10 – 100</td><td>100</td></tr>
-</tbody>
-</table>
+Each character keeps separate raid settings for each cell theme. A new theme starts with the current settings. **Like the unit frames** follows the active unit theme. **Own look** uses the Classic set. HD colors share settings with their base theme.
+
+Under **Appearance**, choose **Copy from theme** to load another theme's saved settings or **Copy to theme** to save yours to another theme. Click **Copy** twice to replace the destination's general settings, click-casting bindings and all four sizes (Party, 10, 20 and 40). The selected cell theme stays the same. Unit frame settings are separate.
 

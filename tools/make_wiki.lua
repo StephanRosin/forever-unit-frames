@@ -161,6 +161,11 @@ end
 
 -- A section's first paragraph, where its table alone does not say enough.
 local SECTION_NOTE = {
+    theme = "**Copy from theme** replaces the current unit frame settings with a saved theme's settings."
+        .. " **Copy to theme** saves the current settings to another theme, even one you have never used."
+        .. " Select a theme and click **Copy** twice to confirm. This includes every frame, its position and"
+        .. " its appearance. The destination keeps its theme and color. Personal preferences such as language"
+        .. " stay with you. For positions alone, use **Take positions from**.",
     frames = "Below **Use unit frames**, one switch per frame: the frame's own, as on its page (Layout tab). Off,"
         .. " **Use unit frames** makes every unit frame count as off and none of Blizzard's frames is hidden any"
         .. " more (they come back after a `/reload`). Each frame's own switch keeps its"
@@ -492,6 +497,19 @@ local perCharacter = RaidSchema.PerCharacter
 
 -- More after a raid tab's settings: sections { title, lines }.
 local RAID_TAB_EXTRA = {
+    general = {
+        { "Copy between themes", {
+        "Each character keeps separate raid settings for each cell theme. A new theme starts with the current"
+            .. " settings. **Like the unit frames** follows the active unit theme. **Own look** uses the Classic"
+            .. " set. HD colors share settings with their base theme.",
+        "",
+        "Under **Appearance**, choose **Copy from theme** to load another theme's saved settings or **Copy to"
+            .. " theme** to save yours to another theme. Click **Copy** twice to replace the destination's general"
+            .. " settings, click-casting bindings and all four sizes (Party, 10, 20 and 40). The selected cell"
+            .. " theme stays the same. Unit frame settings are separate.",
+        "",
+        } },
+    },
     tools = {
         -- Raid/Tools.lua: Tools.Fold.
         { "Folding the bar", {

@@ -4,8 +4,8 @@ local _, ns = ...
 -- The setting `theme` (General) names the one in use; the profile in use
 -- holds its settings. The others wait in UnitProfiles.ThemeSets(), one
 -- copy per theme, the profile's own. CLASSIC is the player's own layout
--- as it was before themes: it is never changed by another theme, so
--- going back to it restores every setting.
+-- as it was before themes. Only an explicit copy may overwrite it
+-- from another theme.
 --
 -- A theme chosen the first time starts from the CLASSIC set (positions,
 -- sizes, auras: everything the player arranged) with the theme's look on
@@ -308,8 +308,10 @@ local function refuse()
     return nil
 end
 
-local function use(p)
-    ns.Config.Import(ns.Settings.Sanitise(copy(p)))
+local function use(p, theme)
+    local profile = ns.Settings.Sanitise(copy(p))
+    if theme then profile.general.theme = theme end
+    ns.Config.Import(profile)
     ns.Storage.Save()
 end
 
@@ -436,14 +438,51 @@ function Themes.Reset()
     return true
 end
 
--- The themes with stored settings to copy from, in the library's order
--- (an HD theme's are its base's).
-function Themes.Stored()
-    local sets, list = storedSets(), {}
+local function copyContext(raid)
+    if raid then return ns.RaidCell.Theme(), ns.RaidProfiles.ThemeSets() end
+    return Themes.Current(), storedSets()
+end
+
+-- One entry per family. A source must exist, a destination may be new.
+function Themes.CopyChoices(raid, intoCurrent)
+    local current, sets = copyContext(raid)
+    if not sets then return {} end
+    current = Lib.SetKey(current)
+    local list = {}
     for _, id in ipairs(Lib.MenuIds(Lib.SpecIds(Themes.SPECS))) do
-        if sets[id] and id ~= Lib.SetKey(Themes.Current()) then list[#list + 1] = id end
+        if id ~= current and (not intoCurrent or type(sets[id]) == "table") then list[#list + 1] = id end
     end
     return list
+end
+
+function Themes.Stored()
+    return Themes.CopyChoices(false, true)
+end
+
+-- Copy all scopes, including positions and explicit overrides. Replacing
+-- the set also clears overrides where the source uses defaults. The
+-- destination keeps its theme, colour and the normal personal settings.
+function Themes.CopySettings(from, to, raid)
+    local why = refuse()
+    if why then return nil, why end
+    if not Themes.SPECS[from] or not Themes.SPECS[to] then return nil, "UNKNOWN" end
+    local current, sets = copyContext(raid)
+    if not sets then return nil, "WAITING" end
+    local active = Lib.SetKey(current)
+    from, to = Lib.SetKey(from), Lib.SetKey(to)
+    if from == to or (from ~= active and to ~= active) then return nil, "UNKNOWN" end
+    if to == active then
+        local source = sets[from]
+        if type(source) ~= "table" then return nil, "GONE" end
+        if raid then ns.RaidProfiles.ApplyTheme(source) else use(source, current) end
+    elseif raid then
+        ns.RaidProfiles.StoreTheme(to)
+    else
+        local profile = copy(ns.Config.Profile())
+        profile.general.theme = to
+        sets[to] = profile
+    end
+    return true
 end
 
 -- Every setting that places something: the frames' position, and each

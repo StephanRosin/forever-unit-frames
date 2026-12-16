@@ -507,6 +507,7 @@ local function addSections(page, stack, scope, tab)
             if section.themeCopy then
                 stack.add(themeColorRow(page))
                 page.hasFolds = true   -- the colour row comes and goes with the theme
+                Options.AddThemeCopies(page, stack, false)
                 stack.add(themeCopyRow(page))
             end
             for _, id in ipairs(section.hub or {}) do
@@ -694,6 +695,75 @@ function themeCopyRow(page)
     function row:Refresh() refresh(self); self.button.text:SetText(L.THEME_COPY_PICK) end
     row:Refresh()
     return row
+end
+
+-- Both windows copy the entire set in either direction. The choice
+-- alone never writes, and a confirmation belongs to one pair of themes.
+local THEME_PICKER_W = 200
+function Options.AddThemeCopies(page, stack, raid)
+    local function current() return raid and ns.RaidCell.Theme() or ns.Themes.Current() end
+    local function title(id)
+        if raid and id == ns.Themes.CLASSIC then return L.THEME_COPY_OWN end
+        return Schema.EnumText(ns.Settings.Get("theme"), id)
+    end
+    local rows = {}
+    local function add(intoCurrent)
+        local row, selected, active, profile
+        local function items()
+            local list = {}
+            for _, id in ipairs(ns.Themes.CopyChoices(raid, intoCurrent)) do
+                list[#list + 1] = { value = id, text = title(id) }
+            end
+            if #list == 0 then list[1] = { value = NONE_THEME, text = L.THEME_COPY_NONE } end
+            return list
+        end
+        row = Widgets.Dropdown(page, {
+            label = intoCurrent and L.THEME_COPY_ALL_FROM or L.THEME_COPY_ALL_TO,
+            hint = function()
+                return (intoCurrent and L.THEME_COPY_TARGET or L.THEME_COPY_SOURCE):format(title(current()))
+            end,
+            width = THEME_PICKER_W, items = items, get = function() return selected end,
+            set = function(id)
+                row.copy.Disarm()
+                if id ~= NONE_THEME then selected = id end
+            end,
+        })
+        local function apply()
+            if not selected or active ~= current() or profile ~= ns.UnitProfiles.Active() then return end
+            local from, to = active, selected
+            if intoCurrent then from, to = to, from end
+            local ok, why = ns.Themes.CopySettings(from, to, raid)
+            if not ok then ns.Print(L["THEME_REFUSED_" .. why]); return end
+            if not raid and intoCurrent then themeUndo = nil end
+            ns.Print(L.THEME_COPY_DONE:format(title(from), title(to)))
+            for _, other in ipairs(rows) do
+                other.copy.Disarm()
+                other:Refresh()
+            end
+        end
+        row.copy = Chrome.ConfirmButton(row, L.RAID_PROFILES_COPY, apply, L.THEME_COPY_CONFIRM)
+        row.copy:SetPoint("LEFT", row.button, "RIGHT", FOOTER_GAP, 0)
+        row:HookScript("OnHide", row.copy.Disarm)
+        local refresh, enable = row.Refresh, row.SetEnabled
+        function row:Refresh()
+            if active ~= current() or profile ~= ns.UnitProfiles.Active() then
+                active, profile, selected = current(), ns.UnitProfiles.Active(), nil
+                self.copy.Disarm()
+            end
+            refresh(self)
+            if not selected then self.button.text:SetText(L.THEME_COPY_PICK) end
+            self.copy:SetEnabled(self.enabledState ~= false and selected ~= nil)
+        end
+        function row:SetEnabled(on)
+            enable(self, on)
+            if not on then self.copy.Disarm() end
+            self.copy:SetEnabled(on and selected ~= nil)
+        end
+        rows[#rows + 1] = row
+        stack.add(row)
+    end
+    add(true)
+    add(false)
 end
 
 -- A muted text above a tab's sections, as wide as the page (two lines at

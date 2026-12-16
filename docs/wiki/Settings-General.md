@@ -20,6 +20,8 @@ Profiles, export, import and reset are on the **Profiles** page at the bottom of
 
 ### Theme (beta)
 
+**Copy from theme** replaces the current unit frame settings with a saved theme's settings. **Copy to theme** saves the current settings to another theme, even one you have never used. Select a theme and click **Copy** twice to confirm. This includes every frame, its position and its appearance. The destination keeps its theme and color. Personal preferences such as language stay with you. For positions alone, use **Take positions from**.
+
 Button: **Apply to all Forever addons**.
 
 Button: **Reset theme**.
