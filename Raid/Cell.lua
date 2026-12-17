@@ -321,10 +321,15 @@ function Cell.OnUnitChanged(button, unit)
     button.unit = unit
     ns.UnitEvents.Bind(button)
     ns.Fire("RAID_CELLS_CHANGED")
-    if unit then
-        ns.Single.UpdateAll(button)
-    else
+    if not unit then
         ns.RaidAuras.Release(button)
+    elseif not UnitExists(unit) then
+        -- A secure header can supply the raid token before its unit data.
+        -- UpdateAll skips it then. Bind the container now so Blizzard can
+        -- deliver UNIT_AURA even without another unit change.
+        ns.RaidAuras.Update(button)
+    else
+        ns.Single.UpdateAll(button)
     end
 end
 

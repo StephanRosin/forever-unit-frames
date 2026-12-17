@@ -219,10 +219,43 @@ function Debug.Range(unit)
     end)
 end
 
+-- The real size can differ from the one selected for a test preview.
+-- Count the containers listening to the right unit, never the auras.
+function Debug.Raid()
+    local size = ns.RaidSize.Current()
+    if not size then return ns.Print("raiddebug: no active profile") end
+    local _, kind = GetInstanceInfo()
+    local visible, members = ns.RaidHeader.VisibleMembers()
+    local bound, rows = 0, 0
+    for unit, button in pairs(members) do
+        local c = button.raidAuras and button.raidAuras.container
+        if c and ns.Secrets.Call(c.GetUnit, c) == unit then
+            bound = bound + 1
+            for _, group in ipairs(ns.RaidAuras.ROW_GROUPS) do
+                if ns.Secrets.Bool(c.HasAuraGroup, c, group.key) and ns.Secrets.Bool(c.IsAuraGroupEnabled, c, group.key) then
+                    rows = rows + 1
+                    break
+                end
+            end
+        end
+    end
+    local function get(key) return ns.RaidConfig.Get(ns.Raid.Scope(size), key) end
+    local row = get("debuffRow") and get("debuffRowMode") or "OFF"
+    ns.Print(("raiddebug: %s combat=%s enabled=%s test=%s visible=%d/%s"):format(
+        show(kind), yesNo(InCombatLockdown), yesNo(ns.RaidHeader.Enabled), yesNo(ns.RaidTestMode.IsOn),
+        visible, show(GetNumGroupMembers())))
+    ns.Print(("mode=%s profile=%d row=%s dispel=%s bound=%d/%d rows=%d"):format(
+        ns.RaidConfig.Get("general", "sizeMode"), size, row, get("dispelFilter"), bound, visible, rows))
+end
+
 -- Hooked in front of the regular /fuf handler so this file can go again
 -- without touching the command code.
 local handler = SlashCmdList.FOREVERUNITFRAMES
 SlashCmdList.FOREVERUNITFRAMES = function(msg)
+    if type(msg) == "string" and msg:lower():match("^%s*raiddebug%s*$") then
+        Debug.Raid()
+        return
+    end
     local unit = type(msg) == "string" and msg:lower():match("^%s*rangedebug%f[%W]%s*(%w*)%s*$")
     if unit then
         Debug.Range(unit)

@@ -60,3 +60,53 @@ ns.Listen("RAID_CONFIG_CHANGED", function(scope, key)
         ns.AfterCombat("partyStyle", ns.Party.StyleAll)
     end
 end)
+
+-- Count distinct raid tokens. A player can appear on several panels,
+-- and an own panel can take whole groups out of the main one.
+function Header.VisibleMembers()
+    local seen, count = {}, 0
+    for _, button in ipairs(Cell.buttons) do
+        local unit = ns.Secrets.Plain(button.unit, "string")
+        if unit and unit:match("^raid%d+$") and not seen[unit] and button:IsVisible() then
+            seen[unit] = button
+            count = count + 1
+        end
+    end
+    return count, seen
+end
+
+-- At battleground entry the last roster event can precede the full
+-- count or even the members' names. SecureGroupHeaders skip nameless
+-- entries. Check again after loading, including the unchanged-size case.
+local ENTRY_CHECKS = { 0, 1, 4 }
+local entry = 0
+local function inBattleground()
+    local _, kind = GetInstanceInfo()
+    return kind == "pvp"
+end
+
+local function checkRoster(run)
+    if run ~= entry or not Header.anchor or not Header.Enabled() or not inBattleground()
+        or not IsInRaid() or ns.RaidTestMode.IsOn() or not UIParent:IsVisible() then return end
+    local previous = ns.RaidSize.Current()
+    local size = ns.RaidSize.Update()
+    -- A size change already schedules the new layout. A fixed profile
+    -- may deliberately show only part of a larger battleground.
+    if size == previous and Header.VisibleMembers() < math.min(size, GetNumGroupMembers()) then
+        Panel.RefreshAll()
+    end
+end
+
+local function entering()
+    entry = entry + 1
+    if not inBattleground() then return end
+    local run = entry
+    for _, delay in ipairs(ENTRY_CHECKS) do
+        C_Timer.After(delay, function()
+            if run == entry then ns.AfterCombat("raidBattleground", function() checkRoster(run) end) end
+        end)
+    end
+end
+ns.On("PLAYER_ENTERING_WORLD", entering)
+ns.On("LOADING_SCREEN_DISABLED", entering)
+ns.On("ZONE_CHANGED_NEW_AREA", entering)
