@@ -10,6 +10,17 @@ faction shows no PvP crest. Nothing breaks, and it all comes back as soon as the
 again. Where the game itself can draw a secret value (health bars, aura borders, combo points), it
 still shows in full.
 
+### What if raid groups or debuffs are missing in a battleground?
+
+Allow a few seconds after the loading screen for the roster to fill in. If you enter in combat,
+WoW may delay layout changes until combat ends. Run `/fuf raiddebug` **before reloading**.
+The two chat lines show how many raid members are visible, the active size profile, and how
+many frames are tracking auras and have a debuff row enabled. They contain no player names.
+
+In `/fuf raid`, check **Debuffs > Debuff row > Show the row** for the size shown by
+`profile`. Each size has its own settings. Test mode uses sample icons for the size you are
+editing. If the issue persists, include the battleground name and the two chat lines in your report.
+
 ### Why is a frame still bright when my spell is out of range?
 
 Open `/fuf` and go to **General > Status > Range**. Friends default to **40 yards**.

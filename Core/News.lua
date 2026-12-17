@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.96.2"] = {
+        lines = { "NEWS_0_96_2_GROUPS", "NEWS_0_96_2_DEBUFFS", "NEWS_0_96_2_DEBUG" },
+    },
     ["0.96.1"] = {
         lines = { "NEWS_0_96_1_RANGE", "NEWS_0_96_1_DEBUG", "NEWS_0_96_1_MANA" },
         action = { text = "TAB_status", run = function() ns.Options.Open("general", "status") end },
