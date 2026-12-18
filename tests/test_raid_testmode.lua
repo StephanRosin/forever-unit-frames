@@ -53,6 +53,17 @@ local seen = {}
 ns.Units.ForEachFrame(function(frame) seen[frame] = true end)
 H.checkTrue("every-frame loop reaches them", seen[f1])
 
+-- Test cells are bound to the player, but show the sample's level and name.
+RC.Set("r10", "nameText", "NAME_LEVEL")
+local priest = Cell.fakes[2].texts.healthLeft
+H.check("preview level and name", priest._fmt:format(unpack(priest._args)), "58 Priest")
+H.check("dead with level", Cell.fakes[3].texts.healthRight:GetText(), ns.L.STATUS_DEAD)
+Test.Preview(20)
+H.check("other size keeps names only", Cell.fakes[2].texts.healthLeft:GetText(), "Priest")
+Test.Preview(nil)
+RC.Set("r10", "nameText", "NAME")
+H.check("back to name only", priest:GetText(), "Priest")
+
 -- The player AFK: the pretend cells keep their samples (they sit on the
 -- player, but never show its live state).
 local sampleSecond = Cell.fakes[4].texts.healthRight:GetText()

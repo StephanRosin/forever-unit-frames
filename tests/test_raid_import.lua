@@ -7,10 +7,16 @@ P.Attach({})
 
 -- A size's export goes on, nothing skipped.
 RC.Set("r20", "cellWidth", 120)
+RC.Set("r20", "nameText", "NAME_LEVEL")
 local ok, skipped = P.Import(P.Export(20), 10)
 H.check("export imports", ok, true)
 H.check("nothing skipped", skipped, 0)
 H.check("imported", RC.Get("r10", "cellWidth"), 120)
+
+H.check("name format imported", RC.Get("r10", "nameText"), "NAME_LEVEL")
+H.check("party profile unchanged", RC.Get("r5", "nameText"), "NAME")
+H.check("old profile imports", P.Import("1;aCW120", 10), true)
+H.check("old profile shows names only", RC.Get("r10", "nameText"), "NAME")
 
 -- The defaults string resets the size.
 RC.Set("r40", "cellWidth", 150)

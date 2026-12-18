@@ -29,8 +29,11 @@ M.RunTimers()
 H.check("party: party frames hidden", header:IsShown(), false)
 H.checkTrue("party: raid panel shown", ns.RaidHeader.panel:IsShown())
 H.check("party: you and your party in the panel", ns.RaidHeader.Count(1), 2)
+RC.Set("r5", "nameText", "NAME_LEVEL")
+H.check("party view uses the party name setting", ns.Config.Get("raid", "textHealthLeft"), "NAME_LEVEL")
 M.SetRaidRoster({ { name = "Ann", class = "PRIEST", subgroup = 1 } })
 H.check("raid: party frames hidden", header:IsShown(), false)
+H.check("raid keeps its own name setting", ns.Config.Get("raid", "textHealthLeft"), "NAME")
 M.SetRaidRoster({})
 
 -- Off: the unit frames' own rule again.

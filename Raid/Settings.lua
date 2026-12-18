@@ -254,6 +254,8 @@ RaidSettings.Define({ key = "lowManaWarn", code = "YB", scope = "frame", class =
 RaidSettings.Define({ key = "lowManaBelow", code = "YD", scope = "frame", class = "behaviour", type = "int", min = 5,
     max = 60, default = 20 })
 RaidSettings.Define({ key = "lowManaPulse", code = "YE", scope = "frame", class = "behaviour", type = "bool", default = true })
+RaidSettings.Define({ key = "nameText", code = "YL", scope = "frame", class = "behaviour", type = "enum",
+    values = { "NAME", "NAME_LEVEL" }, default = "NAME" })
 -- The line under the name: missing health, percent, current health, none.
 -- Dead, ghost, offline and AFK replace it.
 RaidSettings.Define({ key = "secondLine", code = "SL", scope = "frame", class = "behaviour", type = "enum",

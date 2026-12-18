@@ -94,7 +94,7 @@ Schema.TABS = {
         { id = "lowMana", keys = { "lowManaWarn", "lowManaBelow", "lowManaPulse" } },
     } },
     { id = "texts", sections = {
-        { id = "texts", keys = { "nameClassColor", "nameColor", "secondLine", "secondLineColor" } },
+        { id = "texts", keys = { "nameText", "nameClassColor", "nameColor", "secondLine", "secondLineColor" } },
         { id = "fonts", keys = { "fontFace", "nameFontSize", "secondFontSize", "fontOutline", "fontShadow" } },
     } },
     { id = "debuffs", sections = {

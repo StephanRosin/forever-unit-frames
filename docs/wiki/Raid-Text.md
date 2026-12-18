@@ -13,6 +13,7 @@ The **Text** tab of the raid options window (`/fuf raid`), under a raid size in 
 <table>
 <thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
 <tbody>
+<tr><td><b>Name</b></td><td></td><td>Name, Level and name</td><td>Name</td></tr>
 <tr><td><b>Name in class color</b></td><td></td><td>On, Off</td><td>Off</td></tr>
 <tr><td><b>Name color</b></td><td>Unless the name is in its class color</td><td>Color</td><td><code>#ffffff</code></td></tr>
 <tr><td><b>Second line</b></td><td></td><td>Missing health, Percent, Current health, None</td><td>Missing health</td></tr>

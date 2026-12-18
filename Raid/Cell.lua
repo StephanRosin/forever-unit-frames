@@ -55,7 +55,7 @@ local FIXED = {
     titlePercent = 0, portraitMode = "OFF", castbarEnabled = false,
     buffsEnabled = false, debuffsEnabled = false, threatGlow = false,
     titleClassIcon = false, healBeyond = false, shadowEnabled = false, groupRole = false,
-    textHealthLeft = "NAME", textPowerLeft = "NONE", textPowerRight = "NONE",
+    levelColorMode = "TEXT", textPowerLeft = "NONE", textPowerRight = "NONE",
     titleTextCenter = "NONE", textHealthCenter = "NONE", textPowerCenter = "NONE",
     borderPadding = 0,
 }
@@ -106,8 +106,8 @@ end
 local function insetX(key) return function() return (Cell.Inset(get(key))) end end
 local function insetY(key) return function() return select(2, Cell.Inset(get(key))) end end
 
--- The raid profile's look, in unit-frame settings. The second line's
--- values are the text tags of the same name. The raid marker
+-- The raid profile's look, in unit-frame settings. Both lines use the
+-- unit frames' text tags directly. The raid marker
 -- (Elements/RaidMarker.lua) at its point, just inside the cell; the group
 -- icons (Elements/GroupIcons.lua) switched and sized from the profile;
 -- range fading (Elements/Range.lua) from the profile.
@@ -145,6 +145,7 @@ local MAPPED = {
     powerColorRage = function() return get("powerColorRage") end,
     powerColorFocus = function() return get("powerColorFocus") end,
     powerColorEnergy = function() return get("powerColorEnergy") end,
+    textHealthLeft = function() return get("nameText") end,
     textHealthRight = function() return get("secondLine") end,
     barNameColorMode = function() return get("nameClassColor") and "CLASS" or "WHITE" end,
     fontFace = themed("fontFace", function() return get("fontFace") end),

@@ -34,6 +34,10 @@ local function refresh(frame)
         and (r.role ~= "DAMAGER" or get("roleIconDamager") == true)
     if shown then r.icon:SetTexture(texture) end
     r.icon:SetShown(shown)
+    if r.nameInset and r.insetShown ~= shown then
+        ns.Texts.SetNameInset(frame, shown and r.nameInset or 0)
+        r.insetShown = shown
+    end
 end
 
 function Role.Style(frame)
@@ -43,8 +47,14 @@ function Role.Style(frame)
     r.holder:ClearAllPoints()
     r.holder:SetAllPoints(frame)
     local point, x, y = Cell.IconPoint(frame, "role")
+    r.nameInset, r.insetShown = nil, nil
     if point then
         local size = Pixel.Snap(get("iconSize"), nil, 1)
+        -- Keep the leading digits clear of a left-hand role badge on narrow cells.
+        if (point == "LEFT" or point == "TOPLEFT") and get("nameText") == "NAME_LEVEL"
+            and frame.healthWidth > size + 2 * ns.Texts.CENTRE_INSET then
+            r.nameInset = size
+        end
         r.icon:ClearAllPoints()
         r.icon:SetPoint(point, frame, point, Pixel.Snap(x), Pixel.Snap(y))
         r.icon:SetSize(size, size)

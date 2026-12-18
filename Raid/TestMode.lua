@@ -22,11 +22,11 @@ ns.RaidTestMode = Test
 
 local Cell, Layout, Header = ns.RaidCell, ns.RaidLayout, ns.RaidHeader
 
--- Ten members, repeated: five to a group, a tank and a healer in most.
+-- Ten members (class, role, level), repeated five to a group.
 Test.SAMPLES = {
-    { "WARRIOR", "TANK" }, { "PRIEST", "HEALER" }, { "MAGE", "DAMAGER" }, { "ROGUE", "DAMAGER" },
-    { "HUNTER", "DAMAGER" }, { "PALADIN", "HEALER" }, { "DRUID", "HEALER" }, { "WARLOCK", "DAMAGER" },
-    { "SHAMAN", "HEALER" }, { "WARRIOR", "DAMAGER" },
+    { "WARRIOR", "TANK", 60 }, { "PRIEST", "HEALER", 58 }, { "MAGE", "DAMAGER", 55 }, { "ROGUE", "DAMAGER", 59 },
+    { "HUNTER", "DAMAGER", 57 }, { "PALADIN", "HEALER", 60 }, { "DRUID", "HEALER", 56 }, { "WARLOCK", "DAMAGER", 54 },
+    { "SHAMAN", "HEALER", 59 }, { "WARRIOR", "DAMAGER", 58 },
 }
 Test.HEALTH = { 1, 0.85, 0.6, 0.35, 0.15, 0.95, 0.7, 0.5 }
 -- Power type by class (Enum.PowerType: 1 rage, 3 energy; everyone else
@@ -124,7 +124,7 @@ end
 Test.PANELS = { mainTanks = { 1, 10 }, mainAssists = { 6 }, myTanks = { 10, 1 }, favourites = { 2, 7 } }
 Test.PETS = { HUNTER = "RAID_TEST_PET_HUNTER", WARLOCK = "RAID_TEST_PET_WARLOCK" }
 
--- The pretend raid of a size: { subgroup, class, assignedRole, name,
+-- The pretend raid of a size: { subgroup, class, assignedRole, name, level,
 -- health, status, role, debuffs, marker, groupIcons, outOfRange, aggro,
 -- target, powerType, lowMana, hot } per member, in raid order.
 function Test.Members(size)
@@ -134,7 +134,7 @@ function Test.Members(size)
         local names = LOCALIZED_CLASS_NAMES_MALE
         list[i] = {
             subgroup = math.floor((i - 1) / Layout.GROUP_SIZE) + 1, class = s[1], assignedRole = s[2], role = s[2],
-            name = type(names) == "table" and names[s[1]] or s[1],
+            name = type(names) == "table" and names[s[1]] or s[1], level = s[3],
             health = Test.HEALTH[(i - 1) % #Test.HEALTH + 1], status = Test.STATUS[i] or false,
             debuffs = Test.DEBUFFS[(i - 1) % #Test.SAMPLES + 1] or {}, marker = Test.MARKERS[i],
             groupIcons = Test.GROUP_ICONS[i] or {},
@@ -156,8 +156,9 @@ function Test.PanelMembers(id, size)
         for _, m in ipairs(all) do
             local word = Test.PETS[m.class]
             if word then
-                list[#list + 1] = { subgroup = m.subgroup, class = m.class, name = ns.L[word], health = m.health,
-                    role = "NONE", assignedRole = "NONE", pet = true, powerType = Test.PET_POWER[m.class],
+                list[#list + 1] = { subgroup = m.subgroup, class = m.class, name = ns.L[word], level = m.level,
+                    health = m.health, role = "NONE", assignedRole = "NONE", pet = true,
+                    powerType = Test.PET_POWER[m.class],
                     status = false, debuffs = {}, groupIcons = {}, outOfRange = false, aggro = false, target = false }
             end
         end

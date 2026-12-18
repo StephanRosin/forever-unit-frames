@@ -60,7 +60,24 @@ H.check("texture follows", cell.health._texture, "Interface\\Buttons\\WHITE8X8")
 H.check("background follows", color(cell.healthBg._color), "0.1 0.1 0.1 0.8")
 H.check("name colour", color(cell.texts.healthLeft._color), "1 0.8 0 1")
 H.check("second line colour", color(cell.texts.healthRight._color), "0.6 0.6 0.6 1")
+-- The level is part of the name and keeps its colour even when the
+-- party frame uses difficulty colours. The second line stays independent.
+C.Set("party", "levelColorMode", "DIFFICULTY")
+M.units.raid1.level = 28
+RC.Set("r10", "nameText", "NAME_LEVEL")
+local name = cell.texts.healthLeft
+H.check("plain level and name", name._fmt:format(unpack(name._args)), "28 Ann")
+H.check("custom name colour with level", color(name._color), "1 0.8 0 1")
+H.check("second line unchanged", cell.texts.healthRight:GetText(), "40")
+M.units.raid1.level = 29
+M.FireEvent("UNIT_LEVEL", "raid1")
+H.check("level up", name._args[1], "29")
+M.units.raid1.level = M.Secret(29)
+M.FireEvent("UNIT_LEVEL", "raid1")
+H.check("hidden level leaves the name", name:GetText(), "Ann")
+M.units.raid1.level = 29
 RC.Set("r10", "nameClassColor", true)
+H.check("class colour with plain level", name._args[1], "29")
 local r, g, b = ns.Health.UnitColor(cell.unit, "CLASS")
 H.check("a mage's blue", r < 1, true)
 H.check("class colour wins", color(cell.texts.healthLeft._color), table.concat({ r, g, b, 1 }, " "))
@@ -138,7 +155,7 @@ H.check("bars section", table.concat(tab("cell").sections[2].keys, ","),
     .. "healthMissingCustom,healthMissingColor,fillVertical,"
     .. "fillReverse,powerStrip,powerStripHeight,powerFill")
 H.check("texts section", table.concat(tab("texts").sections[1].keys, ","),
-    "nameClassColor,nameColor,secondLine,secondLineColor")
+    "nameText,nameClassColor,nameColor,secondLine,secondLineColor")
 H.check("fixed colour choice", ns.RaidSchema.EnumText(RS.Get("healthColorMode"), "STATIC"), "Fixed color")
 H.check("label", ns.RaidSchema.Label("nameColor"), "Name color")
 H.check("the cell tab: no note any more", ns.RaidSchema.Note("cell"), nil)

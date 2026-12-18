@@ -273,7 +273,7 @@ end
 -- the value tags of health texts (test mode).
 -- opts (optional): levelColored (the level in its difficulty colour),
 -- compact ("1234/1234"), infoColor (INFO's class part coloured), scope,
--- sampleName (a test-mode name that NAME shows instead of the unit's).
+-- sampleMember (a pretend raid member, with its own name and level).
 local NO_OPTS = {}
 function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
     opts = opts or NO_OPTS
@@ -283,12 +283,18 @@ function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
         applySample(fs, tag, sample, opts.compact)
     elseif tag == "NONE" then
         fs:SetText("")
-    elseif tag == "NAME" and opts.sampleName then
-        fs:SetText(opts.sampleName)
+    elseif opts.sampleMember and (tag == "NAME" or tag == "NAME_LEVEL") then
+        local member = opts.sampleMember
+        if tag == "NAME_LEVEL" and member.level then
+            fs:SetFormattedText("%d %s", member.level, member.name)
+        else
+            fs:SetText(member.name)
+        end
     elseif tag == "NAME" then
         Texts.SetName(fs, unit, showSurname)
     elseif tag == "NAME_LEVEL" then
-        Texts.SetName(fs, unit, showSurname, levelText(unit, opts.levelColored))
+        local level = levelText(unit, opts.levelColored)
+        Texts.SetName(fs, unit, showSurname, level ~= "" and level or nil)
     elseif tag == "NAME_GROUP" then
         Texts.SetName(fs, unit, showSurname, nil, Texts.RaidGroup(unit))
     elseif tag == "LEVEL" then
@@ -818,11 +824,19 @@ Texts.POWER_TEXT_LEVELS = 5
 -- half the other's font size away from the middle. No unit frame sets it.
 Texts.CENTRE_INSET = 2
 
+-- The role badge can appear or disappear between layout passes.
+function Texts.SetNameInset(frame, extra)
+    local fs = frame.texts.healthLeft
+    local left = ns.Pixel.Snap(Texts.CENTRE_INSET, fs) + extra
+    fs:SetPoint("LEFT", frame.health, "LEFT", left, frame.centredNameY)
+end
+
 local function placeCentred(frame, nameSize, secondSize)
     local Pixel, inset = ns.Pixel, Texts.CENTRE_INSET
     for field, y in pairs({ healthLeft = secondSize / 2, healthRight = -nameSize / 2 }) do
         local fs = frame.texts[field]
         local dy = Pixel.Snap(y, fs)
+        if field == "healthLeft" then frame.centredNameY = dy end
         fs:ClearAllPoints()
         fs:SetPoint("LEFT", frame.health, "LEFT", Pixel.Snap(inset, fs), dy)
         fs:SetPoint("RIGHT", frame.health, "RIGHT", Pixel.Snap(-inset, fs), dy)
@@ -1034,7 +1048,7 @@ function Texts.Update(frame, event)
     opts.compact = Config.Get(frame.key, "textCompact")
     opts.infoColor = Config.Get(frame.key, "infoClassColor")
     opts.scope = frame.key
-    opts.sampleName = ns.Health.Sample(frame) and ns.Health.Sample(frame).name
+    opts.sampleMember = ns.Health.Sample(frame)
     opts.roleSize = Config.Get(frame.key, "fontSize")
     opts.sampleRole = frame.health.preview and ns.GroupIcons.SampleRole(frame) or nil
     local sample = sampleHealth(frame)
@@ -1042,7 +1056,7 @@ function Texts.Update(frame, event)
     -- A cell's second line also says AFK (the badge's word; the badge
     -- itself needs a unit frame's title row). Not on a sample: a pretend
     -- cell sits on the player and never shows the player's live state.
-    if not word and frame.centerTexts and not ns.Health.Sample(frame)
+    if not word and frame.centerTexts and not opts.sampleMember
         and Texts.AwayState(frame.unit) == "AFK" then
         word = "AFK"
     end

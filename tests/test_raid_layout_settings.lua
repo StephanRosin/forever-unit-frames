@@ -8,7 +8,7 @@ local CODES = {
     groupBy = "GB", sortBy = "SO", blockDirection = "BD", blocksPerLine = "BL", cellGrowth = "CG",
     cellsPerLine = "CL", cellWidth = "CW", cellHeight = "CH", cellSpacing = "CS", blockSpacing = "BS",
     blockTitles = "BT", hideEmpty = "HE", panelBorder = "PB", blockBorder = "BB", cellBorder = "CB",
-    healthColorMode = "HM", powerStrip = "PS", secondLine = "SL", nameClassColor = "NC",
+    healthColorMode = "HM", powerStrip = "PS", nameText = "YL", secondLine = "SL", nameClassColor = "NC",
 }
 for key, code in pairs(CODES) do
     local def = RS.Get(key)
@@ -27,6 +27,7 @@ H.check("direction values", values("blockDirection"), "HORIZONTAL,VERTICAL")
 H.check("growth values", values("cellGrowth"), "DOWN,RIGHT")
 H.check("health colour values, append only", values("healthColorMode"), "CLASS,STATIC,GRADIENT,INVERTED_CLASS,INVERTED_STATIC,THRESHOLDS")
 H.check("power strip values", values("powerStrip"), "ALL,MANA,HEALERS,OFF")
+H.check("name choices", values("nameText"), "NAME,NAME_LEVEL")
 H.check("second line values", values("secondLine"), "DEFICIT,PERCENT,CURRENT,NONE")
 
 RC.Use({})
@@ -34,7 +35,7 @@ local DEFAULTS = {
     groupBy = "GROUP", sortBy = "INDEX", blockDirection = "HORIZONTAL", blocksPerLine = 8, cellGrowth = "DOWN",
     cellsPerLine = 5, cellSpacing = 2, blockSpacing = 6, blockTitles = false, hideEmpty = true,
     panelBorder = true, blockBorder = false, cellBorder = false, healthColorMode = "CLASS",
-    powerStrip = "MANA", secondLine = "DEFICIT", nameClassColor = false,
+    powerStrip = "MANA", nameText = "NAME", secondLine = "DEFICIT", nameClassColor = false,
 }
 for key, want in pairs(DEFAULTS) do
     H.check(key .. " default", RC.Get("r20", key), want)

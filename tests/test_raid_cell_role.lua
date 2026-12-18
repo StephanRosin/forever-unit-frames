@@ -37,6 +37,19 @@ H.check("off", tank.icon:IsShown(), false)
 RC.ResetScope("r10")
 H.checkTrue("on again", tank.icon:IsShown())
 
+-- A visible role on the left must not cover the first digit of a level.
+local function nameInset(i)
+    local cell = Header.headers[1]:GetAttribute("child" .. i)
+    return select(4, cell.texts.healthLeft:GetPoint(1))
+end
+H.check("no level: original inset", nameInset(1), 2)
+RC.Set("r10", "nameText", "NAME_LEVEL")
+H.check("level clears the tank badge", nameInset(1), 16)
+H.check("hidden damage badge takes no room", nameInset(3), 2)
+RC.Set("r10", "roleIconPoint", "RIGHT")
+H.check("right badge leaves the level alone", nameInset(1), 2)
+RC.Set("r10", "roleIconPoint", "LEFT")
+
 -- Roles change: the icons follow; secret ones show nothing.
 M.units.raid4.role = "HEALER"
 M.FireEvent("PLAYER_ROLES_ASSIGNED")
@@ -44,6 +57,10 @@ H.check("new healer", cid.icon._texture, Role.TEXTURE.HEALER)
 M.units.raid1.role = M.Secret("TANK")
 M.FireEvent("PLAYER_ROLES_ASSIGNED")
 H.check("secret role: none", tank.icon:IsShown(), false)
+
+H.check("new healer: level clears badge", nameInset(4), 16)
+H.check("secret role: release space", nameInset(1), 2)
+RC.ResetScope("r10")
 
 -- Unit frames: none.
 H.check("player frame: none", ns.Frames.player.raidRole, nil)
