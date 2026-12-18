@@ -1881,6 +1881,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_96_3_AURAS = "Se ha corregido un error que podía mostrar la descripción del icono contiguo al pasar el cursor sobre un beneficio o perjuicio si WoW retrasaba el cambio de tamaño de los iconos."
 L.NEWS_0_96_2_GROUPS = "Al entrar en un campo de batalla, los marcos de banda vuelven a comprobar si faltan grupos tras la carga."
 L.NEWS_0_96_2_DEBUFFS = "Los marcos de banda ahora registran los perjuicios aunque WoW tarde en cargar los datos de un jugador."
 L.NEWS_0_96_2_DEBUG = "Si siguen faltando grupos o perjuicios, escribe /fuf raiddebug antes de recargar la interfaz e incluye el resultado en tu informe."
