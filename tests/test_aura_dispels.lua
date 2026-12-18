@@ -64,8 +64,8 @@ H.checkTrue("on: debuffs still shown", dc:IsShown())
 
 -- Own size and place.
 C.Set("party", "dispelsSize", 30)
-H.check("own size", xc._groups.other.layout.elementWidth, 30)
-H.check("debuffs keep theirs", dc._groups.other.layout.elementWidth, C.Get("party", "debuffsSize"))
+H.check("own size", M.AuraElementSize(xc._groups.other), 30)
+H.check("debuffs keep theirs", M.AuraElementSize(dc._groups.other), C.Get("party", "debuffsSize"))
 local point, rel, relPoint = xc:GetPoint(1)
 H.check("centred on the member", point .. relPoint, "CENTERCENTER")
 H.check("on the member's block", rel, b.unitBox or b)

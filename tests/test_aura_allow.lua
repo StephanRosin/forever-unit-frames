@@ -27,7 +27,7 @@ H.checkTrue("only the listed spell", allowed.candidateFilters.includeSpellIDs[SH
     and allowed.candidateFilters.includeSpellIDs[REND] == nil)
 H.check("yours still first", dc._groups.own.filter, "HARMFUL|PLAYER")
 H.check("after yours, on a new line", allowed.layout.forceNewLine, true)
-H.check("at the normal size", allowed.layout.elementWidth, C.Get("target", "debuffsSize"))
+H.check("at the normal size", M.AuraElementSize(allowed), C.Get("target", "debuffsSize"))
 C.Set("target", "debuffsHighlightOwn", false)
 H.check("not mine first: same rows", dc._groups.allowed.layout.forceNewLine, false)
 H.check("not mine first: still on", dc._groups.allowed.enabled, true)

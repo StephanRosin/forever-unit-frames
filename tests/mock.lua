@@ -742,6 +742,14 @@ local function newAuraButton(container, group)
     return b
 end
 
+-- CustomAuraContainerFlowLayoutMixin:GetElementSize uses the button's
+-- current dimensions unless a group overrides them (e.g. a spacer).
+-- The client can still read them while auras are secret.
+function M.AuraElementSize(group, index)
+    local button = group.frames[index or 1]
+    return group.layout.elementWidth or button._w, group.layout.elementHeight or button._h
+end
+
 -- One more batch for a group, as when it shows more auras than it has
 -- buttons (this can happen in combat).
 function M.GrowAuraGroup(container, key)

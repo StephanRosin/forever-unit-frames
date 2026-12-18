@@ -30,7 +30,7 @@ H.check("own on", dc._groups.own.enabled, true)
 H.check("own filter", dc._groups.own.filter, "HARMFUL|PLAYER")
 H.check("other filter", dc._groups.other.filter, "HARMFUL|!PLAYER")
 H.check("other new line", dc._groups.other.layout.forceNewLine, true)
-H.check("own layout size", dc._groups.own.layout.elementWidth, 26)
+H.check("own layout size", M.AuraElementSize(dc._groups.own), 26)
 H.check("max", dc._groups.other.max, 16)
 H.check("own buttons at 26", debuffs.buttons[1].button:GetWidth(), 26)
 H.check("other buttons at 20", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth(), 20)
@@ -64,7 +64,7 @@ C.Set("target", "debuffsSize", 30)
 C.Set("target", "debuffsOwnSize", 36)
 H.check("other buttons resized", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth(), 30)
 H.check("own buttons resized", debuffs.buttons[1].button:GetWidth(), 36)
-H.check("layout follows", dc._groups.other.layout.elementWidth, 30)
+H.check("layout follows", M.AuraElementSize(dc._groups.other), 30)
 C.Set("target", "debuffsPerRow", 4)
 H.check("4 per row", dc._flow.lineSize, 4 * 30 + 3 * 2 + ns.Pixel.One() / 2)
 C.Set("target", "debuffsGrowth", "LEFT")
@@ -101,20 +101,20 @@ H.check("back: buffs on the debuffs", select(2, bc:GetPoint(1)), dc)
 M.SetCombat(true)
 C.Set("target", "debuffsSize", 24)
 Auras.Style(t)
-H.check("combat: layout kept", dc._groups.other.layout.elementWidth, 20)
+H.check("combat: layout kept", M.AuraElementSize(dc._groups.other), 20)
 -- (Read raw: the button refuses its own methods in combat.)
 H.check("combat: buttons kept", debuffs.buttons[M.AURA_BATCH + 1].button._w, 20)
 M.SetCombat(false)
 M.RunTimers() -- the catch-up after combat is spread over frames
-H.check("after combat: layout", dc._groups.other.layout.elementWidth, 24)
+H.check("after combat: layout", M.AuraElementSize(dc._groups.other), 24)
 H.check("after combat: buttons", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth(), 24)
 C.ResetScope("target")
 
--- Auras secret out of combat (an instance): the buttons refuse, the
--- layout is set anyway, the buttons follow after the next combat.
+-- Auras secret out of combat (an instance): the layout must still
+-- reserve the full button until the new size can be applied.
 M.aurasSecret = true
 C.Set("target", "debuffsSize", 22)
-H.check("secret: layout", dc._groups.other.layout.elementWidth, 22)
+H.check("secret: layout", M.AuraElementSize(dc._groups.other), 20)
 H.check("secret: marked", debuffs.stale, true)
 M.aurasSecret = false
 H.check("secret: buttons refused", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth(), 20)
@@ -123,6 +123,36 @@ H.check("retry waits a frame", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth
 M.RunTimers()
 H.check("retried", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth(), 22)
 H.check("no longer stale", debuffs.stale, false)
+C.ResetScope("target")
+
+-- A blocked shrink must not put the next tooltip inside the previous
+-- icon. Exercise both directions and the retry when restrictions lift.
+for _, key in ipairs({ "buffs", "debuffs" }) do
+    local container = t.auraContainers[key].container
+    local group = container._groups.other
+    for _, direction in ipairs({ "RIGHT", "LEFT" }) do
+        local corner = direction == "RIGHT" and "TOPLEFT" or "TOPRIGHT"
+        local label = key .. " " .. corner
+        C.SetKeys("target", { { key .. "Point", corner }, { key .. "FramePoint", corner },
+            { key .. "Growth", direction }, { key .. "RowGrowth", "DOWN" },
+            { key .. "Size", 32 }, { key .. "Spacing", 2 } })
+        H.check(label .. " start", container._flow.anchor, corner)
+        M.aurasSecret = true
+        C.Set("target", key .. "Size", 20)
+        local width, height = M.AuraElementSize(group)
+        H.check(label .. " step while locked", width + group.layout.elementSpacing, 34)
+        H.check(label .. " row height while locked", height, 32)
+        -- A fresh batch can already use the smaller size in the same row.
+        local nextIndex = #group.frames + 1
+        M.GrowAuraGroup(container, "other")
+        H.check(label .. " new button", M.AuraElementSize(group, nextIndex), 20)
+        H.check(label .. " old button", M.AuraElementSize(group), 32)
+        M.aurasSecret = false
+        M.FireEvent("ADDON_RESTRICTION_STATE_CHANGED", Enum.AddOnRestrictionType.Map, Enum.AddOnRestrictionState.Inactive)
+        M.RunTimers()
+        H.check(label .. " step after retry", M.AuraElementSize(group) + group.layout.elementSpacing, 22)
+    end
+end
 C.ResetScope("target")
 
 -- Made in combat: only after it ends.

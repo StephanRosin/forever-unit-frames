@@ -105,14 +105,17 @@ function AuraContainers.Flow(group)
     }
 end
 
-local function describe(group, enabled, filter, size, newLine)
+-- Let the client measure each button (CustomAuraContainerFlowLayoutMixin).
+-- Auras can be restricted even out of combat. If a button refuses a
+-- smaller size, forcing the new width here would overlap its neighbour.
+local function describe(group, enabled, filter, newLine)
     local spacing = group.spacing
     local rows = spacing + (group.rowGap or 0)
     return {
         enabled = enabled and true or false,
         filter = filter,
         max = group.max,
-        layout = { elementWidth = size, elementHeight = size, elementSpacing = spacing, lineSpacing = rows,
+        layout = { elementSpacing = spacing, lineSpacing = rows,
             groupSpacing = spacing, groupLineSpacing = rows, forceNewLine = newLine },
         -- Any maxDuration hides auras without one; this one keeps every
         -- timed aura (it is compared with the aura's full duration).
@@ -148,8 +151,8 @@ function AuraContainers.PriorityPart(group, part)
     local candidates = {}
     for k, v in pairs(base or {}) do candidates[k] = v end
     candidates.isBossAura = boss
-    local p = describe(group, group.enabled and group.priority == true, boss and group.filter or group.filter .. "|CROWD_CONTROL",
-        group.size, false)
+    local filter = boss and group.filter or group.filter .. "|CROWD_CONTROL"
+    local p = describe(group, group.enabled and group.priority == true, filter, false)
     p.max = math.min(boss and P.bossMax or P.ccMax, group.max)
     p.candidateFilters = candidates
     return p
@@ -171,7 +174,7 @@ function AuraContainers.Part(group, part, apart)
         -- Others' auras on the frame's list while only yours show (auraAllow),
         -- where the rest would start; out of sight it would repeat yours.
         local p = describe(group, group.enabled and group.allowSet ~= nil and not group.far,
-            rest(group, group.allowFilter or group.filter), group.size,
+            rest(group, group.allowFilter or group.filter),
             split and group.highlightOwn and not group.ownSameRow and not apart)
         local candidates = {}
         for k, v in pairs(p.candidateFilters or {}) do candidates[k] = v end
@@ -180,18 +183,18 @@ function AuraContainers.Part(group, part, apart)
         return p
     end
     if part == "own" then
-        return describe(group, group.enabled and split and not apart, rest(group, group.ownFilter), group.ownSize, false)
+        return describe(group, group.enabled and split and not apart, rest(group, group.ownFilter), false)
     elseif split then
         return describe(group, group.enabled and group.otherFilter ~= nil, rest(group, group.otherFilter or group.filter),
-            group.size, group.highlightOwn and not group.ownSameRow and not apart)
+            group.highlightOwn and not group.ownSameRow and not apart)
     end
-    return describe(group, group.enabled, rest(group, group.filter), group.size, false)
+    return describe(group, group.enabled, rest(group, group.filter), false)
 end
 
 -- The one group of the container for yours placed freely: yours at the
 -- own size; off unless they are placed freely.
 function AuraContainers.FreePart(group)
-    return describe(group, group.enabled and group.ownFree and not group.far, rest(group, group.ownFilter), group.ownSize, false)
+    return describe(group, group.enabled and group.ownFree and not group.far, rest(group, group.ownFilter), false)
 end
 
 -- The player's buffs' "lead" group: on while the weapon enchants sit in

@@ -26,7 +26,8 @@ C.Set("target", "buffsCasterBorder", true)
 H.checkTrue("on: own group", bc._groups.own.enabled)
 H.check("own: yours", bc._groups.own.filter, "HELPFUL|PLAYER")
 H.check("other: the rest", bc._groups.other.filter, "HELPFUL|!PLAYER")
-H.check("same size for yours", bc._groups.own.layout.elementWidth, bc._groups.other.layout.elementWidth)
+local otherWidth = M.AuraElementSize(bc._groups.other)
+H.check("same size for yours", M.AuraElementSize(bc._groups.own), otherWidth)
 H.check("same rows", bc._groups.other.layout.forceNewLine, false)
 
 -- Buttons the client makes get the colours.
@@ -56,7 +57,7 @@ H.check("off: own group off", bc._groups.own.enabled, false)
 -- With "mine first" the own size and rows stay as they were.
 C.Set("target", "buffsCasterBorder", true)
 C.Set("target", "buffsHighlightOwn", true)
-H.check("mine first: own size", bc._groups.own.layout.elementWidth, C.Get("target", "buffsOwnSize"))
+H.check("mine first: own size", M.AuraElementSize(bc._groups.own), C.Get("target", "buffsOwnSize"))
 H.check("mine first: new line", bc._groups.other.layout.forceNewLine, true)
 
 -- Debuffs keep their dispel colours: never split for it.
