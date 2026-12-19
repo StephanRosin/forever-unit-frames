@@ -1887,6 +1887,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
 L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
+L.NEWS_0_98_0_FONTS = "Du kannst die Schriftgröße für Gesundheit und Ressourcen getrennt einstellen. Öffne in /fuf Allgemein → Aussehen → Schrift oder wähle bei einem Rahmen Texte → Schrift. Auto übernimmt die bisherige Schriftgröße der Werte."
 L.NEWS_0_97_1_FOCUS = "Wenn du den Fokusrahmen für Gruppenmitglieder ausblendest, bleibt er auch bei Kampfbeginn verborgen. Das gilt für Gruppen und Schlachtzüge."
 L.NEWS_0_97_0_LEVEL = "Die Schlachtzugsrahmen können die Stufe vor dem Namen in derselben Farbe anzeigen. Wähle unter /fuf raid die Gruppengrösse und dann Texte → Name → Stufe und Name."
 L.NEWS_0_96_3_AURAS = "Wenn WoW eine Grössenänderung verzögerte, konnte beim Überfahren eines Buffs oder Debuffs der Tooltip des Nachbarsymbols erscheinen. Das ist behoben."

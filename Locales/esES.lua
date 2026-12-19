@@ -1888,6 +1888,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_98_0_FONTS = "Ahora puedes ajustar por separado el tamaño de las cifras de salud y poder. En /fuf, abre General → Apariencia → Fuente o elige un marco y abre Textos → Fuente. Auto conserva el tamaño actual de los valores."
 L.NEWS_0_97_1_FOCUS = "Si ocultas el marco de foco para los miembros de tu grupo o banda, ahora permanece oculto al entrar en combate."
 L.NEWS_0_97_0_LEVEL = "Los marcos de banda ahora pueden mostrar el nivel antes del nombre y en el mismo color. En /fuf raid, elige el tamaño del grupo y luego Textos → Nombre → Nivel y nombre."
 L.NEWS_0_96_3_AURAS = "Se ha corregido un error que podía mostrar la descripción del icono contiguo al pasar el cursor sobre un beneficio o perjuicio si WoW retrasaba el cambio de tamaño de los iconos."

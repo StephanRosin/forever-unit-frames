@@ -1916,6 +1916,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: a hunter's Summon Hawk and other summons of a no
 L.NEWS_0_85_2_KEY = "Raid window: the page with the smart buff key opens again (a Lua error since 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Options window: many more sections have an icon of their own: health bar, buffs and debuffs, shields, incoming heals, mana, click-casting, PvP, elite marker, range, totems, combo points and more."
 L.NEWS_0_86_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when entering a battleground with several raid panels."
+L.NEWS_0_98_0_FONTS = "You can now set separate font sizes for health and power numbers. In /fuf, go to General → Appearance → Font or select a frame and open Text → Font. Auto keeps your existing value font size."
 L.NEWS_0_97_1_FOCUS = "With “Hide if focus is in group” enabled, the focus frame stays hidden when combat starts with a party or raid member as your focus."
 L.NEWS_0_97_0_LEVEL = "Raid frames can now show each member’s level before their name in the same color. In /fuf raid, choose a group size, then Text → Name → Level and name."
 L.NEWS_0_96_3_AURAS = "Fixed an issue where hovering over a buff or debuff could show the tooltip for the next icon when WoW delayed an icon size change."
