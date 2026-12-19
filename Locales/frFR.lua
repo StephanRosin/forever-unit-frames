@@ -1883,6 +1883,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les au
 L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Fenêtre d'options : bien plus de sections ont leur propre icône : barre de vie, améliorations et affaiblissements, boucliers, soins entrants, mana, sorts au clic, JcJ, marqueur d'élite, portée, totems, points de combo, etc."
 L.NEWS_0_86_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » en entrant sur un champ de bataille avec plusieurs panneaux de raid."
+L.NEWS_0_97_1_FOCUS = "Si vous masquez le cadre de focalisation pour les membres de votre groupe ou raid, il reste désormais masqué à l’entrée en combat."
 L.NEWS_0_97_0_LEVEL = "Les cadres de raid peuvent désormais afficher le niveau avant le nom, dans la même couleur. Dans /fuf raid, choisissez la taille du groupe, puis Textes → Nom → Niveau et nom."
 L.NEWS_0_96_3_AURAS = "Correction d’un problème qui pouvait afficher l’infobulle de l’icône voisine au survol d’une amélioration ou d’un affaiblissement lorsque WoW retardait le redimensionnement des icônes."
 L.NEWS_0_96_2_GROUPS = "Après votre entrée sur un champ de bataille, les cadres de raid vérifient à nouveau si des groupes manquent après le chargement."
