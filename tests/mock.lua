@@ -1696,7 +1696,10 @@ function M.Reset()
     M.mouseoverExists = false
     M.stateDrivers = setmetatable({}, { __mode = "k" })
     -- [@focus,party] / [@focus,raid]: the focus is one of the group's units.
+    -- GitHub #11: Forever may stop matching both conditions in combat.
+    M.focusGroupUnknown = false
     local function focusGrouped()
+        if M.combat and M.focusGroupUnknown then return false end
         local f = M.units.focus
         if f == nil then return false end
         for _, unit in ipairs(M.group) do
@@ -1713,10 +1716,13 @@ function M.Reset()
                 or (cond == "combat,group" and M.combat and IsInGroup())
                 or (cond == "@mouseover,exists" and M.mouseoverExists)
                 or (cond == "@focus,noexists" and M.units.focus == nil)
+                or (cond == "@focus,combat,group,noexists" and M.combat and IsInGroup() and M.units.focus == nil)
+                or (cond == "@focus,combat,group,harm" and M.combat and IsInGroup() and UnitCanAttack("player", "focus"))
                 or (cond == "@focus,party" and focusGrouped() and not M.inRaid)
                 or (cond == "@focus,raid" and focusGrouped() and M.inRaid)
             assert(cond == nil or cond == "group:raid" or cond == "nogroup:raid" or cond == "group"
                 or cond == "combat" or cond == "combat,group" or cond == "@mouseover,exists"
+                or cond == "@focus,combat,group,noexists" or cond == "@focus,combat,group,harm"
                 or cond == "@focus,noexists" or cond == "@focus,party" or cond == "@focus,raid",
                 "mock: unknown condition " .. tostring(cond))
             if match then

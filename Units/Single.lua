@@ -241,9 +241,47 @@ end
 -- unit exists), or for the player hidden in a group the game's visibility
 -- driver (the player always exists). Out of combat only.
 local GROUP_DRIVER = "[group] hide; show"
--- The focus frame with focusHideInGroup: hidden while your focus is in
--- your party or raid (a friendly focus elsewhere or an enemy shows).
-local FOCUS_DRIVER = "[@focus,noexists] hide; [@focus,party] hide; [@focus,raid] hide; show"
+
+-- Forever can stop matching both party and raid on pull (GitHub #11).
+-- Keep the last known membership while grouped in combat. Clearing focus
+-- or switching to an enemy overrides visibility without losing that hint.
+-- Two friendly units cannot be distinguished while both checks fail.
+local FOCUS_DRIVER = "[@focus,combat,group,noexists] cleared; [@focus,noexists] none; "
+    .. "[@focus,combat,group,harm] enemy; [@focus,party] member; [@focus,raid] member; "
+    .. "[combat,group] unknown; other"
+
+local FOCUS_CHANGED = [[
+    if not newstate then return end
+    local focus = self:GetFrameRef("focus")
+    if newstate == "member" or newstate == "other" or newstate == "none" then
+        self:SetAttribute("member", newstate == "member")
+    end
+    if newstate == "none" or newstate == "cleared" or newstate == "member"
+        or (newstate == "unknown" and self:GetAttribute("member")) then
+        focus:Hide()
+    else
+        focus:Show()
+    end
+]]
+
+local function watchFocus(frame)
+    if not frame.focusDriver then
+        local driver = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
+        driver:SetFrameRef("focus", frame)
+        driver:SetAttribute("_onstate-fuffocus", FOCUS_CHANGED)
+        frame.focusDriver = driver
+    end
+    RegisterStateDriver(frame.focusDriver, "fuffocus", FOCUS_DRIVER)
+end
+
+local function unwatchFocus(frame)
+    local driver = frame.focusDriver
+    if not driver then return end
+    UnregisterStateDriver(driver, "fuffocus")
+    -- State handlers fire only on changes. Reapply even the same value
+    -- when a preview or the ordinary unit watch hands the frame back.
+    driver:SetAttribute("state-fuffocus", nil)
+end
 
 function Single.Watch(frame)
     if frame.key == "player" and Config.Get("player", "playerHideInGroup") then
@@ -251,14 +289,16 @@ function Single.Watch(frame)
         RegisterStateDriver(frame, "visibility", GROUP_DRIVER)
     elseif frame.key == "focus" and Config.Get("focus", "focusHideInGroup") then
         UnregisterUnitWatch(frame)
-        RegisterStateDriver(frame, "visibility", FOCUS_DRIVER)
+        watchFocus(frame)
     else
+        unwatchFocus(frame)
         UnregisterStateDriver(frame, "visibility")
         RegisterUnitWatch(frame)
     end
 end
 
 function Single.Unwatch(frame)
+    unwatchFocus(frame)
     UnregisterUnitWatch(frame)
     UnregisterStateDriver(frame, "visibility")
 end

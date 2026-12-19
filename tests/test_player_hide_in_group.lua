@@ -7,7 +7,7 @@ local ns = H.LoadAddon()
 local C = ns.Config
 C.Use({})
 M.units.player = { name = "Me", level = 60, health = 5, healthMax = 10 }
-M.units.party1 = { name = "Ann", health = 5, healthMax = 10 }
+M.units.party1 = { name = "Ann", friend = true, health = 5, healthMax = 10 }
 ns.Single.CreateAll()
 local p = ns.Frames.player
 
@@ -44,18 +44,66 @@ do
     local focus = ns.Frames.focus
     H.checkTrue("focus: a unit watch by default", focus._unitWatch)
     ns.Config.Set("focus", "focusHideInGroup", true)
-    H.check("focus: the group driver", M.drivers[focus],
-        "[@focus,noexists] hide; [@focus,party] hide; [@focus,raid] hide; show")
     H.check("focus: no unit watch", focus._unitWatch, nil)
-    M.units.focus = M.units.party1
+    H.check("no focus: hidden", focus:IsShown(), false)
+    local tank = M.units.party1
+    local foe = { name = "Foe", hostile = true, health = 1, healthMax = 1 }
+    local outside = { name = "Friend", friend = true, health = 1, healthMax = 1 }
+    local function checkFocus(label, unit, shown)
+        M.units.focus = unit
+        M.EvaluateDrivers()
+        H.check(label, focus:IsShown(), shown)
+    end
+
+    -- GitHub #11: the same tank matches [@focus,party] before a pull
+    -- and neither party nor raid during it.
+    M.focusGroupUnknown = true
+    checkFocus("party tank", tank, false)
+    M.SetCombat(true)
+    checkFocus("tank on pull", tank, false)
+    checkFocus("switch to enemy", foe, true)
+    checkFocus("back to tank", tank, false)
+    checkFocus("clear focus", nil, false)
+    checkFocus("refocus tank", tank, false)
+    checkFocus("enemy again", foe, true)
+    M.SetCombat(false)
+    checkFocus("enemy after combat", foe, true)
+    checkFocus("friendly outside the party", outside, true)
+    M.SetCombat(true)
+    checkFocus("outside friend stays visible", outside, true)
+    M.focusGroupUnknown = false
+    checkFocus("known member in combat", tank, false)
+    M.SetGroup({})
+    checkFocus("leave the party in combat", tank, true)
+    M.SetCombat(false)
     M.SetGroup({ "party1" })
-    H.check("focus in the party: hidden", focus:IsShown(), false)
-    M.units.focus = { name = "Foe", health = 1, healthMax = 1 }
+    checkFocus("no focus before pull", nil, false)
+    M.focusGroupUnknown = true
+    M.SetCombat(true)
+    checkFocus("no previous membership: show a new focus", outside, true)
+    M.SetCombat(false)
+    checkFocus("member after combat", tank, false)
+
+    M.SetRaid(true)
+    M.SetCombat(true)
+    checkFocus("raid tank on pull", tank, false)
+    checkFocus("friendly switch is ambiguous until combat ends", outside, false)
+    M.SetCombat(false)
+    checkFocus("recheck on leaving combat", outside, true)
+    checkFocus("raid tank again", tank, false)
+    M.SetGroup({})
+    M.SetRaid(false)
+    checkFocus("solo", tank, true)
+
     M.SetGroup({ "party1" })
-    H.checkTrue("an enemy focus: shown", focus:IsShown())
-    M.units.focus = nil
+    ns.TestMode.Set(true)
+    checkFocus("preview overrides the driver", tank, true)
+    ns.TestMode.Set(false)
+    H.check("end preview reapplies the same state", focus:IsShown(), false)
     ns.Config.Set("focus", "focusHideInGroup", false)
     H.checkTrue("focus: back to the unit watch", focus._unitWatch)
-    H.check("focus: no driver", M.drivers[focus], nil)
+    H.check("focus: no visibility driver", M.drivers[focus], nil)
+    focus:Show()
+    checkFocus("disabled driver leaves frame alone", nil, true)
+    H.check("focus: no errors", #M.errors, 0)
 end
-
