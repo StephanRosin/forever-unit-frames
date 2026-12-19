@@ -841,7 +841,11 @@ L.SETTING_druidManaHeight = "Hauteur de la bande"
 
 -- Value size, compact values, INFO class colour.
 L.SETTING_valueFontSize = "Taille des valeurs"
-L.HINT_valueFontSize = "Chiffres de santé et de ressource ; Auto : la taille de police"
+L.HINT_valueFontSize = "Auto reprend la taille de police"
+L.SETTING_healthFontSize = "Taille des points de vie"
+L.SETTING_powerFontSize = "Taille des ressources"
+L.HINT_healthFontSize = "Auto reprend la taille des valeurs"
+L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "Valeurs compactes"
 L.HINT_textCompact = "1234/1234 au lieu de 1234 / 1234"
 L.SETTING_infoClassColor = "Info : classe en couleur"

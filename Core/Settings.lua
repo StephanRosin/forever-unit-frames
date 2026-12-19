@@ -28,7 +28,8 @@ Settings.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BO
 Settings.FONT_KEYS = { "fontFace", "fontSize", "fontOutline", "fontShadow" }
 -- What "Apply to all frames" hands back to General: the font settings of
 -- the section the button sits in (the display options have their own).
-Settings.TEXT_STYLE_KEYS = { "fontFace", "fontSize", "valueFontSize", "fontOutline", "fontShadow" }
+Settings.TEXT_STYLE_KEYS = { "fontFace", "fontSize", "valueFontSize", "healthFontSize", "powerFontSize",
+    "fontOutline", "fontShadow" }
 Settings.Define({ key = "fontFace", code = "FF", scope = "inherit", type = "media", mediaKind = "font", default = "Friz Quadrata" })
 Settings.Define({ key = "fontSize", code = "FS", scope = "inherit", type = "int", min = 6, max = 32, default = 12 })
 Settings.Define({ key = "fontOutline", code = "FO", scope = "inherit", type = "enum",
@@ -589,10 +590,15 @@ Settings.Define({ key = "levelColorMode", code = "LV", scope = "frame", type = "
     values = { "TEXT", "DIFFICULTY" }, default = "TEXT" })
 -- "1234/1234" instead of "1234 / 1234".
 Settings.Define({ key = "textCompact", code = "TC", scope = "inherit", type = "bool", default = false })
--- Size of the value texts (health and power numbers, percent, deficit);
--- 0: the font size. Names, level, class and race keep the font size.
-Settings.Define({ key = "valueFontSize", code = "TV", scope = "inherit", type = "int", min = 0, max = 32, default = 0,
-    zeroText = "AUTO" })
+-- Auto follows the shared value size, which in turn follows the regular
+-- font size. Existing profiles keep their shared size without migration.
+local function valueFont(key, code)
+    Settings.Define({ key = key, code = code, scope = "inherit", type = "int", min = 0, max = 32, default = 0,
+        zeroText = "AUTO" })
+end
+valueFont("valueFontSize", "TV")
+valueFont("healthFontSize", "YU")
+valueFont("powerFontSize", "YV")
 -- In "Level, class and race" the class (players) or creature type in the
 -- class colour or the reaction colour; race and the rest keep theirs.
 Settings.Define({ key = "infoClassColor", code = "NK", scope = "inherit", type = "bool", default = false })

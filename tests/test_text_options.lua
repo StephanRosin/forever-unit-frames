@@ -12,7 +12,8 @@ M.units.target = { name = "Leaf", level = 30, class = "DRUID", className = "Drui
 ns.Single.CreateAll()
 local p, t = ns.Frames.player, ns.Frames.target
 
-for key, code in pairs({ textCompact = "TC", valueFontSize = "TV", infoClassColor = "NK" }) do
+for key, code in pairs({ textCompact = "TC", valueFontSize = "TV",
+    healthFontSize = "YU", powerFontSize = "YV", infoClassColor = "NK" }) do
     H.check("code of " .. key, S.Get(key).code, code)
 end
 
@@ -33,6 +34,30 @@ H.check("numbers bigger", size(p.texts.healthLeft), 16)
 H.check("the name keeps the font size", size(p.texts.title), 12)
 C.Set("player", "textHealthRight", "INFO")
 H.check("level/class/race keeps the font size", size(p.texts.healthRight), 12)
+
+-- Font sizes follow the value, even outside its usual bar.
+C.SetKeys("player", { { "textPowerCenter", "PERCENT" }, { "titleTextRight", "POWER_CURRENT_MAX" } })
+H.check("old value size also covers power", size(p.texts.powerCenter), 16)
+C.Set("general", "powerFontSize", 10)
+H.check("inherited power size", size(p.texts.powerCenter), 10)
+H.check("power on the title row", size(p.texts.titleRight), 10)
+H.check("health keeps the shared size", size(p.texts.healthLeft), 16)
+C.SetKeys("player", { { "powerFontSize", 9 }, { "healthFontSize", 18 } })
+H.check("health override", size(p.texts.healthLeft), 18)
+H.check("power override", size(p.texts.powerCenter), 9)
+H.check("name unchanged", size(p.texts.title), 12)
+H.check("info on health bar unchanged", size(p.texts.healthRight), 12)
+local saved = assert(ns.Codec.Decode(ns.Codec.Encode(C.Profile())))
+H.check("saved general power size", saved.general.powerFontSize, 10)
+H.check("saved player power size", saved.player.powerFontSize, 9)
+H.check("saved player health size", saved.player.healthFontSize, 18)
+C.SetKeys("player", { { "healthFontSize", 0 }, { "powerFontSize", 0 } })
+H.check("health auto", size(p.texts.healthLeft), 16)
+H.check("power auto overrides general power", size(p.texts.powerCenter), 16)
+C.Set("player", "valueFontSize", 0)
+H.check("power uses regular size when both auto", size(p.texts.powerCenter), 12)
+C.ClearOverride("player", "powerFontSize")
+H.check("reset follows general power again", size(p.texts.powerCenter), 10)
 
 -- INFO with the class coloured ----------------------------------------------------
 C.Set("target", "textPowerLeft", "INFO")

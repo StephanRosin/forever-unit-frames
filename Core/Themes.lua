@@ -261,7 +261,7 @@ local function growFonts(p, add)
     if add == 0 then return end
     local Config = ns.Config
     for _, scope in ipairs(ns.Settings.SCOPES) do
-        for _, key in ipairs({ "fontSize", "valueFontSize" }) do
+        for _, key in ipairs({ "fontSize", "valueFontSize", "healthFontSize", "powerFontSize" }) do
             local own = p[scope][key]
             if scope == "general" or own ~= nil then
                 local size = Config.ValueIn(p, scope, key)

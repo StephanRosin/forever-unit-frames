@@ -1,5 +1,5 @@
 -- A power tick does no text work on a frame that shows no power value
--- (Elements/Texts.lua: frame.textKinds).
+-- (Elements/Texts.lua: frame.valueSizes).
 local M = H.M
 local ns = H.LoadAddon()
 ns.Config.Use({})

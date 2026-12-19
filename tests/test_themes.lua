@@ -4,9 +4,9 @@ local M = H.M
 -- frame overrides of looks a theme takes over.
 local ns = H.LoadAddon()
 local db = { profiles = { Default = {
-    general = { borderStyle = "BRONZE", fontSize = 12 },
+    general = { borderStyle = "BRONZE", fontSize = 12, healthFontSize = 14 },
     player = { width = 300, height = 67, x = -200, cornerRadius = 10, shieldsBarX = 5 },
-    target = { width = 200, height = 50, x = 200 },
+    target = { width = 200, height = 50, x = 200, powerFontSize = 9 },
 } } }
 ns.Config.Use(ns.Storage.Load(db))
 ns.Storage.Attach(db)
@@ -35,6 +35,9 @@ Config.Set("player", "x", -150)
 H.checkTrue("switch to pixel", Themes.Switch("PIXEL"))
 H.check("pixel: from classic, not from wood", Config.Get("player", "x"), -200)
 H.check("pixel: font larger", Config.Get("general", "fontSize"), 16)
+H.check("pixel: general health values larger", Config.Get("general", "healthFontSize"), 18)
+H.check("pixel: target power values larger", Config.Get("target", "powerFontSize"), 13)
+H.check("pixel: auto power stays auto", Config.Get("general", "powerFontSize"), 0)
 H.check("pixel: two to copy from", #Themes.Stored(), 2)
 
 -- Positions from another theme.

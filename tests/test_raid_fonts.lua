@@ -30,6 +30,8 @@ H.check("cell name size", C.Get("raid", "fontSize"), 11)
 H.check("cell value size", C.Get("raid", "valueFontSize"), 10)
 H.check("cell outline", C.Get("raid", "fontOutline"), "OUTLINE")
 H.check("cell shadow", C.Get("raid", "fontShadow"), true)
+C.Set("general", "healthFontSize", 22)
+C.Set("party", "healthFontSize", 18)
 C.Set("party", "fontSize", 20)
 H.check("not the party frame's size", C.Get("raid", "fontSize"), 11)
 

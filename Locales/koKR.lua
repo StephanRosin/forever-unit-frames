@@ -811,7 +811,11 @@ L.HINT_druidMana = "곰·표범 변신: 자원 바 아래 얇은 띠"
 L.SETTING_druidManaHeight = "띠 높이"
 
 L.SETTING_valueFontSize = "수치 글꼴 크기"
-L.HINT_valueFontSize = "생명력·자원 숫자; 자동: 글꼴 크기"
+L.HINT_valueFontSize = "자동으로 설정하면 글꼴 크기를 사용합니다"
+L.SETTING_healthFontSize = "생명력 글꼴 크기"
+L.SETTING_powerFontSize = "자원 글꼴 크기"
+L.HINT_healthFontSize = "자동으로 설정하면 수치 글꼴 크기를 사용합니다"
+L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "간결한 수치"
 L.HINT_textCompact = "1234 / 1234 대신 1234/1234"
 L.SETTING_infoClassColor = "정보: 직업 색상"

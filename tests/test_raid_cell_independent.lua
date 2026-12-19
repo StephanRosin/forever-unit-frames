@@ -38,6 +38,7 @@ local function another(def, current)
     end
     if t == "color" then return current[1] == 0.5 and { 0.25, 0.5, 0.75, 1 } or { 0.5, 0.25, 0.125, 0.5 } end
     if t == "media" then return current == "Other" and "Another" or "Other" end
+    if def.blocklist then return current == "123" and "456" or "123" end
     if t == "text" then return current == "x" and "y" or "x" end
 end
 
@@ -49,15 +50,18 @@ H.check("outline: the shipped one", C.Get("raid", "fontOutline"), "OUTLINE")
 -- Every party and General setting changed, but the theme: the cells
 -- follow it on purpose (tests/test_themes.lua).
 local before = snapshot()
-local changed = 0
+local unchanged = {}
 for _, def in ipairs(Settings.All()) do
     for _, scope in ipairs({ "general", ns.Party.KEY }) do
-        if def.key ~= "theme" and Settings.AppliesTo(def, scope) and C.Set(scope, def.key, another(def, C.Get(scope, def.key))) then
-            changed = changed + 1
+        if def.key ~= "theme" and Settings.AppliesTo(def, scope) then
+            local old = C.Get(scope, def.key)
+            if not C.Set(scope, def.key, another(def, old)) or ns.SameValue(old, C.Get(scope, def.key)) then
+                unchanged[#unchanged + 1] = scope .. "." .. def.key
+            end
         end
     end
 end
-H.check("party and General settings changed", changed, 442)
+H.check("unchanged party or General settings", table.concat(unchanged, ", "), "")
 H.check("the party frame's texture did change", C.Get(ns.Party.KEY, "barTexture"), "Another")
 
 -- Not one raid answer follows.

@@ -83,7 +83,9 @@ Button: **Apply to all frames**.
 <tbody>
 <tr><td><b>Font</b></td><td></td><td>Font</td><td>Friz Quadrata</td></tr>
 <tr><td><b>Font size</b></td><td></td><td>6 – 32</td><td>12</td></tr>
-<tr><td><b>Value font size</b></td><td>Health and power numbers; Auto: the font size</td><td>0 – 32 (0: Auto)</td><td>Auto</td></tr>
+<tr><td><b>Value font size</b></td><td>Auto uses Font size</td><td>0 – 32 (0: Auto)</td><td>Auto</td></tr>
+<tr><td><b>Health font size</b></td><td>Auto uses Value font size</td><td>0 – 32 (0: Auto)</td><td>Auto</td></tr>
+<tr><td><b>Power font size</b></td><td>Auto uses Value font size</td><td>0 – 32 (0: Auto)</td><td>Auto</td></tr>
 <tr><td><b>Font style</b></td><td></td><td>None, Outline, Thick outline, Monochrome, Soft outline</td><td>Outline</td></tr>
 <tr><td><b>Font shadow</b></td><td></td><td>On, Off</td><td>On</td></tr>
 </tbody>

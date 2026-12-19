@@ -59,7 +59,7 @@ Schema.GENERAL = {
     } },
     { id = "appearance", sections = {
         -- actions: two-click buttons under the rows (Options/Window.lua).
-        { id = "font", keys = { "fontFace", "fontSize", "valueFontSize", "fontOutline", "fontShadow" },
+        { id = "font", keys = ns.Settings.TEXT_STYLE_KEYS,
             actions = { "applyFontToFrames" } },
         -- How the texts read (not the font): also each frame's Text tab.
         { id = "display", keys = { "infoClassColor", "textCompact", "showSurname" } },
@@ -171,7 +171,7 @@ Schema.FRAME = {
     -- The note: what "Info" shows, said once for every text. The font
     -- first: the sizes of every text below.
     { id = "text", note = "texts", sections = {
-        { id = "font", keys = { "fontFace", "fontSize", "valueFontSize", "fontOutline", "fontShadow" } },
+        { id = "font", keys = ns.Settings.TEXT_STYLE_KEYS },
         -- Each text's offset folds under Position (textOffsets).
         { id = "titleText", keys = textOffsets({ "titleText", "titleTextCenter", "titleTextRight", "titleColorMode", "awayBadge", "titleClassIcon", "classIconSize",
             "classIconX", "classIconY", "classIconRing", "classIconRingColor" }, { "titleText", "titleTextCenter", "titleTextRight" }),

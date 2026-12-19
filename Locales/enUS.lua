@@ -865,7 +865,11 @@ L.SETTING_druidManaHeight = "Strip height"
 
 -- Value size, compact values, INFO class colour.
 L.SETTING_valueFontSize = "Value font size"
-L.HINT_valueFontSize = "Health and power numbers; Auto: the font size"
+L.HINT_valueFontSize = "Auto uses Font size"
+L.SETTING_healthFontSize = "Health font size"
+L.SETTING_powerFontSize = "Power font size"
+L.HINT_healthFontSize = "Auto uses Value font size"
+L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "Compact values"
 L.HINT_textCompact = "1234/1234 instead of 1234 / 1234"
 L.SETTING_infoClassColor = "Info: class in color"

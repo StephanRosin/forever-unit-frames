@@ -890,21 +890,22 @@ local function placeCentres(frame)
     end
 end
 
+local VALUE_SIZE_KEYS = { health = "healthFontSize", power = "powerFontSize" }
+
 function Texts.Style(frame)
     local scope = frame.key
-    -- The value kinds the slots show (Texts.Update skips the others' ticks).
-    local kinds = {}
-    for _, slot in ipairs(SLOTS) do
-        local kind = valueKind(slot, Config.Get(scope, slot.setting))
-        if kind then kinds[kind] = true end
-    end
-    frame.textKinds = kinds
+    -- Only resolve sizes for values this frame shows. Texts.Update also
+    -- uses the presence of a power value to skip unnecessary ticks.
+    local valueSizes = {}
+    frame.valueSizes = valueSizes
     frame.powerTextLayer:SetFrameLevel(frame.power:GetFrameLevel() + Texts.POWER_TEXT_LEVELS)
     local font = ns.Media.Font(Config.Get(scope, "fontFace"))
     local size = Config.Get(scope, "fontSize")
     local outline = Config.Get(scope, "fontOutline")
     local shadow = Config.Get(scope, "fontShadow")
-    local valueSize = Config.Get(scope, "valueFontSize")
+    local sharedSize = Config.Get(scope, "valueFontSize")
+    if sharedSize == 0 then sharedSize = size end
+    local secondSize = size
     for _, slot in ipairs(SLOTS) do
         local fs = frame.texts[slot.field]
         -- Raid cells place their two texts their own way, without offsets.
@@ -914,10 +915,16 @@ function Texts.Style(frame)
             fs.offsetX = ns.Pixel.Snap(Config.Get(scope, slot.setting .. "X"), fs)
             fs.offsetY = ns.Pixel.Snap(Config.Get(scope, slot.setting .. "Y"), fs)
         end
-        -- Value texts (numbers, percent) may have a size of their own.
-        local isValue = valueKind(slot, Config.Get(scope, slot.setting)) ~= nil
+        -- A power value can sit on any row, including the title.
+        local kind = valueKind(slot, Config.Get(scope, slot.setting))
+        if kind and not valueSizes[kind] then
+            local own = Config.Get(scope, VALUE_SIZE_KEYS[kind])
+            valueSizes[kind] = own > 0 and own or sharedSize
+        end
+        local slotSize = valueSizes[kind] or size
+        if slot.field == "healthRight" then secondSize = slotSize end
         Texts.SetShadow(fs, shadow)
-        Texts.SetFont(fs, font, (isValue and valueSize > 0) and valueSize or size, outline)
+        Texts.SetFont(fs, font, slotSize, outline)
         fs:ClearAllPoints()
         if not slot.center then
             -- The title clears a theme's title wedge (Elements/ThemeArt.lua).
@@ -935,10 +942,7 @@ function Texts.Style(frame)
     end
     styleBadge(frame)
     placeCentres(frame)
-    if frame.centerTexts then
-        local secondTag = Config.Get(scope, "textHealthRight")
-        placeCentred(frame, size, (SAMPLE_TAGS[secondTag] and valueSize > 0) and valueSize or size)
-    end
+    if frame.centerTexts then placeCentred(frame, size, secondSize) end
     local title = frame.texts.title
     title:SetWordWrap(false)
     title:SetShown(frame.titleHeight > 0)
@@ -1039,7 +1043,7 @@ Texts.VALUE_EVENTS = { UNIT_HEALTH = "health", UNIT_MAXHEALTH = "health",
 function Texts.Update(frame, event)
     -- A power tick changes neither the status word nor any text but a
     -- power value: nothing to do on a frame that shows none (raid cells).
-    if Texts.VALUE_EVENTS[event] == "power" and frame.textKinds and not frame.textKinds.power then return end
+    if Texts.VALUE_EVENTS[event] == "power" and frame.valueSizes and not frame.valueSizes.power then return end
     local showSurname = Config.Get(frame.key, "showSurname")
     -- One table per frame, filled anew: no garbage per event.
     local opts = frame.textOpts or {}

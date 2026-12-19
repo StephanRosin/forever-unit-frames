@@ -841,7 +841,11 @@ L.SETTING_druidManaHeight = "Höhe des Streifens"
 
 -- Value size, compact values, INFO class colour.
 L.SETTING_valueFontSize = "Schriftgröße der Werte"
-L.HINT_valueFontSize = "Gesundheits- und Ressourcenzahlen; Auto: die Schriftgröße"
+L.HINT_valueFontSize = "Auto übernimmt die Schriftgröße"
+L.SETTING_healthFontSize = "Schriftgröße für Gesundheit"
+L.SETTING_powerFontSize = "Schriftgröße für Ressourcen"
+L.HINT_healthFontSize = "Auto übernimmt die Schriftgröße der Werte"
+L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "Kompakte Werte"
 L.HINT_textCompact = "1234/1234 statt 1234 / 1234"
 L.SETTING_infoClassColor = "Info: Klasse farbig"

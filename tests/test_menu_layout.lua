@@ -15,14 +15,15 @@ end
 for _, key in ipairs({ "showSurname", "textCompact", "infoClassColor" }) do
     H.check(key .. " in General > Appearance > Display", where("general", key), "appearance:display")
 end
-for _, key in ipairs({ "fontFace", "fontSize", "valueFontSize", "fontOutline", "fontShadow" }) do
+for _, key in ipairs(ns.Settings.TEXT_STYLE_KEYS) do
+    H.check(key .. " in General > Appearance > Font", where("general", key), "appearance:font")
     H.check(key .. " in Text > Font", where("target", key), "text:font")
 end
 H.check("tapped grey with the health colours", where("target", "tapDenied"), "bars:health")
 H.check("pet layout", where("party", "partyPetWidth"), "group:pets")
 H.check("pet auras apart", where("party", "partyPetAuraMax"), "group:petAuras")
 H.check("apply-font keys: fonts only", table.concat(ns.Settings.TEXT_STYLE_KEYS, ","),
-    "fontFace,fontSize,valueFontSize,fontOutline,fontShadow")
+    "fontFace,fontSize,valueFontSize,healthFontSize,powerFontSize,fontOutline,fontShadow")
 
 -- The menu review (part 6): General's Display in the frame page's order;
 -- the shield's place beside its color; the highlight color with Status.
