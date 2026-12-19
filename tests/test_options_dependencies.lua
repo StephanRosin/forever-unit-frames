@@ -141,15 +141,26 @@ for _, case in ipairs(CASES) do
     for key, value in pairs(with) do C.Set(scope, key, value) end
     O.Select(scope)
     local label = scope .. " " .. parent .. " "
+    -- One switch per tab exercises the live refresh for all its rows.
+    local tabs = {}
     for _, key in ipairs(rows) do
-        O.SelectTab(tabOf(scope, key))
+        local tab = assert(tabOf(scope, key), "missing tab for " .. key)
+        tabs[tab] = tabs[tab] or {}
+        table.insert(tabs[tab], key)
+    end
+    for tab, keys in pairs(tabs) do
+        O.SelectTab(tab)
         C.Set(scope, parent, wake)
-        H.check(label .. "wakes " .. key, rowFor(key) and rowFor(key).enabledState, true)
+        for _, key in ipairs(keys) do
+            local row = rowFor(key)
+            H.check(label .. "wakes " .. key, row and row.enabledState, true)
+        end
         C.Set(scope, parent, off)
-        H.check(label .. "greys " .. key, rowFor(key) and rowFor(key).enabledState, false)
-        -- Greyed, not hidden (a row in a closed placement fold is the fold's).
-        local row = rowFor(key)
-        H.checkTrue(label .. "keeps the row " .. key, row and (row:IsShown() or (row.fold ~= nil and not row.fold.open)))
+        for _, key in ipairs(keys) do
+            local row = rowFor(key)
+            H.check(label .. "greys " .. key, row and row.enabledState, false)
+            H.checkTrue(label .. "keeps the row " .. key, row and (row:IsShown() or (row.fold and not row.fold.open)))
+        end
     end
     C.ResetScope(scope)
 end

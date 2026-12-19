@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# tests/run [pattern]          one process, every test file (or those whose
-#                              name contains pattern)
-# tests/run -j N [pattern]     N processes (at most 4) sharing the files; the
-#                              output of each in turn, then the sums
+# tests/run                   quick checks
+# tests/run --list            available topics and file counts
+# tests/run @auras @party     combine topics or filename fragments
+# tests/run -j 4 --all        full suite, including release checks
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE"
 ADDON="$(cd "$HERE/.." && pwd)"
 JOBS=1
-if [ "$1" = "-j" ]; then JOBS="$2"; shift 2; fi
-if [ "$JOBS" -lt 1 ] || [ "$JOBS" -gt 4 ]; then echo "tests/run: -j 1 to 4" >&2; exit 2; fi
+if [ "$1" = "-j" ]; then
+    if [[ ! "$2" =~ ^[1-4]$ ]]; then echo "tests/run: -j 1 to 4" >&2; exit 2; fi
+    JOBS="$2"
+    shift 2
+fi
+if [ "$1" = "--list" ]; then JOBS=1; fi
+unset FUF_PART
 if [ "$JOBS" -eq 1 ]; then
     # At most 8 GB: a leak between boots fails the run ("not enough memory")
     # instead of filling RAM and swap until the system kills the terminal.

@@ -66,7 +66,8 @@ H.check("hint", Schema.Hint("indicatorTopLeftSpells"), "Spell IDs, or names from
 H.check("no hint", Schema.Hint("cellWidth"), nil)
 H.checkTrue("a tab's note", Schema.Note("colors"))
 
--- Every word in every language: labels, sections, tabs, notes, choices.
+-- The schema needs these English keys. test_locale checks every translation
+-- against the full English key set, including the raid strings.
 local needed = {}
 local function need(name) needed[name] = true end
 for _, tab in ipairs(Schema.TABS) do
@@ -83,9 +84,7 @@ for _, def in ipairs(RS.All()) do
 end
 for _, v in ipairs(ns.Settings.POINTS) do need("ENUM_" .. v) end
 for name in pairs(needed) do
-    for _, code in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
-        H.checkTrue(code .. " has " .. name, type(ns.Locales[code][name]) == "string")
-    end
+    H.checkTrue("English has " .. name, type(ns.Locales.enUS[name]) == "string")
 end
 
 -- Labels fit the label column, hints are no longer than the unit frames'

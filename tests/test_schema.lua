@@ -1,17 +1,24 @@
 local ns = H.LoadAddon()
 local S, Settings, L = ns.Schema, ns.Settings, ns.L
 
--- What a page shows, key -> how often (Schema.SectionKeys: a key of
--- section.with only where its named key applies too).
+-- All frame scopes share the same tab definitions. Check those once.
+for _, tabs in ipairs({ S.GENERAL, S.FRAME }) do
+    for _, tab in ipairs(tabs) do
+        for _, sec in ipairs(tab.sections or {}) do
+            for _, key in ipairs(sec.keys) do H.checkTrue("known key " .. key, Settings.Get(key)) end
+            H.checkTrue("section label " .. sec.id, L["SECTION_" .. sec.id] ~= "SECTION_" .. sec.id)
+        end
+        H.checkTrue("tab label " .. tab.id, L["TAB_" .. tab.id] ~= "TAB_" .. tab.id)
+    end
+end
+
+-- Which rows actually appear still depends on the scope.
 local function keysOf(tabs, scope)
     local seen = {}
     for _, tab in ipairs(tabs) do
         for _, sec in ipairs(tab.sections or {}) do
-            for _, key in ipairs(sec.keys) do H.checkTrue("known key " .. key, Settings.Get(key)) end
             for _, key in ipairs(S.SectionKeys(sec, scope)) do seen[key] = (seen[key] or 0) + 1 end
-            H.checkTrue("section label " .. sec.id, L["SECTION_" .. sec.id] ~= "SECTION_" .. sec.id)
         end
-        H.checkTrue("tab label " .. tab.id, L["TAB_" .. tab.id] ~= "TAB_" .. tab.id)
     end
     return seen
 end

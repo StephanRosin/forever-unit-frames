@@ -24,10 +24,13 @@ H.check("unknown id", T.Get("nope"), nil)
 -- Every shipped key and value, for every class, with the spell book
 -- knowing every spell the data names.
 for id in pairs(M.spells) do M.known[id] = true end
-local classes = ns.RaidBuffData.CLASSES
+-- Only templates with extra values read the class (Templates.Values).
+local function classesFor(template)
+    return template.extra and ns.RaidBuffData.CLASSES or { "DRUID" }
+end
 for _, list in ipairs({ T.ROLES, T.LOOKS }) do
     for _, t in ipairs(list) do
-        for _, class in ipairs(classes) do
+        for _, class in ipairs(classesFor(t)) do
             for key, v in pairs(T.Values(t, class)) do
                 H.checkTrue(t.id .. ": known key " .. key, RS.Get(key))
                 if RS.Get(key) and type(v) == "table" and v[10] ~= nil then
@@ -70,7 +73,7 @@ end
 local isLook = {}
 for _, key in ipairs(lookKeys) do isLook[key] = true end
 for _, role in ipairs(T.ROLES) do
-    for _, class in ipairs(classes) do
+    for _, class in ipairs(classesFor(role)) do
         for key in pairs(T.Values(role, class)) do
             H.check(role.id .. " leaves the look alone: " .. key, isLook[key], nil)
         end

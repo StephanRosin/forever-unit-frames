@@ -38,7 +38,9 @@ local function findings(text)
         return false
     end
     for i, line in ipairs(lines) do
-        if not guarded(line) and not line:match("^%s*%-%-") then
+        -- All watched calls start with Unit. The following lines that use
+        -- their results are still checked even without a call of their own.
+        if line:find("Unit", 1, true) and not guarded(line) and not line:match("^%s*%-%-") then
             for _, api in ipairs(APIS) do
                 -- Right in a condition: if / not / and / or / a comparison.
                 local call = esc(api) .. "%("

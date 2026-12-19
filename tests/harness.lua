@@ -58,6 +58,14 @@ local function withoutPreset(files)
     return out
 end
 
+-- Compile each file once per worker. Calling its chunk again creates fresh
+-- locals and closures. Never cache the namespace, widgets or saved variables.
+local chunks = {}
+local function addonChunk(file)
+    if not chunks[file] then chunks[file] = assert(loadfile(ADDONDIR .. "/" .. file)) end
+    return chunks[file]
+end
+
 -- Fresh mock + fresh namespace, every file loaded like the client does:
 -- chunk(addonName, ns). `files` defaults to the whole TOC without the
 -- preset. XML files are not loaded; the mock mirrors their templates (see
@@ -85,8 +93,7 @@ function H.LoadAddon(files)
     local ns = {}
     for _, f in ipairs(files or withoutPreset(H.TocFiles())) do
         if not f:match("%.xml$") then
-            local chunk = assert(loadfile(ADDONDIR .. "/" .. f))
-            chunk("ForeverUnitFrames", ns)
+            addonChunk(f)("ForeverUnitFrames", ns)
         end
     end
     if os.getenv("FUF_VERIFY_RAID_CACHE") then H.VerifyRaidCache(ns) end

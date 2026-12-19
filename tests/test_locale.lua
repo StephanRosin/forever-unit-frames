@@ -13,20 +13,25 @@ local function specifiers(s)
     return table.concat(list, " ")
 end
 
+local expected = {}
+for key, english in pairs(base) do expected[key] = specifiers(english) end
 for _, code in ipairs(LANGUAGES) do
     local t = ns.Locales[code]
     H.checkTrue(code .. " loaded", type(t) == "table")
     t = t or {}
-    for key, english in pairs(base) do
+    for key, format in pairs(expected) do
         local v = t[key]
-        H.checkTrue(code .. " has " .. key, type(v) == "string" and v ~= "")
-        if type(v) == "string" then
-            H.check(code .. " placeholders of " .. key, specifiers(v), specifiers(english))
-        end
+        -- A plain string has an empty format. Missing or empty text must
+        -- still fail, even for a key with no placeholders.
+        local actual = type(v) == "string" and v ~= "" and specifiers(v) or "<missing or empty>"
+        H.check(code .. " text and placeholders of " .. key, actual, format)
     end
+    local extra = {}
     for key in pairs(t) do
-        H.checkTrue(code .. " key " .. key .. " exists in English", base[key] ~= nil)
+        if expected[key] == nil then extra[#extra + 1] = key end
     end
+    table.sort(extra)
+    H.check(code .. " keys absent from English", table.concat(extra, ", "), "")
     -- Language names are shown in their own language everywhere.
     for _, name in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR" }) do
         H.check(code .. " names " .. name .. " in itself", t["ENUM_language_" .. name], base["ENUM_language_" .. name])
@@ -37,8 +42,8 @@ end
 -- the longest English hint.
 -- The mock counts bytes; a Hangul syllable (3 bytes) is one full-width
 -- glyph, so it counts as two half-size characters here.
+local fs = M.newWidget("FontString")
 local function width(text, size)
-    local fs = M.newWidget("FontString")
     fs:SetFont("x", size, "")
     fs:SetText((text:gsub("[\234-\237][\128-\191][\128-\191]", "xx")))
     return fs:GetStringWidth()

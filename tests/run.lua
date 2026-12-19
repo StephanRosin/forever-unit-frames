@@ -1,23 +1,27 @@
-package.path = "./?.lua;" .. package.path
-local H = dofile("harness.lua")
-_G.H = H
-
-local names = {}
--- tests/run [pattern]: only the test files whose name contains pattern.
--- FUF_PART=i/n (tests/run -j): every n-th file from the i-th, so that n
--- processes share the list.
-local only = arg and arg[1]
-if only == "" then only = nil end
-local part, parts = (os.getenv("FUF_PART") or "1/1"):match("^(%d+)/(%d+)$")
-part, parts = tonumber(part) or 1, tonumber(parts) or 1
-local all = {}
-for f in io.popen('ls test_*.lua'):lines() do
-    if not only or f:find(only, 1, true) then all[#all + 1] = f end
+local groups = dofile("groups.lua")
+if #arg == 1 and arg[1] == "--list" then
+    print("tests/run [-j 1..4] [@topic ... | filename-fragment ... | --all]")
+    print("Default: @quick. Combine topics and fragments to run their union.")
+    local topics = groups.topics()
+    table.insert(topics, 1, "@quick")
+    table.insert(topics, "--all")
+    for _, topic in ipairs(topics) do
+        print(("%-12s %3d files"):format(topic, #assert(groups.select({ topic }))))
+    end
+    return
 end
-table.sort(all)
+local all, err = groups.select(arg)
+if not all then io.stderr:write("tests/run: ", err, "\n"); os.exit(2) end
+
+-- FUF_PART=i/n: every n-th file starting at i, after selection.
+local part, parts = (os.getenv("FUF_PART") or "1/1"):match("^(%d+)/(%d+)$")
+part, parts = tonumber(part), tonumber(parts)
+local names = {}
 for i, f in ipairs(all) do
     if (i - 1) % parts == part - 1 then names[#names + 1] = f end
 end
+local H = dofile("harness.lua")
+_G.H = H
 local started = os.time()
 for _, f in ipairs(names) do
     print(f)

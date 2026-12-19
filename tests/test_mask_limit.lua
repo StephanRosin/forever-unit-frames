@@ -5,14 +5,13 @@
 -- every frame type, castbar docked and detached, rings and shadow on.
 local M = H.M
 
--- Most masks any texture carries right now, and which one.
-local function mostMasks()
-    local most, where = 0, nil
+local function checkMasks(label, ns, radius)
+    local most = 0
     for _, w in ipairs(M.widgets) do
-        local n = w._masks and #w._masks or 0
-        if n > most then most, where = n, w end
+        if w._masks then most = math.max(most, #w._masks) end
     end
-    return most, where
+    H.checkTrue(label .. ": at most one mask per texture", most <= 1, most)
+    H.check(label .. ": target masks", ns.Frames.target.healthBg:GetNumMaskTextures(), radius > 0 and 1 or 0)
 end
 
 -- Sets the radius; inCombat: moved in combat, applied when it ends.
@@ -27,16 +26,10 @@ end
 -- rebuild of all frames, so not the whole range).
 local function sweep(label, ns, inCombat)
     local max = ns.Settings.Get("cornerRadius").max
-    local ok, err = pcall(function()
-        for _, radius in ipairs({ 0, 1, 2, max, 2, 1, 0 }) do
-            setRadius(ns, radius, inCombat)
-            local most = mostMasks()
-            H.check(label .. ": radius " .. radius .. " at most one mask per texture", most <= 1, true)
-            local rounded = ns.Frames.target.healthBg:GetNumMaskTextures()
-            H.check(label .. ": radius " .. radius .. " rounds the frame", rounded, radius > 0 and 1 or 0)
-        end
-    end)
-    H.check(label .. ": sweep without errors", ok and "ok" or tostring(err), "ok")
+    for _, radius in ipairs({ 0, 1, 2, max, 2, 1, 0 }) do
+        setRadius(ns, radius, inCombat)
+        checkMasks(label .. ": radius " .. radius, ns, radius)
+    end
 end
 
 local function boot(shipped)
@@ -68,21 +61,29 @@ local LOOKS = {
 }
 local PLACEMENTS = { "BELOW", "ABOVE", "DETACHED" }
 
+-- Cover all three placements in the same rebuild. Rotate them so each
+-- unit sees every placement for each look, including the combat sweep.
+local function placeBars(config, offset)
+    for i, unit in ipairs({ "player", "target", "focus" }) do
+        config.Set(unit, "castbarPosition", PLACEMENTS[(i - 1 + offset) % #PLACEMENTS + 1])
+    end
+end
+
 for _, shipped in ipairs({ false, true }) do
-    for _, look in ipairs(LOOKS) do
-        for _, placement in ipairs(PLACEMENTS) do
-            local ns = boot(shipped)
-            local C = ns.Config
-            for key, value in pairs(look[2]) do C.Set("general", key, value) end
-            C.Set("player", "castbarPosition", placement)
-            C.Set("target", "castbarPosition", placement)
-            C.Set("focus", "castbarPosition", placement)
-            local label = (shipped and "shipped, " or "plain, ") .. look[1] .. ", castbar " .. placement
-            sweep(label, ns)
-            ns.TestMode.Set(true)
-            sweep(label .. ", test mode", ns)
-            sweep(label .. ", test mode, slider moved in combat", ns, true)
-            ns.TestMode.Set(false)
-        end
+    for i, look in ipairs(LOOKS) do
+        local ns = boot(shipped)
+        local C = ns.Config
+        for key, value in pairs(look[2]) do C.Set("general", key, value) end
+        local label = (shipped and "shipped, " or "plain, ") .. look[1]
+        placeBars(C, i - 1)
+        sweep(label, ns)
+        ns.TestMode.Set(true)
+        placeBars(C, i)
+        sweep(label .. ", test mode", ns)
+        placeBars(C, i + 1)
+        sweep(label .. ", test mode, slider moved in combat", ns, true)
+        ns.TestMode.Set(false)
+        H.check(label .. ": no deferred errors", #M.errors, 0, M.errors[1])
+        H.check(label .. ": no blocked actions", #M.blocked, 0)
     end
 end
