@@ -39,6 +39,18 @@ M.FireEvent("UNIT_PORTRAIT_UPDATE", "target")
 H.check("creature: the picture", t.portrait2D._portraitUnit, "target")
 H.check("creature: whole", table.concat(t.portrait2D._texCoord, ","), "0,1,0,1")
 
+-- The class portrait follows the same battleground target as the badge.
+M.units.target.isPlayer = true
+M.units.target.class = M.Secret("WARRIOR")
+M.FireEvent("PLAYER_TARGET_CHANGED")
+H.check("protected portrait", M.Reveal(t.portrait2D._atlas), "classicon-WARRIOR")
+local getAtlas = GetClassAtlas
+_G.GetClassAtlas = nil
+M.FireEvent("PLAYER_TARGET_CHANGED")
+H.check("no atlas helper: portrait falls back to 2D", t.portrait2D._texture, "portrait:target")
+H.check("no atlas helper: old class cleared", t.portrait2D._atlas, nil)
+_G.GetClassAtlas = getAtlas
+
 -- Back to 2D in the strip: cropped again, filling it.
 C.Set("player", "portraitStyle", "2D")
 H.check("2D: band again", pic._texCoord[3], 0.5 - 30 / ns.Single.Size("player") / 2)

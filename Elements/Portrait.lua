@@ -132,8 +132,7 @@ end
 
 -- The class icon; the 2D picture for a unit without a class.
 local function updateClassIcon(frame)
-    local token = ns.Texts.ClassToken(frame.unit)
-    if token and ns.Texts.DrawClassIcon(frame.portrait2D, token) then return end
+    if ns.Texts.DrawClassIcon(frame.portrait2D, frame.unit) then return end
     pictureCoords(frame)
     updatePicture(frame)
 end

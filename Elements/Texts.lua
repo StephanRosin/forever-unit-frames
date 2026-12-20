@@ -521,26 +521,29 @@ function Texts.SetFont(fs, font, size, outline, retries)
     showCopies(fs)
 end
 
--- Class icon: a round badge on the frame's top right corner. Blizzard's
--- own class icons are
--- the atlases "classicon-<class>" (GetClassAtlas, lower-cased by the
--- character creation screen of this game type); when the client has no
--- such atlas, the class sheet with CLASS_ICON_TCOORDS, as Blizzard's
--- raid and community lists use it.
+-- The title badge and the class portrait share the same artwork.
 local CLASS_SHEET = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes"
 
--- The class token of a player unit, or nil: not a player, or the class
--- unknown or secret (identity can be restricted). A secret token is never
--- used as an index or an atlas name.
-local function classToken(unit)
-    if Secrets.Bool(UnitIsPlayer, unit) ~= true then return nil end
-    local ok, _, token = pcall(UnitClass, unit)
-    if not ok or Secrets.IsSecret(token) or type(token) ~= "string" then return nil end
-    return token
+-- In battlegrounds the class can be secret. Blizzard's GetClassAtlas
+-- formats it for display and SetAtlas accepts the protected result.
+-- Never inspect that name or use it to look up texture coordinates.
+local function setProtectedAtlas(tex, token)
+    tex:SetTexture(nil)
+    tex:SetAtlas(GetClassAtlas(token))
+    tex:SetTexCoord(0, 1, 0, 1)
 end
 
--- Draws token's icon into tex. Returns false when there is none.
-local function drawClassIcon(tex, token)
+function Texts.DrawClassIcon(tex, unit)
+    if Secrets.Bool(UnitIsPlayer, unit) ~= true then return false end
+    local ok, _, token = pcall(UnitClass, unit)
+    if not ok then return false end
+    if Secrets.IsSecret(token) then
+        local drawn = pcall(setProtectedAtlas, tex, token)
+        return drawn
+    end
+    if type(token) ~= "string" then return false end
+
+    -- For a readable class, keep the class sheet fallback for missing atlases.
     local atlas = "classicon-" .. string.lower(token)
     if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
         tex:SetAtlas(atlas)
@@ -553,9 +556,6 @@ local function drawClassIcon(tex, token)
     tex:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
     return true
 end
-
--- Also the portrait's class icon (Elements/Portrait.lua).
-Texts.ClassToken, Texts.DrawClassIcon = classToken, drawClassIcon
 
 local function classIconWanted(frame)
     return frame.titleHeight > 0 and Config.Get(frame.key, "titleClassIcon") == true
@@ -612,8 +612,7 @@ local function placeTitleEnd(frame)
 end
 
 local function updateClassIcon(frame)
-    local token = classIconWanted(frame) and classToken(frame.unit)
-    showClassIcon(frame, token and drawClassIcon(frame.classIcon, token) or false)
+    showClassIcon(frame, classIconWanted(frame) and Texts.DrawClassIcon(frame.classIcon, frame.unit))
     placeTitleEnd(frame)
 end
 

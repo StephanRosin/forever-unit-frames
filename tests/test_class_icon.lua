@@ -145,16 +145,35 @@ M.FireEvent("PLAYER_TARGET_CHANGED")
 H.checkTrue("player target: shown", target.classIcon:IsShown())
 H.check("player target: atlas", target.classIcon._atlas, "classicon-warrior")
 
--- Secret values: hidden, nothing touched (the strict proxy would throw).
-M.units.target.class = M.Secret("WARRIOR")
+-- Battleground targets: pass the protected atlas straight to the texture.
 local errors = #M.errors
-local ok = pcall(M.FireEvent, "PLAYER_TARGET_CHANGED")
-H.checkTrue("secret token: no error", ok)
-H.check("secret token: nothing reported", #M.errors, errors)
-H.check("secret token: hidden", target.classIcon:IsShown(), false)
+M.SetCombat(true)
+for _, enemy in ipairs({ false, true }) do
+    local token = enemy and "WARRIOR" or "WARLOCK"
+    M.units.target.hostile, M.units.target.friend = enemy, not enemy
+    M.units.target.class = M.Secret(token)
+    M.FireEvent("PLAYER_TARGET_CHANGED")
+    H.checkTrue("protected class: shown", target.classIcon:IsShown())
+    H.checkTrue("protected class: ring", target.classRing:IsShown())
+    H.checkTrue("atlas stays secret", M.IsSecret(target.classIcon._atlas))
+    H.check("icon follows target", M.Reveal(target.classIcon._atlas), "classicon-" .. token)
+end
+
+-- If the client refuses the atlas, drop the old target's icon and ring.
+local setAtlas = target.classIcon.SetAtlas
+target.classIcon.SetAtlas = function() error("restricted atlas") end
+M.FireEvent("PLAYER_TARGET_CHANGED")
+H.check("refused: hidden", target.classIcon:IsShown(), false)
+H.check("refused: ring hidden", target.classRing:IsShown(), false)
+H.check("refused: title uses full width", point(target.texts.titleRight, "RIGHT")[2], target.title)
+H.check("protected targets: no errors", #M.errors, errors)
+target.classIcon.SetAtlas = setAtlas
+M.SetCombat(false)
+
+-- The player flag must still be readable.
 M.units.target.class = "WARRIOR"
 M.units.target.isPlayer = M.Secret(true)
-ok = pcall(M.FireEvent, "PLAYER_TARGET_CHANGED")
+local ok = pcall(M.FireEvent, "PLAYER_TARGET_CHANGED")
 H.checkTrue("secret player flag: no error", ok)
 H.check("secret player flag: hidden", target.classIcon:IsShown(), false)
 M.units.target.isPlayer = true

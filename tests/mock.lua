@@ -1150,7 +1150,8 @@ function methods:RemoveMaskTexture(mask)
 end
 function methods:GetNumMaskTextures() return self._masks and #self._masks or 0 end
 function methods:SetAtlas(atlas)
-    assert(type(atlas) == "string", "SetAtlas: atlas must be a string")
+    -- SetAtlas accepts secret atlas names. Keep them secret on the texture.
+    assert(type(M.Reveal(atlas)) == "string", "SetAtlas: atlas must be a string")
     self._atlas = atlas; self._texture = nil
 end
 function methods:SetTexCoord(...) self._texCoord = { ... } end
@@ -1834,6 +1835,13 @@ function M.Reset()
     -- Class icons (Blizzard_SharedXML/SharedConstants.lua); atlases the
     -- client knows are listed in M.atlases, GetAtlasInfo gives nothing for
     -- any other name.
+    -- SharedConstants.lua formats the class token with %s. The client
+    -- propagates secrecy through formatting, unlike stock Lua 5.1.
+    _G.GetClassAtlas = function(token)
+        local atlas = ("classicon-%s"):format(M.Reveal(token))
+        if M.IsSecret(token) then return M.Secret(atlas) end
+        return atlas
+    end
     _G.CLASS_ICON_TCOORDS = {
         WARRIOR = { 0, 0.25, 0, 0.25 },
         WARLOCK = { 0.7421875, 0.98828125, 0.25, 0.5 },
