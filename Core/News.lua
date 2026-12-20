@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.98.1"] = {
+        lines = { "NEWS_0_98_1_PULSE" },
+    },
     ["0.98.0"] = {
         lines = { "NEWS_0_98_0_FONTS" },
     },
