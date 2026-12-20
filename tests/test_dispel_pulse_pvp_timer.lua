@@ -53,7 +53,17 @@ local cell = ns.RaidHeader.headers[1]:GetAttribute("child1")
 local c = cell.raidAuras.container
 RC.Set("r10", "dispelTint", true)
 RC.Set("r10", "dispelBorder", true)
+-- A later change can arrive while the existing slot is locked.
+M.aurasSecret = true
+C.Set("player", "dispelPulse", true)
 RC.Set("r10", "dispelPulse", true)
+M.RunTimers()
+H.check("locked: container stays attached", cell.raidAuras.container, c)
+H.check("locked: no pulse error", #M.errors, 0)
+M.aurasSecret = false
+M.FireEvent("ADDON_RESTRICTION_STATE_CHANGED", Enum.AddOnRestrictionType.Map, Enum.AddOnRestrictionState.Inactive)
+M.RunTimers()
+H.check("unlocked: unit frame pulses again", allPlaying(edges()), true)
 local pieces = ns.Border.InnerRingPieces(c._slots.border.frame.ring)
 H.check("raid border pulses", allPlaying(pieces), true)
 H.check("raid tint pulses", allPlaying({ c._slots.tint.frame.tint }), true)

@@ -8,6 +8,9 @@ M.FireEvent("ADDON_LOADED", "ForeverUnitFrames")
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 RC.Set("r20", "debuffRow", true)
+RC.Set("r20", "dispelTint", true)
+RC.Set("r20", "dispelBorder", true)
+RC.Set("r20", "dispelPulse", true)
 RC.Set("r40", "debuffRow", true)
 
 local function roster(n)
@@ -30,14 +33,18 @@ local function finishRoster(n)
     end
 end
 
--- First the server reports 5 members, then the full 15. The early
--- profile has no debuff row, while the 20-player one does.
+-- Arathi Basin: three members in two groups under a single 10-player
+-- header at first. The full 15 arrive while aura buttons are locked.
+RC.Set("r10", "groupBy", "NONE")
 M.instance = { type = "pvp", maxPlayers = 15 }
-M.SetRaidRoster(roster(5))
+local early = roster(3)
+early[1].subgroup, early[3].subgroup = 2, 2
+M.SetRaidRoster(early)
 M.FireEvent("PLAYER_ENTERING_WORLD")
 M.FireEvent("LOADING_SCREEN_DISABLED")
 M.RunTimers(0)
-H.check("first group only", Header.Count(2), 0)
+H.check("initial group filter", Header.headers[1]:GetAttribute("groupFilter"), "1,2")
+H.check("initial members", Header.Count(1), 3)
 finishRoster(15)
 M.aurasSecret = true
 M.RunTimers()
@@ -46,7 +53,19 @@ H.check("late roster: second group", Header.Count(2), 5)
 H.check("late roster: third group", Header.Count(3), 5)
 local first = Header.headers[1]:GetAttribute("child1").raidAuras.container
 H.check("late roster: row of the active profile", first._groups.debuffs and first._groups.debuffs.enabled, true)
+-- New slots can start the pulse before the lock. The existing slots
+-- must not lose their debuffs if a later change has to wait.
+local last = Header.headers[3]:GetAttribute("child5").raidAuras.container
+H.check("restricted entry: all members", Header.VisibleMembers(), 15)
+H.checkTrue("restricted entry: tint initialised", last._slots.tint.frame.tint.fufPulse)
+H.check("restricted entry: last unit", last:GetUnit(), "raid15")
+H.check("restricted entry: last debuff", M.AuraContainerShows(last, "debuffs")[1], 515)
+H.check("restricted entry: no Lua errors", #M.errors, 0)
 M.aurasSecret = false
+M.FireEvent("ADDON_RESTRICTION_STATE_CHANGED", Enum.AddOnRestrictionType.Map, Enum.AddOnRestrictionState.Inactive)
+M.RunTimers()
+H.checkTrue("unlocked: tint pulses", last._slots.tint.frame.tint.fufPulse:IsPlaying())
+RC.Set("r10", "groupBy", "GROUP")
 
 -- Same profile before and after loading. Blizzard's headers skip
 -- members without names even if the count is already correct.

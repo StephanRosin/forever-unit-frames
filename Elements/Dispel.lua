@@ -179,7 +179,7 @@ local function apply(frame)
     local reach, thick = ringSize(frame)
     for _, edges in ipairs(d.buttons) do
         if not pcall(placeRing, edges, ringBox(frame), reach, thick) then d.stale = true end
-        ns.Pulse.Set(edges, pulsing(frame))
+        if not ns.Pulse.Set(edges, pulsing(frame)) then d.stale = true end
     end
     d.container:SetFrameLevel(frame:GetFrameLevel() + Dispel.LEVELS)
     d.container:SetShown(wanted(frame) and not testing(frame))
@@ -307,10 +307,13 @@ ns.Listen("TEST_MODE", function()
     end
 end)
 
-ns.On("PLAYER_REGEN_ENABLED", function()
+ns.OnAurasFree(function()
     for frame in pairs(all) do
         if frame.dispel.stale and not waiting[frame] then apply(frame) end
     end
+end)
+
+ns.On("PLAYER_REGEN_ENABLED", function()
     -- Frames without a container look again: reads refused in combat left
     -- their plain ring out of date.
     ns.Units.ForEachFrame(function(frame)

@@ -206,6 +206,9 @@ local function initTint(frame, button)
     tint:SetColorTexture(1, 1, 1, 1)
     tint:SetAllPoints(frame.health)
     button.tint = tint
+    -- Start while initializeFrame still owns the texture. As soon as
+    -- the slot returns, the client can restrict it (also the ring below).
+    ns.Pulse.Set({ tint }, get("dispelPulse") == true)
     button:AddDispelTypeTexture(tint, { style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
         customDispelColorCurve = AuraButton.DispelCurve(CellAuras.TINT_ALPHA) })
 end
@@ -230,7 +233,9 @@ local function initBorder(frame, button)
     button.ring = ns.Border.NewInnerRing(button)
     placeBorder(frame, button)
     local curve = AuraButton.DispelCurve()
-    for _, piece in ipairs(ns.Border.InnerRingPieces(button.ring)) do
+    local pieces = ns.Border.InnerRingPieces(button.ring)
+    ns.Pulse.Set(pieces, get("dispelPulse") == true)
+    for _, piece in ipairs(pieces) do
         button:AddDispelTypeTexture(piece, { style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
             customDispelColorCurve = curve })
     end
@@ -268,9 +273,9 @@ CellAuras.AddPart({
         local tint = CellAuras.SetSlot(frame, container, "tint", filter, get("dispelTint"), initTint)
         local border = CellAuras.SetSlot(frame, container, "border", filter, get("dispelBorder"), initBorder)
         local pulse = get("dispelPulse") == true
-        if tint and tint.tint then ns.Pulse.Set({ tint.tint }, pulse) end
-        if border and border.ring then ns.Pulse.Set(ns.Border.InnerRingPieces(border.ring), pulse) end
         local refused = icon ~= nil and not pcall(AuraButton.Style, icon, frame.key, dispelSize(), false)
+        if tint and tint.tint and not ns.Pulse.Set({ tint.tint }, pulse) then refused = true end
+        if border and border.ring and not ns.Pulse.Set(ns.Border.InnerRingPieces(border.ring), pulse) then refused = true end
         if square ~= nil and not pcall(placeSquare, frame, square) then refused = true end
         if border ~= nil and not pcall(placeBorder, frame, border) then refused = true end
         return refused

@@ -10,9 +10,7 @@ ns.Pulse = Pulse
 Pulse.LOW, Pulse.DURATION = 0.25, 0.6
 
 local function group(region)
-    local g = region.fufPulse
-    if g then return g end
-    g = region:CreateAnimationGroup()
+    local g = region:CreateAnimationGroup()
     g:SetLooping("BOUNCE")
     local fade = g:CreateAnimation("Alpha")
     fade:SetFromAlpha(1)
@@ -23,18 +21,23 @@ local function group(region)
     return g
 end
 
--- regions pulse while on. Started once, a group keeps playing while its
--- region hides and shows (Blizzard stops its own on hide only to save
--- work: AnimateWhileShownTemplate); the client's aura buttons take no
--- addon scripts, so there is no OnShow to start it again anyway.
-function Pulse.Set(regions, on)
-    for _, region in ipairs(regions) do
-        local g = region.fufPulse
-        if on then
-            g = g or group(region)
-            if not g:IsPlaying() then g:Play() end
-        elseif g then
-            g:Stop()
-        end
+local function setRegion(region, on)
+    local g = region.fufPulse
+    if on then
+        g = g or group(region)
+        if not g:IsPlaying() then g:Play() end
+    elseif g then
+        g:Stop()
     end
+end
+
+-- A battleground can lock an aura texture or its animation even out of
+-- combat. Keep the static highlight and let the caller retry on unlock.
+-- A refusal must never interrupt the rest of a cell's aura setup.
+function Pulse.Set(regions, on)
+    local complete = true
+    for _, region in ipairs(regions) do
+        if not pcall(setRegion, region, on) then complete = false end
+    end
+    return complete
 end
