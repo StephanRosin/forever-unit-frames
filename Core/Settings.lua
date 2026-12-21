@@ -339,7 +339,7 @@ Settings.Define({ key = "portraitMirror", code = "QI", scope = "frame", type = "
 Settings.Define({ key = "portraitHeight", code = "QH", scope = "frame", type = "int", min = 10, max = 120, default = 30 })
 -- The 3D model's camera: zoom in percent of the client's portrait framing,
 -- and a vertical shift of the view in pixels (to bring the eyes in).
-Settings.Define({ key = "portraitZoom", code = "QZ", scope = "frame", type = "int", min = 100, max = 400, default = 100 })
+Settings.Define({ key = "portraitZoom", code = "QZ", scope = "frame", type = "int", min = 50, max = 400, default = 100 })
 Settings.Define({ key = "portraitOffsetY", code = "QV", scope = "frame", type = "int", min = -100, max = 100, default = 0 })
 -- Portrait aura (Elements/Portrait.lua): the unit's crowd control big on
 -- its portrait, its big defensives too when asked; a CurseForge wish.

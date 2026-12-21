@@ -89,7 +89,7 @@ The **Layout** tab on each frame's page in `/fuf`. The last column says which fr
 <tr><td><b>Square 2D picture</b></td><td>The game's round picture, cropped to a square</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Mirror the 2D picture</b></td><td>The face looks the other way</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Strip height</b></td><td></td><td>10 – 120</td><td>30</td><td>all</td></tr>
-<tr><td><b>3D zoom (%)</b></td><td>100: the game's portrait framing; more zooms in on the face</td><td>100 – 400</td><td>100</td><td>all</td></tr>
+<tr><td><b>3D zoom (%)</b></td><td>Below 100 zooms out, above 100 zooms in</td><td>50 – 400</td><td>100</td><td>all</td></tr>
 <tr><td><b>3D offset Y</b></td><td>Moves the model up or down, e.g. to bring the eyes into the strip. Models differ</td><td>-100 – 100</td><td>0</td><td>all</td></tr>
 </tbody>
 </table>

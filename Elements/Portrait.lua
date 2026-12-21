@@ -93,7 +93,7 @@ function Portrait.Style(frame)
     if frame.portrait3D.ready then Portrait.Frame(frame) end
 end
 
--- The camera: the client's portrait framing, zoomed in (portraitZoom
+-- The camera: the client's portrait framing, zoomed in or out (portraitZoom
 -- percent) and the view shifted up or down (portraitOffsetY pixels).
 -- How the face sits differs by model; the shift is there to fix that.
 function Portrait.Frame(frame)
