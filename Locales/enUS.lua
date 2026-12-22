@@ -1916,6 +1916,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: a hunter's Summon Hawk and other summons of a no
 L.NEWS_0_85_2_KEY = "Raid window: the page with the smart buff key opens again (a Lua error since 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Options window: many more sections have an icon of their own: health bar, buffs and debuffs, shields, incoming heals, mana, click-casting, PvP, elite marker, range, totems, combo points and more."
 L.NEWS_0_86_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when entering a battleground with several raid panels."
+L.NEWS_0_98_3_IMPORT = "Raid profile import: the look of corner indicators (color or icon), the summon and phase icons and the highlight under the mouse were left out. They are now imported, also from texts you exported earlier."
 L.NEWS_0_98_2_ZOOM = "You can now zoom 3D portraits out to 50%. Select a frame in /fuf and open Layout → Portrait. Your current zoom stays the same."
 L.NEWS_0_98_2_CLASS = "Class icons should now appear on the target frame for both friendly and enemy players in battlegrounds."
 L.NEWS_0_98_1_PULSE = "Fixed a Lua error that could leave raid groups and debuffs missing when joining a battleground such as Arathi Basin."

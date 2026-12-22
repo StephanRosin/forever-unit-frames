@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.98.3"] = {
+        lines = { "NEWS_0_98_3_IMPORT" },
+    },
     ["0.98.2"] = {
         lines = { "NEWS_0_98_2_ZOOM", "NEWS_0_98_2_CLASS" },
     },

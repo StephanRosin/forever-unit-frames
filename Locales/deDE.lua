@@ -1887,6 +1887,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
 L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
+L.NEWS_0_98_3_IMPORT = "Import von Schlachtzugsprofilen: Das Aussehen der Eck-Indikatoren (Farbe oder Symbol), die Symbole für Beschwörung und Phase und die Hervorhebung unter der Maus fehlten nach dem Import. Sie werden jetzt übernommen, auch aus früher exportierten Texten."
 L.NEWS_0_98_2_ZOOM = "Der Mindestzoom für 3D-Porträts liegt jetzt bei 50 %. Wähle in /fuf einen Rahmen und öffne Anordnung → Porträt. Dein bisheriger Zoom bleibt erhalten."
 L.NEWS_0_98_2_CLASS = "Auf Schlachtfeldern sollte der Zielrahmen jetzt das Klassensymbol für verbündete und gegnerische Spieler anzeigen."
 L.NEWS_0_98_1_PULSE = "Ein Lua-Fehler konnte beim Betreten eines Schlachtfelds wie dem Arathibecken dazu führen, dass Schlachtzugsgruppen und Schwächungszauber fehlten. Dieser Fehler ist behoben."
