@@ -123,7 +123,7 @@ function ns.NewCodec(Settings)
         local numbers = {}
         for _, scope in ipairs(Settings.SCOPES) do numbers[scope] = {} end
         for entry in (str .. ";"):gmatch("([^;]*);") do
-            local prefix, code, raw = entry:match("^(%l)(%u%u?)(.*)$")
+            local prefix, code, raw = entry:match("^(%l)(%u[%u%d]?)(.*)$")
             if first then
                 -- The version number; anything glued to it is not an entry.
                 first = false
@@ -132,13 +132,14 @@ function ns.NewCodec(Settings)
                 -- An empty entry (";;", a trailing ";") carries nothing to lose.
                 if entry ~= "" then rejected = rejected + 1 end
             else
-                -- Two-letter codes: prefer the longest code that exists.
+                -- Two-character codes ("TX", "T1"): prefer the longest code
+                -- that exists. A digit is otherwise the value's first one.
                 local def = Settings.ByCode(code)
                 local shortened = false
                 if not def and #code == 2 then
+                    shortened = code:find("^%u%u") ~= nil
                     def = Settings.ByCode(code:sub(1, 1))
                     raw = code:sub(2) .. raw
-                    shortened = true
                 end
                 local scope = scopeByPrefix[prefix]
                 if def and def.retired then
