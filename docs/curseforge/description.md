@@ -1,6 +1,6 @@
 **Summary**
 
-Clean, fully configurable unit frames for WoW: Forever. Player, target, target of target, focus, pet and party, with auras that update in combat, threat, range and dispel indicators, and raid frames for 10, 20 and 40 players. English, Deutsch, Español, Français.
+Clean, fully configurable unit frames for WoW: Forever. Player, target, target of target, focus, pet and party, with auras that update in combat, threat, range and dispel indicators, and raid frames for parties and raids of 10, 20 and 40. English, Deutsch, Español, Français, 한국어.
 
 ---
 
@@ -18,8 +18,12 @@ Unit frames built for **WoW: Forever**, in the spirit of Shadowed Unit Frames. E
 - Party targets: beside each member a small frame with what that member has targeted, right, left, above or below; size and X/Y offset adjustable (off by default).
 - Party frames hide while you are in a raid group (can be turned off).
 - Party frames for healers: your HoTs still to come on the health bar, a red power bar on low mana, boss debuffs and crowd control first (each can be turned off).
+- Party layout: one column or row, or several ("Members per line", e.g. 2 x 2), growing from an edge or from the middle.
+- Focus: highlight your focus on the party frames; the focus frame can hide while your focus is in your group.
+- **Low mana warning** for the player (off by default): an icon and/or text below a percentage you choose, with an optional sound and glowing screen edges.
 - Player frame can fade out of combat while nothing is going on (out of combat, not casting, full health, no target — the health and target checks can be switched off); opacity configurable. Selecting a target brings it back so you see your resources before a pull.
 - A three-row layout: a title row with name and level in class colour, health, and power. Each row's height is set in percent of the frame.
+- **Spacing & boxes:** gaps between title row, health, power, portrait and castbar turn the frame into separate boxes; the gaps can be filled with a color of their own.
 - Round class badge, and a secondary name (surname) that can be turned on or off.
 - A small gold **AFK** or red **DND** badge right after the name of anyone who is away or busy.
 - Elite, rare and boss marker on the portrait, as a word, or as a thin gold (elite) or silver (rare) ring around the frame.
@@ -27,29 +31,30 @@ Unit frames built for **WoW: Forever**, in the spirit of Shadowed Unit Frames. E
 - Combo points on the target frame: a row of square or round pips below the frame (size, color, position, hide when empty).
 - Combat icon on target, target of target, focus and party (see who pulled), and a PvP crest on every player frame; both optional, with size and position. Combat icons show two animated swords clashing while in combat (or Blizzard's icon springing in with a flash, pulsing, or still).
 - Absorb shields and incoming heals drawn in the health bar, with an optional overheal lane; incoming heals can also be drawn in full past the frame's edge. Shields can also sit at the bar's end, so they show at full health too.
-- Texts on each bar: name, level, health or power values, or level, class and race ("60 Mage Gnome"; creatures show their type, "60 Humanoid"). Names on the bars can take the class or reaction color; in "level, class and race" just the class (or creature type) can. Value texts can be compact (1234/1234) and have a size of their own.
+- Texts on each bar: name, level, health or power values, or level, class and race ("60 Mage Gnome"; creatures show their type, "60 Humanoid"). Names on the bars can take the class or reaction color; in "level, class and race" just the class (or creature type) can. More choices are "Current / max (deficit)" and "Name and raid group". Health and power numbers each have a size of their own, and every text an X/Y offset.
 - Level numbers can take their difficulty color (red, orange, yellow, green, grey), independent of the rest of the line.
-- Power bar colors per type (mana, rage, focus, energy).
+- Power bar colored per type (mana, rage, focus, energy), by class, as a gradient or by thresholds.
 - Optionally no empty power bar on NPCs without power (target, target of target, focus): the health bar takes its space.
 - Druids see their mana in bear and cat form: a thin strip along the bottom of the power bar.
-- Health bar colored by class, reaction, a gradient or one color of your choice; the reaction colors (friendly, neutral, hostile) are yours to pick too.
+- Health bar colored by class, reaction, one color, a gradient with three colors of your choice, or thresholds that switch the color at once. Reaction, class and pet colors are yours to pick too, and so is the color of missing health.
+- Bars can fill from left, right or vertically.
 - Damage and heal numbers on the frame (combat feedback).
 - Combat and resting icons on the player frame, with Blizzard's own art: crossed swords while you are in combat, the animated "Zzz" while you rest in an inn or a city. Centred on the health bar by default, side by side when both show. Each can be turned off; size, anchor point on the health bar and X/Y offset are configurable.
-- 2D or 3D portraits, for players and creatures.
+- 2D portraits (round or square, can be mirrored) or 3D portraits with zoom, for players and creatures.
 
 ## Raid frames
-- Raid frames for 10, 20 and 40 players in the look of the unit frames: a panel of blocks (raid groups, classes, roles, or one block for everyone), side by side or stacked, sorted by raid order, name or role. Blizzard's raid frames hide while ours are on; a 5-player group can be shown as a raid too.
-- A profile per raid size and character, each with a look of its own (texture, fonts, colours, border, rounded corners). The size follows the raid instance, or is fixed.
-- Health in the class colour, a fixed colour or a gradient; name and missing health in the middle; Dead, Ghost, Offline and AFK; a power strip of adjustable height that turns red and pulses when a healer runs low on mana; incoming heals, your HoTs still to come, shields and damage and heal numbers.
-- Dispellable debuffs as an icon in the centre or a coloured square in a corner, the cell tinted or bordered in the debuff's colour, and a debuff row with boss debuffs and crowd control first. Up to five corner indicators for your heals over time and shields, by spell ID or by name from your spell book; they keep updating in combat.
-- Icons for role, raid marker, leader, master looter, ready check, incoming summon, incoming resurrection and another phase; members out of range fade; lines in the cell show aggro and your target.
+- Raid frames for parties and for raids of 10, 20 and 40 players in the look of the unit frames: a panel of blocks (raid groups, classes, roles, or one block for everyone), side by side or stacked, sorted by raid order, name or role. Blizzard's raid frames hide while ours are on; a party can be shown in the raid view too.
+- A profile for Party, 10, 20 and 40 per character, each with a look of its own (texture, fonts, colours, border, rounded corners). The size follows the raid instance, or is fixed.
+- Health in the class colour, a fixed colour, a gradient or by thresholds; name (with the level if you like) and missing health in the middle; Dead, Ghost, Offline and AFK; a power strip of adjustable height that turns red and pulses when a healer runs low on mana; incoming heals, your HoTs still to come, shields and damage and heal numbers.
+- Dispellable debuffs as an icon in the centre or a coloured square in a corner, the cell tinted or bordered in the debuff's colour, and a debuff row with boss debuffs and crowd control first. Up to five corner indicators for your heals over time and shields, by spell ID or by name from your spell book, as a coloured square or the spell's icon, with charges as a number; they keep updating in combat.
+- Icons for role, raid marker, leader, master looter, ready check, incoming summon, incoming resurrection and another phase; members out of range fade; lines in the cell show aggro, your target and your focus.
 - **Special panels:** main tanks, main assists, your own tanks, favorites (right-click a cell to add a player) and the raid's pets, each in a panel of its own.
 - **Own panels:** up to nine panels of your own beside the main panel; drag a block from one panel to another (a "Healers" panel beside the groups).
 - **Raid tools bar** in place of Blizzard's raid manager: raid target icons, ready check, role poll, world markers, everyone assistant, party/raid conversion and the loot method. A handle on its edge folds it out and in, in combat too.
 - **Click-casting:** spells, items, macros, target, focus, assist and the menu on up to 40 mouse combinations over the raid cells and every unit frame (player, pet, target, target of target, focus, party; switchable per frame), and keys that cast on the member under the mouse. The spell and its rank are picked from lists (Max follows new ranks, or a fixed rank); editable in the raid window and under General in the unit frames' window. Presets per class fill empty slots only; a card shows your bindings when you hover a cell; macros are picked from your macro list. Steps aside while Clique is loaded.
-- **Buff watch:** missing and expiring group buffs of your class in a small window and on the cells; a click or the smart buff key casts the next one, out of combat.
+- **Buff watch:** missing and expiring group buffs of your class in a small window and on the cells; a click or the smart buff key casts the next one, out of combat. Paladins can set a blessing per class and per role.
 - **Templates and setup wizard:** role templates (healer, tank, DPS, dispel only), looks (Forever, Flat, Classic) and a setup wizard (first row of the General tab) that walks you through role, layout, healing and warnings, click-casting and look, fills only what is empty and is undone in one step. Named profiles of all sizes or one for every character of your account; copy, reset, export and import all sizes or one; one step of undo.
-- `/fuf raid` opens the raid options window (top bar General | 10 | 20 | 40 | Profiles); so do a button in `/fuf`, the raid frames' own minimap button and the addon compartment. Its test mode shows a pretend raid of the size you edit.
+- `/fuf raid` opens the raid options window (top bar General | Party | 10 | 20 | 40 | Profiles); so do a button in `/fuf`, the raid frames' own minimap button and the addon compartment. Its test mode shows a pretend raid of the size you edit.
 - Trouble in a raid? `/fuf raid off` and `/reload` switch the raid frames off and bring back Blizzard's; `/fuf raid on` switches them on again.
 
 ## Status
@@ -68,14 +73,17 @@ In a "Status" tab per frame.
 - Weapon enchants (poisons, sharpening stones, Rockbiter Weapon ...) before the player's buffs, with their time left and the weapon's tooltip.
 - Your own debuffs come first and bigger.
 - Buff borders by caster: yours in one color (green by default), everyone else's in another (red).
+- "Only mine" with exceptions: "Also from others" lists spells that show from anyone, e.g. another warrior's Demoralizing Shout on your target.
+- Right-click cancels one of your own buffs, in combat too.
 - Party: debuffs you can dispel can get a group of their own, with their own size and position (for example big in the middle of the frame); the normal debuff row then leaves them out.
 - Wraps to new rows when they don't fit, with a limit per row.
 - Anchor to the frame, the health bar, the power bar, the castbar or the other aura group, with any of the 9 points and an X/Y offset.
-- Size, spacing, growth direction, maximum count, "only mine", "dispellable only", "hide tracking" (herb, mineral and treasure finding, hunter tracking, sensing), "hide permanent" (every aura without a duration, e.g. auras and stances), "hide longer than N minutes" (hour potions, food, hour-long buffs), **hidden auras by spell** (a list for every frame, every raid size or everywhere; Shift + right-click on a row of auras picks one; works where the game allows it: buffs on you and your group, debuffs on enemies), **your own auras placed freely** apart from the others, remaining time, dispel-type colours and an icon border that can be switched off or made thicker.
+- Size, spacing, growth direction, maximum count, "only mine", "dispellable only", "hide tracking" (herb, mineral and treasure finding, hunter tracking, sensing), "hide permanent" (every aura without a duration, e.g. auras and stances), "hide longer than N minutes" (hour potions, food, hour-long buffs), **hidden auras by spell** (a list for every frame, every raid size or everywhere; Shift + right-click on a row of auras picks one; works where the game allows it: buffs on you and your group, debuffs on enemies), **your own auras placed freely** apart from the others, remaining time in a color of your choice, dispel-type colours and an icon border that can be switched off or made thicker.
 
 ## Castbars
 - Castbars for player, target, target of target, focus and party.
-- Docked below or above the frame, or detached with its own position.
+- Docked below or above the frame, or detached with its own position and width.
+- Optional spell rank after the name ("Heal (Rank 3)").
 - "Always show" keeps an empty bar in the frame so nothing below it jumps.
 - Latency zone on the player castbar (off by default): the part of the bar where casting again is safe, at the bar's end, left or right, with an X offset.
 - The player castbar can run alongside Blizzard's, or hide it.
@@ -101,9 +109,9 @@ In a "Status" tab per frame.
 - Global font settings with "Apply to all frames".
 
 ## Themes (beta)
-Forever addons can now wear a shared look: Wood, Parchment, Tech, Runestone, Stained Glass, Comic, Frost, Pixel, Swiss Clean, Console and Pitwall, each with its own colour choices. Pick one in the options under Theme. It works on its own, but looks best when your other Forever addons wear the same theme — "Apply to all Forever addons" switches them in one click. Classic stays the default, and switching back to Classic always restores your previous settings exactly.
+Forever addons can wear a shared look: Classic 2.0, Wood, Parchment, Tech, Runestone, Stained Glass, Comic, Frost, Pixel, Swiss Clean, Console, Pitwall and Goblin Workshop, seven of them also in an HD version. Pick one under General > Theme. It works on its own, but looks best when your other Forever addons wear the same theme: the free addon **[Forever Themes](https://www.curseforge.com/wow/addons/forever-themes)** sets one theme for all of them. Classic stays the default, and switching back to it always restores your previous settings exactly.
 
-A theme dresses every frame, its docked castbar and the raid cells with its backdrop, ring, ornaments, font and bar texture. Each theme keeps all its settings of its own; the first time, it starts from your Classic settings. "Take positions from" copies the positions of another theme (with undo), "Reset theme" starts it anew from Classic. The theme fonts ship with the addon (SIL Open Font License).
+A theme dresses every frame, its docked castbar and the raid cells with its backdrop, ring, ornaments, font and bar texture. Each theme keeps its own settings, for the unit frames and for the raid frames; the first time, it starts from your Classic settings. "Copy from theme" and "Copy to theme" carry all settings from one theme to another. The theme fonts ship with the addon (SIL Open Font License).
 
 ## Options
 - `/fuf` opens a movable options window: frames on the left, tabs on top.
@@ -113,15 +121,15 @@ A theme dresses every frame, its docked castbar and the raid cells with its back
 - A minimap button: left-click opens the options, right-click unlocks or locks the frames, drag it around the minimap (round or square). It can be hidden; with a LibDataBroker display it also appears there, and it is listed in Blizzard's addon compartment.
 - Every position can be set by dragging (`/fuf unlock`) or as exact X/Y values.
 - Test mode shows every enabled indicator on every frame: sample auras, casts, totems, the combat, resting and PvP icons, raid markers, the group and ready check icons, a threat glow on the player, and a full party with one member dead, one offline, one out of range, a threat glow and a dispel highlight, so you can set everything up without a group.
-- Settings are stored compactly. They can be exported and imported as a string. Importing a profile keeps your own language.
+- **Profiles:** named profiles for the unit frames, shared by the whole account; each character picks its own. Export a profile as a string and import someone else's; your own language stays. The raid frames have their own export and import.
 
 ## Commands
-`/fuf` (options), `/fuf raid` (raid frames' options), `/fuf raid off` / `/fuf raid on`, `/fuf news` (what's new in this version), `/fuf tools` (folds the raid tools bar; in combat only its handle folds at once), `/fuf unlock`, `/fuf lock`, `/fuf status`, `/fuf reset <frame|all>`, `/fuf set <scope> <setting> <value>`
+`/fuf` (options), `/fuf raid` (raid frames' options), `/fuf raid off` / `/fuf raid on`, `/fuf news` (what's new in this version), `/fuf tools` (folds the raid tools bar; in combat only its handle folds at once), `/fuf unlock`, `/fuf lock`, `/fuf status`, `/fuf reset <frame|all>`, `/fuf set <scope> <setting> <value>`. For bug reports: `/fuf raiddebug` (missing raid groups or debuffs), `/fuf rangedebug` (range of your target)
 
 ## Notes
 - Made for WoW: Forever only. It relies on Forever's API and will not load on other clients.
-- Languages: English, German (Deutsch), Spanish (Español, also for Latin American clients) and French (Français). The addon follows the game's language; a dropdown at the bottom of the options window's frame list picks another one, and the change applies at once. Other game languages use English.
-- The translations were not written by native speakers: corrections are very welcome on the issue tracker.
+- Languages: English, German (Deutsch), Spanish (Español, also for Latin American clients), French (Français) and Korean (한국어). The addon follows the game's language; a dropdown at the bottom of the options window's frame list picks another one, and the change applies at once. Other game languages use English.
+- Corrections to the translations are very welcome on the [issue tracker](https://github.com/StephanRosin/forever-unit-frames/issues).
 - Updating from 0.2.x: the settings backup in the "FUF Save" character macros is no longer needed. Settings found only there are moved to the normal saved settings once, then the addon deletes its own backup macros.
 
 ## Feedback
