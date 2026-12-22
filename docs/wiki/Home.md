@@ -80,6 +80,11 @@ each class its own layout and pick it on that class. *Export* gives a text you c
 the active profile, *Import* takes such a text, *Reset all settings* sets it back to the defaults. The raid
 frames keep their own profiles per character (see below), and click-casting stays per character.
 
+**Share your setup:** browse other players' setups, copy their import strings or post your own under
+[Show and tell](https://github.com/StephanRosin/forever-unit-frames/discussions/categories/show-and-tell)
+on GitHub. Reading needs no account, posting needs a free GitHub account. Before you import, use *Save as* to
+keep your current setup under its own name.
+
 ## Commands
 
 | Command | What it does |

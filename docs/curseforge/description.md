@@ -10,6 +10,8 @@ Unit frames built for **WoW: Forever**, in the spirit of Shadowed Unit Frames. E
 
 📖 **[Wiki: every setting explained, getting started and FAQ](https://github.com/StephanRosin/forever-unit-frames/wiki)**. Each option with what it does, its default and the frames it applies to, always matching the current version.
 
+🎨 **[Share your setup](https://github.com/StephanRosin/forever-unit-frames/discussions/categories/show-and-tell)**: browse other players' setups, copy their import strings or post your own (posting needs a free GitHub account).
+
 ## Frames
 - Player, Target, Target of Target, Focus, Pet and Party.
 - Party pets: a list directly below the party block, showing only the pets that exist, without gaps (can be turned off). Their buffs and debuffs in one row beside each pet, with their own icon size, count, side and offset. Pets can stand in a list below the group or each one beside its owner (left or right), with their own width, height, spacing and X/Y offset.

@@ -1,0 +1,36 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share your Forever Unit Frames setup so others can import it.
+        - **Unit frames:** `/fuf` > **Profiles** (bottom of the list on the left) > **Export**
+        - **Raid frames:** `/fuf raid` > **Profiles** > **Export** (one size or all sizes)
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image into this box. Please crop out chat and other players' names.
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: About this setup
+      description: Class and role, screen resolution, UI scale, other addons in the picture.
+  - type: textarea
+    id: unit-string
+    attributes:
+      label: Unit frames string
+      description: Leave empty if you only share raid frames.
+      render: text
+  - type: textarea
+    id: raid-string
+    attributes:
+      label: Raid frames string
+      description: Leave empty if you only share unit frames.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Addon version
+      placeholder: 0.98.2
