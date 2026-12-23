@@ -183,6 +183,8 @@ end
 
 function Panel.New(spec)
     local P = { spec = spec, id = spec.id, headers = {}, blocks = {}, decor = {} }
+    P.scale = 1
+    P.fakes = spec.id == "main" and Cell.fakes or {}
     P.panelScope, P.blockScope = Panel.PANEL_SCOPE, Panel.BLOCK_SCOPE
     if spec.rings then
         P.panelScope, P.blockScope = Panel.PANEL_SCOPE .. ":" .. spec.id, Panel.BLOCK_SCOPE .. ":" .. spec.id
@@ -211,6 +213,7 @@ function Panel.New(spec)
         local h = P.headers[i]
         if h then return h end
         h = CreateFrame("Frame", spec.name .. "Block" .. i, UIParent, template)
+        h:SetScale(P.scale)
         h.key = Cell.KEY
         h.cellKey = cellKey
         P.headers[i] = h
@@ -335,10 +338,12 @@ function Panel.New(spec)
         return height + row
     end
 
-    -- The panel's size, or a cell's while it is empty (the mover's handle).
+    -- The anchor, mover and screen bounds use UIParent units. The panel
+    -- and each secure header are separate roots and lay out in local units.
     function P.Size()
-        if (P.width or 0) > 0 then return P.width, P.height end
-        return ns.Single.Size(cellKey)
+        local w, h = P.width, P.height
+        if (w or 0) == 0 then w, h = ns.Single.Size(cellKey) end
+        return w * P.scale, h * P.scale
     end
 
     -- A position value (axis "x" or "y": the panel's top-left corner from
@@ -409,6 +414,17 @@ function Panel.New(spec)
         for i, block in ipairs(P.blocks) do ns.Units.PrebuildButtons(P.headers[i], ahead(block, i, size)) end
     end
 
+    -- The cells inherit their header's scale. Preview buttons, like the
+    -- panel artwork, are children of UIParent and need their own scale.
+    function P.ApplyScale()
+        local scale = ns.RaidConfig.FrameScale()
+        if scale == P.scale then return end
+        P.panel:SetScale(scale)
+        for _, h in ipairs(P.headers) do h:SetScale(scale) end
+        for _, button in ipairs(P.fakes) do button:SetScale(scale) end
+        P.scale = scale
+    end
+
     -- Out of combat only: the whole layout for the active size. Every
     -- header shows again (Hide + Show lays its cells out anew, OnShow);
     -- the cells it does not use lose their anchors (it only SetPoints the
@@ -417,6 +433,7 @@ function Panel.New(spec)
     function P.Refresh()
         if not P.anchor then return end
         local size = Cell.Size()
+        P.ApplyScale()
         P.blocks = spec.blocks(size)
         local s = P.Shape()
         for i, block in ipairs(P.blocks) do
@@ -583,6 +600,17 @@ local function panelAt(key)
     return nil
 end
 
+-- Dragging the slider changes no cell geometry or group membership.
+-- Keep the secure headers in place and resize only the roots and handles.
+local function rescale()
+    for _, P in ipairs(Panel.list) do
+        if P.anchor then
+            P.ApplyScale()
+            P.PlaceAnchor()
+        end
+    end
+end
+
 -- A setting of the active size or the character; another size's profile
 -- does not show, nor do the unrelated ones. The shown size's x / y of a
 -- panel only move that panel.
@@ -590,7 +618,9 @@ ns.Listen("RAID_CONFIG_CHANGED", function(scope, key)
     if not built() then return end
     local shown = scope == ns.Raid.Scope(Cell.Size())
     local moved = shown and panelAt(key)
-    if moved then
+    if scope == "general" and key == "globalScale" then
+        ns.AfterCombat("raidScale", rescale)
+    elseif moved then
         move(moved)
     elseif shown or scope == nil or (scope == "general" and not Panel.UNRELATED_KEYS[key]) then
         refresh()

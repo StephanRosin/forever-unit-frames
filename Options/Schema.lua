@@ -58,6 +58,7 @@ Schema.GENERAL = {
         { id = "clickCast", keys = { "clickCast" } },
     } },
     { id = "appearance", sections = {
+        { id = "size", keys = { "globalScale" } },
         -- actions: two-click buttons under the rows (Options/Window.lua).
         { id = "font", keys = ns.Settings.TEXT_STYLE_KEYS,
             actions = { "applyFontToFrames" } },

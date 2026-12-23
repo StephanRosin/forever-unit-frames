@@ -213,21 +213,13 @@ function Test.Distribute(blocks, members, size, sortBy)
     return lists
 end
 
--- The pretend cells of a panel: the main panel's are Raid/Cell.lua's
--- fakes; a special panel's are its own (P.fakes), every one of them also
--- in Cell.panelFakes, so the elements reach them (Units/Units.lua).
-local function pool(P)
-    if P == Header then return Cell.fakes end
-    P.fakes = P.fakes or {}
-    return P.fakes
-end
-
 local function fakeButton(P, i)
-    local list = pool(P)
+    local list = P.fakes
     local button = list[i]
     if button then return button end
     local name = P == Header and "ForeverUnitFramesRaidTest" or (P.spec.name .. "Test")
     button = CreateFrame("Button", name .. i, UIParent, "SecureUnitButtonTemplate")
+    button:SetScale(P.scale)
     -- Shows samples only; never gets live aura containers.
     button.pretend = true
     -- A pet's cell when the panel makes those.
@@ -287,14 +279,14 @@ function Test.Show(P)
             button:Show()
         end
     end
-    local list = pool(P)
+    local list = P.fakes
     for i = used + 1, #list do release(list[i]) end
 end
 
 -- Out of combat: every pretend cell of a panel (the main one without)
 -- hidden and quiet.
 function Test.Hide(P)
-    for _, button in ipairs(pool(P or Header)) do
+    for _, button in ipairs((P or Header).fakes) do
         if button.unit or button:IsShown() or button.sample then release(button) end
     end
 end

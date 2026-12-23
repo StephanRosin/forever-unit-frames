@@ -292,7 +292,7 @@ end
 -- Inside the screen: the block's centre at most half the screen minus half
 -- the block from the middle.
 local function clamp(scope, axis, v)
-    local w, h = ShieldWatch.Size(scope)
+    local w, h = Pixel.UnitSize(ShieldWatch.Size(scope))
     local half = axis == "x" and (UIParent:GetWidth() - w) / 2 or (UIParent:GetHeight() - h) / 2
     if half <= 0 then return 0 end
     return math.max(-half, math.min(half, v))
@@ -328,8 +328,8 @@ local function place(frame)
         holder:SetAllPoints(holder.mover)
     else
         holder:SetSize(w, h)
-        holder:SetPoint("CENTER", UIParent, "CENTER", Pixel.Centre(setting(scope, "shieldsX"), w),
-            Pixel.Centre(setting(scope, "shieldsY"), h))
+        holder:SetPoint("CENTER", UIParent, "CENTER", Pixel.UnitCentre(setting(scope, "shieldsX"), w),
+            Pixel.UnitCentre(setting(scope, "shieldsY"), h))
     end
 end
 
@@ -497,16 +497,18 @@ local function placeBar(frame)
     bar:SetSize(w, h)
     if barFree(scope) then
         bar:SetParent(UIParent)
+        bar:SetScale(ns.Config.FrameScale())
         bar:SetFrameStrata(sw.holder:GetFrameStrata())
         if bar.mover then
             ns.Movers.Sync(bar)
             bar:SetAllPoints(bar.mover)
         else
-            bar:SetPoint("CENTER", UIParent, "CENTER", Pixel.Centre(setting(scope, "shieldsBarFreeX"), w),
-                Pixel.Centre(setting(scope, "shieldsBarFreeY"), h))
+            bar:SetPoint("CENTER", UIParent, "CENTER", Pixel.UnitCentre(setting(scope, "shieldsBarFreeX"), w),
+                Pixel.UnitCentre(setting(scope, "shieldsBarFreeY"), h))
         end
     else
         bar:SetParent(sw.barHost)
+        bar:SetScale(1)
         -- The container (sized by the client to its icons), or the handle in
         -- test mode and without one.
         local region = (not sw.preview and sw.container) or sw.holder

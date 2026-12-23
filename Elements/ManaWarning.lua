@@ -100,7 +100,7 @@ function ManaWarning.Build(frame)
 end
 
 local function clamp(scope, axis, v)
-    local w, h = ManaWarning.Size(scope)
+    local w, h = Pixel.UnitSize(ManaWarning.Size(scope))
     local half = axis == "x" and (UIParent:GetWidth() - w) / 2 or (UIParent:GetHeight() - h) / 2
     if half <= 0 then return 0 end
     return math.max(-half, math.min(half, v))
@@ -127,8 +127,8 @@ local function place(frame)
     else
         local w, h = ManaWarning.Size(scope)
         holder:SetSize(w, h)
-        holder:SetPoint("CENTER", UIParent, "CENTER", Pixel.Centre(setting(scope, "manaWarnX"), w),
-            Pixel.Centre(setting(scope, "manaWarnY"), h))
+        holder:SetPoint("CENTER", UIParent, "CENTER", Pixel.UnitCentre(setting(scope, "manaWarnX"), w),
+            Pixel.UnitCentre(setting(scope, "manaWarnY"), h))
     end
 end
 
@@ -164,7 +164,7 @@ local function configureClick(frame)
         local prefix = ManaWarning.PREFIX[setting(scope, "manaWarnClickKey")] or ""
         click:SetAttribute(prefix .. "type1", ManaWarning.SECURE_TYPE[kind])
         click:SetAttribute(prefix .. ManaWarning.SECURE[kind] .. "1", secureValue(kind, what))
-        local w, h = ManaWarning.Size(scope)
+        local w, h = Pixel.UnitSize(ManaWarning.Size(scope))
         click:ClearAllPoints()
         click:SetSize(w, h)
         click:SetPoint("CENTER", UIParent, "CENTER", Pixel.Centre(setting(scope, "manaWarnX"), w),

@@ -10,7 +10,7 @@ Profiles, export, import and reset are on the **Profiles** page at the bottom of
 
 - **[Frames & addon](#frames--addon):** [Theme (beta)](#theme-beta) · [Theme font beyond the frames](#theme-font-beyond-the-frames) · [Which frames are shown](#which-frames-are-shown) · [Minimap button](#minimap-button)
 - **[Click-casting](#click-casting-1)**
-- **[Appearance](#appearance):** [Font](#font) · [Presentation](#presentation) · [Title row](#title-row) · [Border and corners](#border-and-corners) · [Shadow](#shadow) · [Visibility and fading](#visibility-and-fading)
+- **[Appearance](#appearance):** [Size](#size) · [Font](#font) · [Presentation](#presentation) · [Title row](#title-row) · [Border and corners](#border-and-corners) · [Shadow](#shadow) · [Visibility and fading](#visibility-and-fading)
 - **[Auras](#auras):** [Aura icons](#aura-icons) · [Hidden auras](#hidden-auras)
 - **[Bars](#bars):** [Health bar](#health-bar) · [Textures](#textures) · [Absorb shields](#absorb-shields) · [Incoming heals](#incoming-heals) · [Power colors](#power-colors)
 - **[Colors](#colors):** [Class colors](#class-colors) · [Pet colors](#pet-colors)
@@ -73,6 +73,15 @@ Button: **Undo**.
 The click-casting editor, the same as the raid window's (`/fuf raid` > General > Click-casting) and bound to the same bindings of this character: a change in either window shows in the other. It works while the raid frames are off (the unit frames use the bindings too). The mouse slots, the 16 keys, the spell and rank dropdowns, **Copy from** and **Clear all** are described on [[Click-casting|Raid-Click-casting]].
 
 ## Appearance
+
+### Size
+
+<table>
+<thead><tr><th align="left" width="190">Option</th><th align="left" width="350">What it does</th><th align="left" width="190">Choices</th><th align="left" width="160">Default</th></tr></thead>
+<tbody>
+<tr><td><b>Global scale (%)</b></td><td>Resizes all unit frames, including text, portraits and auras. Raid frames have their own scale.</td><td>50 – 200</td><td>100</td></tr>
+</tbody>
+</table>
 
 ### Font
 

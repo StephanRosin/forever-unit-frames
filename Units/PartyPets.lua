@@ -245,6 +245,7 @@ function Pets.StyleAll(testing)
     local on = ns.FrameEnabled(Party.KEY) and get("partyShowPets")
     local header = Pets.header
     if header then
+        header:SetScale(ns.Config.FrameScale())
         setAttributes(header, headerAttributes())
         header:ClearAllPoints()
         local dx, dy = Pets.ListOffset()

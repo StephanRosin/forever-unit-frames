@@ -120,6 +120,7 @@ for _, id in ipairs(ns.Settings.THEMES) do
 end
 RaidSettings.Define({ key = "cellTheme", code = "XM", scope = "general", type = "enum", values = CELL_THEMES,
     default = "UNITS" })
+RaidSettings.Define({ key = "globalScale", code = "SX", scope = "general", type = "int", min = 50, max = 200, default = 100 })
 -- The cells' full opacity for every raid size; range fading is a share of
 -- it (Elements/Range.lua).
 RaidSettings.Define({ key = "frameAlpha", code = "CA", scope = "general", type = "int", min = 10, max = 100,

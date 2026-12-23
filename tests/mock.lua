@@ -1106,7 +1106,9 @@ function methods:SetClipsChildren(v) self._clips = v end
 -- SetHitRectInsets(left, right, top, bottom); protected in combat below.
 function methods:SetHitRectInsets(l, r, t, b) self._hitInsets = { l, r, t, b } end
 function methods:GetHitRectInsets() return unpack(self._hitInsets or { 0, 0, 0, 0 }) end
-function methods:GetEffectiveScale() return M.scale end
+function methods:GetEffectiveScale()
+    return (self._parent and self._parent:GetEffectiveScale() or M.scale) * self:GetScale()
+end
 function methods:SetScale(v)
     assert(type(v) == "number" and v > 0, "SetScale: scale must be a positive number")
     self._scale = v
@@ -1500,7 +1502,7 @@ function methods:SetClampedToScreen() end
 -- every frame with a protected descendant. In combat, tainted code may
 -- not show, hide, move, size, reparent or re-attribute them
 -- (ADDON_ACTION_BLOCKED in the client).
-for _, method in ipairs({ "SetShown", "SetPoint", "ClearAllPoints", "SetSize", "SetWidth", "SetHeight",
+for _, method in ipairs({ "SetShown", "SetPoint", "ClearAllPoints", "SetScale", "SetSize", "SetWidth", "SetHeight",
                           "SetAttribute", "SetParent", "EnableMouse", "SetAllPoints",
                           "SetPassThroughButtons", "SetHitRectInsets" }) do
     local original = methods[method]

@@ -184,7 +184,7 @@ end
 local function blockCorner()
     local w, h = Party.BlockSize()
     w, h = Pixel.Snap(w), Pixel.Snap(h)
-    return Pixel.Centre(get("x"), w) - w / 2, Pixel.Centre(get("y"), h) + h / 2
+    return Pixel.UnitCentre(get("x"), w) - w / 2, Pixel.UnitCentre(get("y"), h) + h / 2
 end
 
 -- The header hangs from the block's growth corner, so it fills from
@@ -250,6 +250,7 @@ end
 -- the secure header, so it stays free to move in combat.
 local function fitToBlock(block)
     local w, h = Party.BlockSize()
+    block:SetScale(ns.Config.FrameScale())
     block:SetSize(Pixel.Snap(w), Pixel.Snap(h))
     block:ClearAllPoints()
     if Party.header.mover then
@@ -299,6 +300,7 @@ end
 function Party.StyleAll()
     local header = Party.header
     if not header then return end
+    header:SetScale(ns.Config.FrameScale())
     setAttributes(header, headerAttributes())
     place(header)
     -- Every slot's button made now, out of combat (Units/Units.lua): one

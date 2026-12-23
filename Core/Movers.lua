@@ -105,7 +105,11 @@ function Movers.Sync(target)
     local spec = mover.spec
     local Pixel = ns.Pixel
     local w, h = spec.size()
-    w, h = Pixel.Snap(w), Pixel.Snap(h)
+    if spec.group == "units" then
+        w, h = Pixel.UnitSize(w, h)
+    else
+        w, h = Pixel.Snap(w), Pixel.Snap(h)
+    end
     mover:SetSize(w, h)
     mover:ClearAllPoints()
     -- On the pixel grid: the handle's edges, and so its target's, land on

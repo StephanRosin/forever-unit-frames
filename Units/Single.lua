@@ -92,6 +92,7 @@ end
 local function place(frame)
     local scope = frame.key
     local w, h = Single.Size(scope)
+    frame:SetScale(Config.FrameScale())
     frame:SetSize(w, h)
     frame:ClearAllPoints()
     if frame.index and frame.index > 1 then
@@ -103,14 +104,14 @@ local function place(frame)
             frame:SetPoint("TOP", frame.mover, "TOP", 0, 0)
         else
             local _, columnH = Single.ColumnSize(scope, frame.count)
-            frame:SetPoint("TOP", UIParent, "CENTER", Pixel.Centre(Config.Get(scope, "x"), w),
-                Pixel.Centre(Config.Get(scope, "y"), columnH) + columnH / 2)
+            frame:SetPoint("TOP", UIParent, "CENTER", Pixel.UnitCentre(Config.Get(scope, "x"), w),
+                Pixel.UnitCentre(Config.Get(scope, "y"), columnH) + columnH / 2)
         end
     elseif frame.mover then
         frame:SetPoint("CENTER", frame.mover, "CENTER", 0, 0)
     else
         frame:SetPoint("CENTER", UIParent, "CENTER",
-            Pixel.Centre(Config.Get(scope, "x"), w), Pixel.Centre(Config.Get(scope, "y"), h))
+            Pixel.UnitCentre(Config.Get(scope, "x"), w), Pixel.UnitCentre(Config.Get(scope, "y"), h))
     end
 end
 

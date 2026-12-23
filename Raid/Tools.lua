@@ -497,7 +497,7 @@ local function place()
     handle:ClearAllPoints()
     if docked() then
         local anchor = ns.RaidHeader.anchor or UIParent
-        local x = (ns.RaidHeader.width or 0) + Tools.DOCK_GAP
+        local x = (ns.RaidHeader.width or 0) * ns.RaidHeader.scale + Tools.DOCK_GAP
         handle:SetPoint("TOPLEFT", anchor, "TOPLEFT", x, 0)
         bar:SetPoint("TOPLEFT", anchor, "TOPLEFT", x + Tools.HANDLE_W + Tools.DOCK_GAP, 0)
     elseif partyDock() then

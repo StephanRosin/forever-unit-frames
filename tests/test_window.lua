@@ -11,7 +11,7 @@ H.checkTrue("ESC closes window", found)
 
 -- General page: the Frames tab first, the theme at its top, its font
 -- beyond the frames, then the master switch;
--- Appearance starts with the font.
+-- Appearance starts with the scale, then the font.
 ns.Options.Select("general")
 H.check("general opens on Frames", ns.Options.currentTab, "frames")
 local keys = {}
@@ -24,7 +24,8 @@ H.check("then a frame's own switch", keys[6], "enabled")
 ns.Options.SelectTab("appearance")
 keys = {}
 for _, row in ipairs(ns.Options.rows) do if row.key then keys[#keys + 1] = row.key end end
-H.check("appearance: the font first", keys[1], "fontFace")
+H.check("appearance: the scale first", keys[1], "globalScale")
+H.check("then the font", keys[2], "fontFace")
 
 -- Frame page, Layout tab; slider edits config
 ns.Options.Select("player")

@@ -441,8 +441,8 @@ local function anchor(bar, frame, scope, inset)
             local w, h = size(scope)
             local Pixel = ns.Pixel
             bar:SetPoint("TOPLEFT", UIParent, "CENTER",
-                Pixel.Centre(Config.Get(scope, "castbarX"), w) - w / 2 + inset,
-                Pixel.Centre(Config.Get(scope, "castbarY"), h) + h / 2)
+                Pixel.UnitCentre(Config.Get(scope, "castbarX"), w) - w / 2 + inset,
+                Pixel.UnitCentre(Config.Get(scope, "castbarY"), h) + h / 2)
             bar:SetWidth(w - inset)
         end
     elseif placement == "PORTRAIT" then

@@ -191,6 +191,8 @@ Settings.Define({ key = "petColorDoomguard", code = "QW", scope = "general", typ
 Settings.Define({ key = "petColorInfernal", code = "QP", scope = "general", type = "color", personal = true,
     default = { 0.4, 0.8, 0.25, 1 } })
 
+Settings.Define({ key = "globalScale", code = "SX", scope = "general", type = "int", min = 50, max = 200, default = 100 })
+
 -- The master switch "Use unit frames": off, every unit frame counts as
 -- switched off (ns.FrameEnabled), each frame's own "enabled" kept as it
 -- is, so switching it back on restores them. The raid frames do not

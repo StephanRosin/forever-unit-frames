@@ -230,7 +230,7 @@ function Blizzard.TakeLayout()
         local left, top
         if blizzard and ns.FrameEnabled(entry.scope) then left, top = topLeft(blizzard) end
         if left then
-            local w, h = ourSize(entry.scope)
+            local w, h = ns.Pixel.UnitSize(ourSize(entry.scope))
             saved[entry.scope] = ns.Config.Snapshot(entry.scope, { "x", "y" })
             ns.Config.SetKeys(entry.scope, { { "x", math.floor(left + w / 2 + 0.5) },
                 { "y", math.floor(top - h / 2 + 0.5) } })

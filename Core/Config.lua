@@ -131,6 +131,12 @@ function ns.NewConfig(Settings, event, notCopied, cached)
         return v
     end
 
+    -- Unit and raid frames each have their own scale, shared by all
+    -- frames in that profile. Children inherit it from their root.
+    function Config.FrameScale()
+        return Config.Get("general", "globalScale") / 100
+    end
+
     function Config.IsOverridden(scope, key)
         return profile[scope] ~= nil and profile[scope][key] ~= nil
     end

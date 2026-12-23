@@ -265,6 +265,18 @@ function Pixel.Centre(v, size, region)
     return Pixel.Snap(v - size / 2, region) + size / 2
 end
 
+-- Unit positions and the unscaled drag handles use UIParent coordinates.
+-- Before the handles attach, SetPoint needs the same offset in frame units.
+function Pixel.UnitCentre(v, size)
+    local scale = ns.Config.FrameScale()
+    return Pixel.Centre(v, size * scale) / scale
+end
+
+function Pixel.UnitSize(w, h)
+    local scale = ns.Config.FrameScale()
+    return Pixel.Snap(w) * scale, Pixel.Snap(h) * scale
+end
+
 -- The pixel grid moves with the UI scale and the window size: whatever
 -- was laid out on it is laid out again.
 local function gridChanged() ns.Fire("PIXEL_GRID_CHANGED") end
