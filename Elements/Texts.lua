@@ -232,11 +232,27 @@ local function deficitSuffix(missing)
     return C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(missing), " (", ")")
 end
 
--- A value as text. short: the client's own abbreviation ("3.4K"), which
--- also takes secret numbers. Missing values stay whole: they are empty at
--- zero (TruncateWhenZero), and the client abbreviates zero to "0".
+-- Short numbers: the client abbreviates, as it also takes secret numbers.
+-- K and M in every language, except where numbers are counted in ten
+-- thousands: there the client's own.
+local function breakpoint(from, letter, significand, fraction)
+    return { breakpoint = from, abbreviation = letter, abbreviationIsGlobal = false,
+        significandDivisor = significand, fractionDivisor = fraction }
+end
+local OWN_SHORT = { koKR = true, zhCN = true, zhTW = true }
+local shortOptions
+local function shortNumber(v)
+    if OWN_SHORT[GetLocale()] then return AbbreviateNumbers(v) end
+    shortOptions = shortOptions or { config = CreateAbbreviateConfig({
+        breakpoint(10000000, "M", 1000000, 1), breakpoint(1000000, "M", 100000, 10),
+        breakpoint(10000, "K", 1000, 1), breakpoint(1000, "K", 100, 10) }) }
+    return AbbreviateNumbers(v, shortOptions)
+end
+
+-- A value as text. Missing values stay whole when short: they are empty
+-- at zero (TruncateWhenZero), and the client abbreviates zero to "0".
 local function valueText(v, short)
-    if short then return AbbreviateNumbers(v) end
+    if short then return shortNumber(v) end
     return Secrets.Abbreviate(v)
 end
 

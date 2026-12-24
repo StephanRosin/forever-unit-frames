@@ -1922,6 +1922,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: a hunter's Summon Hawk and other summons of a no
 L.NEWS_0_85_2_KEY = "Raid window: the page with the smart buff key opens again (a Lua error since 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Options window: many more sections have an icon of their own: health bar, buffs and debuffs, shields, incoming heals, mana, click-casting, PvP, elite marker, range, totems, combo points and more."
 L.NEWS_0_86_1_TIMEOUT = "Raid frames: no more \"script ran too long\" when entering a battleground with several raid panels."
+L.NEWS_0_100_0_SHORT = "Health and power can show short numbers, 3.4K instead of 3400. Turn it on under /fuf → General → Appearance → Presentation, or for one frame in its Text tab."
 L.NEWS_0_99_0_SCALE = "Resize all unit frames together, including text, portraits and auras. Open /fuf → General → Appearance → Global scale."
 L.NEWS_0_99_0_RAID = "Raid frames have a separate slider under /fuf raid → General → Appearance → Raid scale. Both sliders cover 50–200%. The default is 100%."
 L.NEWS_0_98_3_IMPORT = "Raid profile import: the look of corner indicators (color or icon), the summon and phase icons and the highlight under the mouse were left out. They are now imported, also from texts you exported earlier."

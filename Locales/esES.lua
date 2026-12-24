@@ -1894,6 +1894,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_100_0_SHORT = "La salud y el recurso pueden mostrarse abreviados, 3.4K en vez de 3400. Activa «Números abreviados» en /fuf → General → Apariencia o en la pestaña de textos de cada marco."
 L.NEWS_0_99_0_SCALE = "Ajusta el tamaño de todos los marcos de unidad, incluidos los textos, retratos y auras, en /fuf → General → Apariencia → Escala global."
 L.NEWS_0_99_0_RAID = "Los marcos de banda tienen su propio ajuste en /fuf raid → General → Apariencia → Escala de banda. Ambos controles van del 50 al 200 %. El valor predeterminado sigue siendo el 100 %."
 L.NEWS_0_98_3_IMPORT = "Importación de perfiles de banda: se omitían el aspecto de los indicadores de esquina (color o icono), los iconos de invocación y de fase y el resaltado bajo el ratón. Ahora se importan, también desde textos exportados anteriormente."

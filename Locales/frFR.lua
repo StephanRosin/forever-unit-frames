@@ -1893,6 +1893,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les au
 L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Fenêtre d'options : bien plus de sections ont leur propre icône : barre de vie, améliorations et affaiblissements, boucliers, soins entrants, mana, sorts au clic, JcJ, marqueur d'élite, portée, totems, points de combo, etc."
 L.NEWS_0_86_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » en entrant sur un champ de bataille avec plusieurs panneaux de raid."
+L.NEWS_0_100_0_SHORT = "La santé et la ressource peuvent s’afficher en abrégé, 3.4K au lieu de 3400. Activez « Nombres abrégés » dans /fuf → Général → Apparence ou dans l’onglet des textes de chaque cadre."
 L.NEWS_0_99_0_SCALE = "Ajustez la taille de tous les cadres d’unité, textes, portraits et auras compris, dans /fuf → Général → Apparence → Échelle globale."
 L.NEWS_0_99_0_RAID = "Les cadres de raid ont leur propre réglage dans /fuf raid → Général → Apparence → Échelle du raid. Les deux curseurs vont de 50 à 200 %. La valeur par défaut reste de 100 %."
 L.NEWS_0_98_3_IMPORT = "Import des profils de raid : l’apparence des indicateurs de coin (couleur ou icône), les icônes d’invocation et de phase et la surbrillance sous la souris étaient ignorées. Elles sont désormais importées, y compris depuis des textes exportés auparavant."

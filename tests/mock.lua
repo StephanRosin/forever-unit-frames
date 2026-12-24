@@ -2690,10 +2690,25 @@ function M.Reset()
     -- LocalizationDocumentation.lua: takes a secret number
     -- (AllowedWhenTainted); a secret gives a secret text. The client's
     -- abbreviation is not modelled: the mock writes "<n>~".
-    _G.AbbreviateNumbers = function(n)
+    -- With a config the breakpoints apply, rounded down as measured in
+    -- game (3499 -> "3.4K", 999 -> "999").
+    _G.CreateAbbreviateConfig = function(data)
+        assert(type(data) == "table" and #data > 0, "CreateAbbreviateConfig: data")
+        return { _data = data }
+    end
+    _G.AbbreviateNumbers = function(n, options)
         local v = M.Reveal(n)
         assert(type(v) == "number", "AbbreviateNumbers: number")
         local text = ("%d~"):format(v)
+        if options and options.config then
+            text = tostring(math.floor(v))
+            for _, b in ipairs(options.config._data) do
+                if v >= b.breakpoint then
+                    text = tostring(math.floor(v / b.significandDivisor) / b.fractionDivisor) .. b.abbreviation
+                    break
+                end
+            end
+        end
         if M.IsSecret(n) then return M.Secret(text) end
         return text
     end

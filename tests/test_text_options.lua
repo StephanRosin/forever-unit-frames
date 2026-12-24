@@ -23,19 +23,30 @@ H.check("spaced by default", p.texts.healthLeft._fmt, "%s / %s")
 C.Set("general", "textCompact", true)
 H.check("compact", p.texts.healthLeft._fmt, "%s/%s")
 
--- Short numbers: the client's abbreviation (the mock's "<n>~"), secret or not ------
+-- Short numbers: K and M, secret or not --------------------------------------------
 local function arg(fs, i) return M.Reveal(fs._args[i]) end
+local function shows(health)
+    M.units.player.health = health
+    M.FireEvent("UNIT_HEALTH", "player")
+    return arg(p.texts.healthLeft, 1)
+end
 C.SetKeys("player", { { "textPowerLeft", "CURRENT_MAX" }, { "textHealthRight", "CURRENT_MAX_DEFICIT" } })
 H.check("off: the whole number", arg(p.texts.healthLeft, 1), "1234")
 C.Set("general", "textShortNumbers", true)
-H.check("health", arg(p.texts.healthLeft, 1) .. arg(p.texts.healthLeft, 2), "1234~1234~")
-H.check("power", arg(p.texts.powerLeft, 1) .. arg(p.texts.powerLeft, 2), "500~900~")
-M.units.player.health = M.Secret(234)
-M.FireEvent("UNIT_HEALTH", "player")
-H.checkTrue("a secret value stays secret", M.IsSecret(p.texts.healthLeft._args[1]))
-H.check("and is shortened too", arg(p.texts.healthLeft, 1), "234~")
+H.check("health and its maximum", arg(p.texts.healthLeft, 1) .. " " .. arg(p.texts.healthLeft, 2), "1.2K 1.2K")
+H.check("power below a thousand", arg(p.texts.powerLeft, 1) .. " " .. arg(p.texts.powerLeft, 2), "500 900")
+for value, text in pairs({ [0] = "0", [999] = "999", [1000] = "1K", [3499] = "3.4K", [12345] = "12K",
+    [1234567] = "1.2M", [12345678] = "12M" }) do
+    H.check("short " .. value, shows(value), text)
+end
+H.check("a secret value is short too", shows(M.Secret(3400)), "3.4K")
+H.checkTrue("and stays secret", M.IsSecret(p.texts.healthLeft._args[1]))
+local clientLocale = GetLocale
+_G.GetLocale = function() return "koKR" end
+H.check("Korean: the client's own", shows(12345), "12345~")
+_G.GetLocale = clientLocale
 C.Set("player", "textShortNumbers", false)
-H.check("one frame without", arg(p.texts.powerLeft, 1), "500")
+H.check("one frame without", shows(3400), "3400")
 M.units.player.health = 1234
 C.ClearOverride("player", "textShortNumbers")
 C.Set("general", "textShortNumbers", false)
