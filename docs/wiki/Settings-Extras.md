@@ -6,7 +6,27 @@
 
 The **Extras** tab on each frame's page in `/fuf`. The last column says which frames have the option; a default that differs per frame is listed per frame.
 
-**On this page:** [Low mana warning](#low-mana-warning) · [Shield watch](#shield-watch) · [Shield icons](#shield-icons) · [Shield total](#shield-total) · [Absorb bar](#absorb-bar)
+**On this page:** [Low health warning](#low-health-warning) · [Low mana warning](#low-mana-warning) · [Shield watch](#shield-watch) · [Shield icons](#shield-icons) · [Shield total](#shield-total) · [Absorb bar](#absorb-bar)
+
+## Low health warning
+
+<table>
+<thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
+<tbody>
+<tr><td><b>Low health warning</b></td><td>Movable icon or text for low health</td><td>On, Off</td><td>Off</td><td>Player</td></tr>
+<tr><td><b>Health below (%)</b></td><td></td><td>5 – 90</td><td>30</td><td>Player</td></tr>
+<tr><td><b>Out of combat too</b></td><td>In combat only by default</td><td>On, Off</td><td>Off</td><td>Player</td></tr>
+<tr><td><b>Show</b></td><td></td><td>Icon and text, Icon, Text</td><td>Icon and text</td><td>Player</td></tr>
+<tr><td><b>Icon</b></td><td>Click: pick one of the macro icons</td><td>Any of the macro icons</td><td>Healing potion</td><td>Player</td></tr>
+<tr><td><b>Icon size</b></td><td></td><td>16 – 128</td><td>40</td><td>Player</td></tr>
+<tr><td><b>Text size</b></td><td></td><td>8 – 48</td><td>18</td><td>Player</td></tr>
+<tr><td><b>Text and edge color</b></td><td></td><td>Color</td><td><code>#ff3333</code></td><td>Player</td></tr>
+<tr><td><b>Pulse</b></td><td></td><td>On, Off</td><td>On</td><td>Player</td></tr>
+<tr><td><b>Screen edges</b></td><td>A glow along the screen edges with it</td><td>On, Off</td><td>Off</td><td>Player</td></tr>
+<tr><td><b>Position X</b></td><td></td><td>-4000 – 4000</td><td>0</td><td>Player</td></tr>
+<tr><td><b>Position Y</b></td><td></td><td>-4000 – 4000</td><td>224</td><td>Player</td></tr>
+</tbody>
+</table>
 
 ## Low mana warning
 

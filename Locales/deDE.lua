@@ -2165,3 +2165,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "Unter der niedrigsten Schwelle"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "Lebenswarnung"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "Frei verschiebbares Symbol oder Text"
+L.SETTING_healthWarnBelow = "Leben unter (%)"
+L.SETTING_healthWarnColor = "Text- und Randfarbe"
+L.HEALTH_WARN_ICON_DEFAULT = "Heiltrank"
+L.HEALTH_WARN_TEXT = "Wenig Leben"

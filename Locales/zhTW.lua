@@ -2105,3 +2105,11 @@ L.NEWS_0_89_0_ALLOW = "啟用「只顯示我的」時，可將特定法術加入
 L.NEWS_0_87_0_FOCUS = "可在隊伍 → 狀態中醒目顯示專注目標，並在團隊單位格中以紫線標記。專注目標在隊伍或團隊中時，可在專注目標 → 版面配置中隱藏其獨立框架。"
 L.NEWS_0_87_0_RANK = "施法條可在法術名稱後顯示等級，例如「治療術（等級 3）」。"
 L.NEWS_0_87_0_BUFFS = "在單位框架設定中解鎖框架時，智慧增益視窗也會解鎖。"
+
+L.SECTION_healthWarn = "低生命力警告"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "生命力過低時顯示可移動的圖示或文字"
+L.SETTING_healthWarnBelow = "生命力低於 (%)"
+L.SETTING_healthWarnColor = "文字與邊緣顏色"
+L.HEALTH_WARN_ICON_DEFAULT = "治療藥水"
+L.HEALTH_WARN_TEXT = "生命力過低"

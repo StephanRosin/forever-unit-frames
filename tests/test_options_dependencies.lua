@@ -26,6 +26,8 @@ local function rowFor(key)
 end
 
 local CASES = {
+    { "player", "healthWarn", false, true, { "healthWarnBelow", "healthWarnOutOfCombat", "healthWarnShow",
+        "healthWarnIcon", "healthWarnSize", "healthWarnFontSize", "healthWarnPulse", "healthWarnEdge", "healthWarnColor" } },
     { "general", "borderShow", false, true, { "borderStyle", "borderSize", "borderPadding", "borderColor" } },
     { "player", "borderStyle", "GOLD", "FLAT", { "borderColor" } },
     { "player", "borderStyle", "BRONZE", "SHADED", { "borderColor" } },

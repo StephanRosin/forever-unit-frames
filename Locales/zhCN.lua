@@ -2105,3 +2105,11 @@ L.NEWS_0_89_0_ALLOW = "启用“只显示我的”时，可将特定法术加入
 L.NEWS_0_87_0_FOCUS = "可在队伍 → 状态中高亮焦点，并在团队单位格中以紫线标记。焦点在队伍或团队中时，可在焦点 → 布局中隐藏其独立框架。"
 L.NEWS_0_87_0_RANK = "施法条可在法术名称后显示等级，例如“治疗术（等级 3）”。"
 L.NEWS_0_87_0_BUFFS = "在单位框架设置中解锁框架时，智能增益窗口也会解锁。"
+
+L.SECTION_healthWarn = "低生命值警告"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "生命值过低时显示可移动的图标或文字"
+L.SETTING_healthWarnBelow = "生命值低于 (%)"
+L.SETTING_healthWarnColor = "文字和边缘颜色"
+L.HEALTH_WARN_ICON_DEFAULT = "治疗药水"
+L.HEALTH_WARN_TEXT = "生命值过低"

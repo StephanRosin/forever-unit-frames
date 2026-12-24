@@ -2103,3 +2103,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "가장 낮은 기준값 미만"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "생명력 부족 경고"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "생명력이 낮을 때 이동 가능한 아이콘이나 문자를 표시합니다"
+L.SETTING_healthWarnBelow = "생명력 기준 (%)"
+L.SETTING_healthWarnColor = "글자 및 테두리 색상"
+L.HEALTH_WARN_ICON_DEFAULT = "치유 물약"
+L.HEALTH_WARN_TEXT = "생명력 부족"

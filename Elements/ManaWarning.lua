@@ -17,10 +17,8 @@ local _, ns = ...
 -- key held on the empty place does it too (CurseForge 18.11.2026). The
 -- block itself stays an ordinary frame that comes and goes.
 --
--- The player's own mana is not secret today. Should it be, the share
--- cannot be compared: the block's opacity then comes from a step curve of
--- UnitPowerPercent (as the totems' from their time left), and no chat line
--- is sent (a secret must never reach the chat).
+-- When the player's mana is secret, the client sets the opacity through
+-- a step curve. No automatic sound or chat line can depend on the result.
 local ManaWarning = { name = "ManaWarning",
     unitEvents = { "UNIT_POWER_FREQUENT", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER" } }
 ns.ManaWarning = ManaWarning
@@ -36,10 +34,7 @@ ManaWarning.ICON = ns.Settings.Get("manaWarnIcon").icon
 ManaWarning.CHAT_GAP = 30
 -- Test mode: the share the sample shows.
 ManaWarning.SAMPLE_PERCENT = 15
--- The screen's edges (manaWarnEdge): a glow this many pixels deep, in the
--- warning's colour, fading towards the middle.
-ManaWarning.EDGE_DEPTH = 64
-ManaWarning.EDGE_ALPHA = 0.6
+local Display = ns.WarningDisplay
 
 local function setting(scope, key) return Config.Get(scope, key) end
 local setShown, syncClick
@@ -55,43 +50,18 @@ ManaWarning.SECURE_TYPE = { ITEM = "item", SPELL = "spell", MACRO = "macro" }
 -- GetModifiedAttribute), by manaWarnClickKey.
 ManaWarning.PREFIX = { NONE = "", SHIFT = "shift-", CTRL = "ctrl-", ALT = "alt-" }
 
-local function showsIcon(scope) return setting(scope, "manaWarnShow") ~= "TEXT" end
-local function showsText(scope) return setting(scope, "manaWarnShow") ~= "ICON" end
-
--- The block's size: the icon and the text beside it, either or both.
-function ManaWarning.Size(scope)
-    local icon = showsIcon(scope) and Pixel.Snap(setting(scope, "manaWarnSize")) or 0
-    local font = setting(scope, "manaWarnFontSize")
-    local textW = showsText(scope) and font * 7 or 0
-    local gap = (icon > 0 and textW > 0) and 4 or 0
-    return math.max(icon + gap + textW, 16), math.max(icon, showsText(scope) and font + 4 or 0, 16)
+function ManaWarning.Size()
+    return Display.Size("manaWarn")
 end
-
--- Building ----------------------------------------------------------------------------
 
 function ManaWarning.Build(frame)
     if not ManaWarning.SCOPES[frame.key] then return end
-    local holder = CreateFrame("Button", nil, frame)
-    holder:Hide()
-    holder:EnableMouse(false)
-    local mw = { holder = holder }
-    mw.icon = holder:CreateTexture(nil, "ARTWORK")
-    mw.icon:SetTexture(ManaWarning.ICON)
-    mw.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    mw.text = holder:CreateFontString(nil, "OVERLAY")
-    holder:SetScript("OnClick", function()
+    local mw = Display.Build(frame, "Button")
+    mw.holder:SetScript("OnClick", function()
         if ManaWarning.KeyHeld(frame.key) then ManaWarning.Announce(frame, true) end
     end)
     -- Both strokes: SecureActionButton_OnClick acts on the one the player
     -- casts on (ActionButtonUseKeyDown), as Raid/Tools.lua.
-    -- The screen's edges hang on the block: they come, go, fade and take
-    -- a secret share's opacity with it.
-    local edge = CreateFrame("Frame", nil, holder)
-    edge:SetAllPoints(UIParent)
-    edge:EnableMouse(false)
-    mw.edge = edge
-    mw.edges = {}
-    for i = 1, 4 do mw.edges[i] = edge:CreateTexture(nil, "BACKGROUND") end
     local click = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
     click:RegisterForClicks("AnyUp", "AnyDown")
     click:Hide()
@@ -99,37 +69,8 @@ function ManaWarning.Build(frame)
     frame.manaWarning = mw
 end
 
-local function clamp(scope, axis, v)
-    local w, h = Pixel.UnitSize(ManaWarning.Size(scope))
-    local half = axis == "x" and (UIParent:GetWidth() - w) / 2 or (UIParent:GetHeight() - h) / 2
-    if half <= 0 then return 0 end
-    return math.max(-half, math.min(half, v))
-end
-
-function ManaWarning.MoverSpec(frame)
-    local scope = frame.key
-    return {
-        id = "manaWarn:" .. scope, scope = scope, xKey = "manaWarnX", yKey = "manaWarnY", anchor = false,
-        label = function() return ns.L.MOVER_MANA_WARN end,
-        size = function() return ManaWarning.Size(scope) end,
-        active = function() return enabled(scope) end,
-        clamp = function(axis, v) return clamp(scope, axis, v) end,
-    }
-end
-
-local function place(frame)
-    local mw, scope = frame.manaWarning, frame.key
-    local holder = mw.holder
-    holder:ClearAllPoints()
-    if holder.mover then
-        ns.Movers.Sync(holder)
-        holder:SetAllPoints(holder.mover)
-    else
-        local w, h = ManaWarning.Size(scope)
-        holder:SetSize(w, h)
-        holder:SetPoint("CENTER", UIParent, "CENTER", Pixel.UnitCentre(setting(scope, "manaWarnX"), w),
-            Pixel.UnitCentre(setting(scope, "manaWarnY"), h))
-    end
+function ManaWarning.MoverSpec()
+    return Display.MoverSpec("manaWarn", "MOVER_MANA_WARN")
 end
 
 -- Whether the click's modifier is held (NONE: always).
@@ -164,7 +105,7 @@ local function configureClick(frame)
         local prefix = ManaWarning.PREFIX[setting(scope, "manaWarnClickKey")] or ""
         click:SetAttribute(prefix .. "type1", ManaWarning.SECURE_TYPE[kind])
         click:SetAttribute(prefix .. ManaWarning.SECURE[kind] .. "1", secureValue(kind, what))
-        local w, h = Pixel.UnitSize(ManaWarning.Size(scope))
+        local w, h = Pixel.UnitSize(ManaWarning.Size())
         click:ClearAllPoints()
         click:SetSize(w, h)
         click:SetPoint("CENTER", UIParent, "CENTER", Pixel.Centre(setting(scope, "manaWarnX"), w),
@@ -192,70 +133,12 @@ syncClick = function(mw, scope)
     RegisterStateDriver(mw.click, "visibility", want)
 end
 
--- Icon on the left, the text after it; either alone in the middle.
-local function layout(frame)
-    local mw, scope = frame.manaWarning, frame.key
-    local size = Pixel.Snap(setting(scope, "manaWarnSize"))
-    mw.icon:SetSize(size, size)
-    local icon = setting(scope, "manaWarnIcon")
-    mw.icon:SetTexture(icon ~= 0 and icon or ManaWarning.ICON)
-    mw.icon:ClearAllPoints()
-    mw.text:ClearAllPoints()
-    mw.icon:SetShown(showsIcon(scope))
-    mw.text:SetShown(showsText(scope))
-    if showsIcon(scope) and showsText(scope) then
-        mw.icon:SetPoint("LEFT", mw.holder, "LEFT", 0, 0)
-        mw.text:SetPoint("LEFT", mw.icon, "RIGHT", 4, 0)
-    else
-        mw.icon:SetPoint("CENTER", mw.holder, "CENTER", 0, 0)
-        mw.text:SetPoint("CENTER", mw.holder, "CENTER", 0, 0)
-    end
-    ns.Texts.SetFont(mw.text, ns.Media.Font(setting(scope, "fontFace")), setting(scope, "manaWarnFontSize"),
-        setting(scope, "fontOutline"))
-    local c = setting(scope, "manaWarnColor")
-    mw.text:SetTextColor(c[1], c[2], c[3], c[4])
-    mw.text:SetText(ns.L.MANA_WARN_TEXT)
-end
-
--- Four glows along the screen's edges, each opaque at the edge and clear
--- towards the middle (manaWarnEdge).
-local function layoutEdges(frame)
-    local mw, scope = frame.manaWarning, frame.key
-    local c, depth = setting(scope, "manaWarnColor"), Pixel.Snap(ManaWarning.EDGE_DEPTH)
-    local solid, clear = CreateColor(c[1], c[2], c[3], ManaWarning.EDGE_ALPHA), CreateColor(c[1], c[2], c[3], 0)
-    local top, bottom, left, right = mw.edges[1], mw.edges[2], mw.edges[3], mw.edges[4]
-    for _, t in ipairs(mw.edges) do
-        t:ClearAllPoints()
-        t:SetColorTexture(1, 1, 1, 1)
-    end
-    top:SetPoint("TOPLEFT", mw.edge, "TOPLEFT")
-    top:SetPoint("TOPRIGHT", mw.edge, "TOPRIGHT")
-    top:SetHeight(depth)
-    top:SetGradient("VERTICAL", clear, solid)
-    bottom:SetPoint("BOTTOMLEFT", mw.edge, "BOTTOMLEFT")
-    bottom:SetPoint("BOTTOMRIGHT", mw.edge, "BOTTOMRIGHT")
-    bottom:SetHeight(depth)
-    bottom:SetGradient("VERTICAL", solid, clear)
-    left:SetPoint("TOPLEFT", mw.edge, "TOPLEFT")
-    left:SetPoint("BOTTOMLEFT", mw.edge, "BOTTOMLEFT")
-    left:SetWidth(depth)
-    left:SetGradient("HORIZONTAL", solid, clear)
-    right:SetPoint("TOPRIGHT", mw.edge, "TOPRIGHT")
-    right:SetPoint("BOTTOMRIGHT", mw.edge, "BOTTOMRIGHT")
-    right:SetWidth(depth)
-    right:SetGradient("HORIZONTAL", clear, solid)
-    mw.edge:SetShown(setting(scope, "manaWarnEdge") == true)
-end
-
 -- Out of combat (the unit frames restyle there).
 function ManaWarning.Style(frame)
     local mw = frame.manaWarning
     if not mw then return end
     local scope = frame.key
-    place(frame)
-    layout(frame)
-    layoutEdges(frame)
-    mw.holder:SetFrameLevel(frame:GetFrameLevel() + ns.Auras.LEVELS)
+    Display.Style(mw, frame, "manaWarn", ns.L.MANA_WARN_TEXT)
     mw.holder:EnableMouse(enabled(scope) and setting(scope, "manaWarnClick") == "CHAT")
     configureClick(frame)
     mw.curve = nil
@@ -287,11 +170,7 @@ local function inCombat() return Secrets.Bool(UnitAffectingCombat, "player") ~= 
 -- The opacity for a secret share: 1 below the line, 0 at or above it.
 local function secretAlpha(mw, scope)
     if not mw.curve then
-        local below = setting(scope, "manaWarnBelow") / 100
-        mw.curve = C_CurveUtil.CreateCurve()
-        mw.curve:SetType(Enum.LuaCurveType.Step)
-        mw.curve:AddPoint(0, 1)
-        mw.curve:AddPoint(below, 0)
+        mw.curve = Display.LowCurve(setting(scope, "manaWarnBelow"))
     end
     return UnitPowerPercent("player", ManaWarning.MANA, false, mw.curve)
 end
@@ -412,8 +291,7 @@ function ManaWarning.Update(frame)
     syncClick(mw, scope)
     if secret then mw.holder:SetAlpha(secretAlpha(mw, scope)) end
     local pulsing = low and setting(scope, "manaWarnPulse") == true
-    ns.Pulse.Set({ mw.icon, mw.text }, pulsing)
-    ns.Pulse.Set(mw.edges, pulsing)
+    Display.Pulse(mw, pulsing)
     -- Once each time it comes up.
     if low and not mw.low and not mw.preview then
         if setting(scope, "manaWarnChat") == true then ManaWarning.Announce(frame) end
@@ -437,7 +315,7 @@ end
 function ManaWarning.AttachMover(frame)
     local mw = frame.manaWarning
     if not mw then return end
-    ns.Movers.Attach(mw.holder, ManaWarning.MoverSpec(frame))
+    ns.Movers.Attach(mw.holder, ManaWarning.MoverSpec())
     ns.AfterCombat("manaWarnStyle:" .. frame.key, function() ManaWarning.Style(frame) end)
 end
 

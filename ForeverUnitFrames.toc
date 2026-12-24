@@ -82,7 +82,9 @@ Elements\HoverHighlight.lua
 Elements\CombatFade.lua
 Elements\Pulse.lua
 Elements\Dispel.lua
+Elements\WarningDisplay.lua
 Elements\ManaWarning.lua
+Elements\HealthWarning.lua
 Units\Events.lua
 Units\Single.lua
 Units\Party.lua

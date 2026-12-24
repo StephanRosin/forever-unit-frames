@@ -2166,3 +2166,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "Por debajo del umbral más bajo"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "Aviso de salud baja"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "Icono o texto móvil cuando te queda poca salud"
+L.SETTING_healthWarnBelow = "Salud inferior a (%)"
+L.SETTING_healthWarnColor = "Color del texto y del borde"
+L.HEALTH_WARN_ICON_DEFAULT = "Poción de sanación"
+L.HEALTH_WARN_TEXT = "Salud baja"

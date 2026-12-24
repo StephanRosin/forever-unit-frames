@@ -2194,3 +2194,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "Below the lowest threshold"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "Low health warning"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "Movable icon or text for low health"
+L.SETTING_healthWarnBelow = "Health below (%)"
+L.SETTING_healthWarnColor = "Text and edge color"
+L.HEALTH_WARN_ICON_DEFAULT = "Healing potion"
+L.HEALTH_WARN_TEXT = "Low health"
