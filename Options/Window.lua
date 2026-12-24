@@ -1651,10 +1651,7 @@ local function createWindow()
         if clickPage then clickPage.clickClearButton.Disarm() end
     end)
     frame:Hide()
-    for _, name in ipairs(UISpecialFrames) do
-        if name == WINDOW_NAME then return end
-    end
-    table.insert(UISpecialFrames, WINDOW_NAME)
+    ns.Chrome.RegisterForEscape(frame)
 end
 
 local function ensureWindow()

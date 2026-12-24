@@ -35,6 +35,17 @@ function Chrome.HorizontalLine(parent, anchor)
     return t
 end
 
+-- ESC looks up each name in UISpecialFrames. After a language change
+-- the client can still point that name at the first, now hidden window.
+function Chrome.RegisterForEscape(frame)
+    local name = frame:GetName()
+    _G[name] = frame
+    for _, registered in ipairs(UISpecialFrames) do
+        if registered == name then return end
+    end
+    table.insert(UISpecialFrames, name)
+end
+
 -- The gold window: the slate tile as its ground and the ornate frame over
 -- everything (it takes no clicks). Title bar and footer keep inside it.
 function Chrome.Window(frame)

@@ -606,10 +606,7 @@ local function createWindow()
     createPages(body)
     frame:SetScript("OnHide", function() Widgets.CloseList() end)
     frame:Hide()
-    for _, name in ipairs(UISpecialFrames) do
-        if name == WINDOW_NAME then return end
-    end
-    table.insert(UISpecialFrames, WINDOW_NAME)
+    ns.Chrome.RegisterForEscape(frame)
 end
 
 -- Public API -----------------------------------------------------------------------------

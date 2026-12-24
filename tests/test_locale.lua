@@ -281,3 +281,28 @@ H.check("stays closed", O.IsOpen(), false)
 O.Open()
 H.checkTrue("reopened window is new", O.frame ~= closedFrame)
 H.check("reopened in French", O.navButtons.general.text:GetText(), "Général")
+
+-- In the client CreateFrame can leave the first frame under a reused
+-- name. ESC looks up the current window by that name in UISpecialFrames.
+local create = CreateFrame
+_G.CreateFrame = function(kind, name, ...)
+    local previous = name and _G[name]
+    local new = create(kind, name, ...)
+    if previous then _G[name] = previous end
+    return new
+end
+ns.RaidOptions.Open(10, "general")
+ns.RaidWizard.Open()
+ns.Config.Set("general", "language", "zhTW")
+ns.RaidWizard.Open()
+_G.CreateFrame = create
+for _, window in ipairs({ O, ns.RaidOptions, ns.RaidWizard }) do
+    local name = window.frame:GetName()
+    H.checkTrue(name .. " open after rebuild", window.IsOpen())
+    H.check(name .. " registered for ESC", _G[name], window.frame)
+end
+UIParent:Hide()
+UIParent:Show()
+H.check("special windows: options closed", O.IsOpen(), false)
+H.check("special windows: raid options closed", ns.RaidOptions.IsOpen(), false)
+H.check("special windows: wizard closed", ns.RaidWizard.IsOpen(), false)
