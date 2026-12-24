@@ -536,6 +536,7 @@ local function addSections(page, stack, scope, tab)
         if #keys > 0 then
             stack.add(sectionHeader(page, section.id))
             addSectionRows(page, stack, scope, section, keys)
+            if section.note then stack.add(noteBlock(page, L["NOTE_" .. section.note])) end
             if section.frames then frameSwitches(page, stack) end
             if section.themeCopy then
                 stack.add(themeColorRow(page))

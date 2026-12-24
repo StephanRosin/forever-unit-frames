@@ -74,6 +74,7 @@ local function choices(def, raid)
     if t == "text" and def.blocklist then
         return ("Spell IDs or names, up to %d spells"):format(ns.AuraBlocklist.MAX)
     end
+    if def.key == "textTemplate" then return "Plain text with up to 8 tags" end
     if t == "text" then return raid and "Text" or "Text (a spell name or ID)" end
     if t == "bool" then return "On, Off" end
     return ""
@@ -245,7 +246,7 @@ local function section(lines, sec, keys, scopesFor, showFrames, level)
     for _, key in ipairs(keys) do
         local def = S.Get(key)
         local scopes = scopesFor(def)
-        local hint = label("HINT_" .. key, "")
+        local hint = label(sec.note and "NOTE_" .. sec.note or "HINT_" .. key, "")
         local row = { "<b>" .. cell(label("SETTING_" .. key, key)) .. "</b>", cell(hint), cell(choices(def)),
             cell(defaultText(def, scopes)) }
         if showFrames then

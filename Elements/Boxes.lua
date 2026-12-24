@@ -109,7 +109,8 @@ function Boxes.Parts(frame)
         add("health", frame.health, side, frame.healthWidth + lane, frame.healthHeight)
     end
     if frame.power and frame.power:IsShown() then
-        add("power", frame.power, 0, frame.powerWidth, frame.powerHeight)
+        local mana = frame.manaWidth or 0
+        add("power", frame.power, mana, frame.powerWidth + mana, frame.powerHeight)
     end
     if frame.footerHeight > 0 then add("footer", frame.footer, 0, frame.footerWidth, frame.footerHeight) end
     return parts

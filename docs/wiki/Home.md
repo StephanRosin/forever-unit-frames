@@ -27,6 +27,29 @@ Source: [GitHub](https://github.com/StephanRosin/forever-unit-frames)
 - **Scrolling:** the mouse wheel scrolls the page. To change a slider with the wheel, hold **Shift**.
   You can also drag a slider or type a value into the box next to it.
 
+## Four optional ways to customise a frame
+
+Open `/fuf` and choose a frame on the left. Use **Test mode** to preview a cast,
+combo points or the split mana bar. Your current layout stays the same until you change a setting.
+
+- **Custom text** — In **Text → Custom text**, enter a template and press Enter.
+  Choose **Custom text** for the left, centre or right text of a row. For example,
+  `[level] [first] · [class]` shows the level, first name and class.
+  `[health] / [maxhealth]` shows health. Other tags are `[name]`, `[power]` and
+  `[maxpower]`. Each frame has one template, shared by its custom slots, with up to eight tags.
+- **Cast inside the frame** — In **Castbar**, enable **Show castbar** and set
+  **Castbar position** to **Inside frame**. Leave **Always show** off to give the space
+  back to health and power between casts. Available on individual frames such as Player and Target.
+- **Combo points** — In **Player → Status → Combo points**, enable **Show combo points**.
+  Choose **Full-width segments** under **Shape** for a row spanning the frame.
+  The equivalent controls on **Target** are independent. Turn that row off if you only want the player row.
+- **Druid mana** — In **Player → Bars → Druid mana**, enable **Show mana in forms**
+  and **Mana beside power**. Adjust **Mana width (%)** to divide the row between mana
+  and rage or energy. Turn off **Mana beside power** to go back to the strip.
+
+Thanks to [Gazeshooter](https://github.com/StephanRosin/forever-unit-frames/pull/1) for these ideas.
+For experience and reputation tracking, see [Forever Data Bar](https://www.curseforge.com/wow/addons/forever-databar).
+
 ## Raid frames
 
 - **`/fuf raid`** opens the raid options window (also: the **Raid frames…** button at the bottom of `/fuf`, the raid

@@ -256,6 +256,50 @@ local function valueText(v, short)
     return Secrets.Abbreviate(v)
 end
 
+-- Values may be secret. Pass them straight to the font string and
+-- never retain them in the template between updates.
+local function templateValue(key, unit, sample, opts)
+    local member = opts.sampleMember
+    if key == "level" then
+        if member then return member.level end
+        return levelText(unit, opts.levelColored)
+    end
+    if key == "class" then return UnitClass(unit) end
+    if key == "name" or key == "first" then
+        local name, surname = UnitName(unit)
+        if member then return member.name end
+        if key == "name" then return name, surname end
+        if type(surname) == "nil" and mayHoldSurname(unit) then return firstName(name) end
+        return name
+    end
+    if key == "health" then
+        if sample then return valueText(sample.current, opts.short) end
+        return valueText(UnitHealth(unit), opts.short)
+    end
+    if key == "maxhealth" then
+        if sample then return valueText(sample.max, opts.short) end
+        return valueText(UnitHealthMax(unit), opts.short)
+    end
+    if key == "power" then return valueText(UnitPower(unit), opts.short) end
+    return valueText(UnitPowerMax(unit), opts.short)
+end
+
+local function applyTemplate(fs, unit, sample, opts)
+    local template = opts.template
+    if not template then fs:SetText("") return end
+    local args, format = {}, template.format
+    for _, key in ipairs(template.keys) do
+        local value, surname = templateValue(key, unit, sample, opts)
+        if type(value) == "nil" then value = "" end
+        args[#args + 1] = value
+        if key == "name" and type(surname) ~= "nil" then
+            format = template.fullNameFormat
+            args[#args + 1] = surname
+        end
+    end
+    fs:SetFormattedText(format, unpack(args))
+end
+
 -- The value tags drawn from sample numbers.
 local function applySample(fs, tag, sample, opts)
     local compact, short = opts.compact, opts.short
@@ -306,6 +350,8 @@ function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
     if own then tag, kind = own.tag, own.kind end
     if sample and kind == "health" and SAMPLE_TAGS[tag] then
         applySample(fs, tag, sample, opts)
+    elseif tag == "CUSTOM" then
+        applyTemplate(fs, unit, sample, opts)
     elseif tag == "NONE" then
         fs:SetText("")
     elseif opts.sampleMember and (tag == "NAME" or tag == "NAME_LEVEL") then
@@ -611,6 +657,17 @@ local function showClassIcon(frame, shown)
     frame.classRing:SetShown(shown and frame.classRingSize > 0)
 end
 
+-- Long right-hand templates must not push the left text off the frame.
+-- With a centre text the existing thirds already bound both sides.
+local function boundTemplate(frame, bar)
+    local row = ROWS[bar]
+    if Config.Get(frame.key, SLOT_OF[row.right].setting) ~= "CUSTOM" then return end
+    local alone = Config.Get(frame.key, SLOT_OF[row.left].setting) == "NONE"
+    local right = frame.texts[row.right]
+    right:SetPoint("LEFT", frame[bar], alone and "LEFT" or "CENTER", ns.Pixel.Snap(4, right), 0)
+    right:SetWordWrap(false)
+end
+
 -- The right title text ends before the badge when it shows and its left
 -- edge lies within the title row, else at the row's right edge; the left
 -- one ends where the right one begins (an empty text is zero wide). No
@@ -632,6 +689,7 @@ local function placeTitleEnd(frame)
         right:SetPoint("LEFT", center, "RIGHT", ns.Pixel.Snap(4, right), 0)
         title:SetPoint("RIGHT", center, "LEFT", ns.Pixel.Snap(-4, title), 0)
     else
+        boundTemplate(frame, "title")
         title:SetPoint("RIGHT", right, "LEFT", ns.Pixel.Snap(-4, title), 0)
     end
 end
@@ -879,6 +937,22 @@ end
 -- Rows without one keep the left and right texts as Style placed them;
 -- the empty centre text is hidden.
 -- Raid cells centre their texts their own way and never have one.
+local function centreInset(frame, bar, center, inset)
+    local row = ROWS[bar]
+    local alone = Config.Get(frame.key, SLOT_OF[row.left].setting) == "NONE"
+        and Config.Get(frame.key, SLOT_OF[row.right].setting) == "NONE"
+    local third = ns.Pixel.Snap(alone and inset or (frame[row.width] or 0) / 3, center)
+    frame.centerThird[bar] = third
+    center:SetPoint("LEFT", frame[bar], "LEFT", third, 0)
+    center:SetPoint("RIGHT", frame[bar], "RIGHT", -third, 0)
+end
+
+function Texts.PowerWidthChanged(frame)
+    if frame.centerShown and frame.centerShown.power then
+        centreInset(frame, "power", frame.texts.powerCenter, 4)
+    end
+end
+
 local function placeCentres(frame)
     frame.centerShown, frame.centerThird = frame.centerShown or {}, frame.centerThird or {}
     for _, bar in ipairs(ROW_ORDER) do
@@ -888,18 +962,13 @@ local function placeCentres(frame)
         frame.centerShown[bar] = on
         center:SetShown(on)
         if on then
-            local alone = Config.Get(frame.key, SLOT_OF[row.left].setting) == "NONE"
-                and Config.Get(frame.key, SLOT_OF[row.right].setting) == "NONE"
             local inset = 4
             -- The class badge in the title row: as much room on either side,
             -- so the text stays centred and clear of it (styleBadge ran).
             if bar == "title" and classIconWanted(frame) and frame.classBadgeInRow then
                 inset = math.max(inset, -frame.classBadgeBox.left - frame.titleRight + 2)
             end
-            local third = ns.Pixel.Snap(alone and inset or (frame[row.width] or 0) / 3, center)
-            frame.centerThird[bar] = third
-            center:SetPoint("LEFT", frame[bar], "LEFT", third, 0)
-            center:SetPoint("RIGHT", frame[bar], "RIGHT", -third, 0)
+            centreInset(frame, bar, center, inset)
             center:SetJustifyH("CENTER")
             center:SetWordWrap(false)
             -- The title's ends are placed with the class badge
@@ -910,6 +979,8 @@ local function placeCentres(frame)
                 right:SetPoint("LEFT", center, "RIGHT", ns.Pixel.Snap(4, right), 0)
                 right:SetWordWrap(false)
             end
+        elseif bar ~= "title" and not frame.centerTexts then
+            boundTemplate(frame, bar)
         end
     end
 end
@@ -922,6 +993,7 @@ function Texts.Style(frame)
     -- uses the presence of a power value to skip unnecessary ticks.
     local valueSizes = {}
     frame.valueSizes = valueSizes
+    frame.template = nil
     frame.powerTextLayer:SetFrameLevel(frame.power:GetFrameLevel() + Texts.POWER_TEXT_LEVELS)
     local font = ns.Media.Font(Config.Get(scope, "fontFace"))
     local size = Config.Get(scope, "fontSize")
@@ -940,7 +1012,11 @@ function Texts.Style(frame)
             fs.offsetY = ns.Pixel.Snap(Config.Get(scope, slot.setting .. "Y"), fs)
         end
         -- A power value can sit on any row, including the title.
-        local kind = valueKind(slot, Config.Get(scope, slot.setting))
+        local tag = Config.Get(scope, slot.setting)
+        if tag == "CUSTOM" and not frame.template then
+            frame.template = ns.TextTemplate.Compile(Config.Get(scope, "textTemplate"))
+        end
+        local kind = valueKind(slot, tag)
         if kind and not valueSizes[kind] then
             local own = Config.Get(scope, VALUE_SIZE_KEYS[kind])
             valueSizes[kind] = own > 0 and own or sharedSize
@@ -1042,12 +1118,16 @@ end
 -- right, then centre); a bar without a value text shows it on the right
 -- when that side is empty.
 -- Returns the slot field that shows the word, or nil.
+local function healthTag(frame, tag)
+    return SAMPLE_TAGS[tag] or (tag == "CUSTOM" and frame.template and frame.template.health)
+end
+
 local function statusSlot(frame)
     local empty
     for _, slot in ipairs(SLOTS) do
         if slot.bar == "health" then
             local tag = Config.Get(frame.key, slot.setting)
-            if SAMPLE_TAGS[tag] then return slot.field end
+            if healthTag(frame, tag) then return slot.field end
             if tag == "NONE" and not slot.center then empty = slot.field end
         end
     end
@@ -1055,7 +1135,7 @@ local function statusSlot(frame)
 end
 
 local function isHealthValue(frame, slot)
-    return slot.bar == "health" and SAMPLE_TAGS[Config.Get(frame.key, slot.setting)] ~= nil
+    return slot.bar == "health" and healthTag(frame, Config.Get(frame.key, slot.setting))
 end
 
 -- Events that only change one bar's numbers: while the status word stays,
@@ -1067,7 +1147,8 @@ Texts.VALUE_EVENTS = { UNIT_HEALTH = "health", UNIT_MAXHEALTH = "health",
 function Texts.Update(frame, event)
     -- A power tick changes neither the status word nor any text but a
     -- power value: nothing to do on a frame that shows none (raid cells).
-    if Texts.VALUE_EVENTS[event] == "power" and frame.valueSizes and not frame.valueSizes.power then return end
+    if Texts.VALUE_EVENTS[event] == "power" and frame.valueSizes and not frame.valueSizes.power
+        and not (frame.template and frame.template.power) then return end
     local showSurname = Config.Get(frame.key, "showSurname")
     -- One table per frame, filled anew: no garbage per event.
     local opts = frame.textOpts or {}
@@ -1077,6 +1158,7 @@ function Texts.Update(frame, event)
     opts.short = Config.Get(frame.key, "textShortNumbers")
     opts.infoColor = Config.Get(frame.key, "infoClassColor")
     opts.scope = frame.key
+    opts.template = frame.template
     opts.sampleMember = ns.Health.Sample(frame)
     opts.roleSize = Config.Get(frame.key, "fontSize")
     opts.sampleRole = frame.health.preview and ns.GroupIcons.SampleRole(frame) or nil
@@ -1094,7 +1176,8 @@ function Texts.Update(frame, event)
     if only and frame.textWord == (word or false) then
         for _, slot in ipairs(SLOTS) do
             local tag = Config.Get(frame.key, slot.setting)
-            if valueKind(slot, tag) == only and slot.field ~= wordSlot
+            local matches = valueKind(slot, tag) == only or (tag == "CUSTOM" and frame.template and frame.template[only])
+            if matches and slot.field ~= wordSlot
                 and not (word and isHealthValue(frame, slot)) then
                 Texts.Apply(frame.texts[slot.field], tag, frame.unit, only, showSurname, sample, opts)
             end

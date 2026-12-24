@@ -59,3 +59,32 @@ M.units.player = { name = "Warrior", class = "WARRIOR", className = "Warrior", i
 ns2.Single.CreateAll()
 M.FireEvent("UNIT_DISPLAYPOWER", "player")
 H.check("warrior: no strip", ns2.Frames.player.druidMana:IsShown(), false)
+
+-- The optional split gives room back on every form change, even in combat.
+local split = H.LoadAddon()
+split.Config.Use({})
+M.units.player = { name = "Druid", class = "DRUID", isPlayer = true, health = 1, healthMax = 1,
+    power = 20, powerMax = 100, powerType = 1, mana = 400, manaMax = 1000 }
+split.Single.CreateAll()
+local f = split.Frames.player
+local full = f.powerWidth
+split.Config.Set("player", "druidManaSplit", true)
+split.Config.Set("player", "druidManaWidth", 40)
+split.Config.Set("player", "textPowerCenter", "CURRENT")
+split.Config.Set("player", "textPowerRight", "PERCENT")
+H.check("split width", f.druidMana:GetWidth(), split.Pixel.Snap(full * 0.4))
+H.check("whole row occupied", f.powerWidth + f.druidMana:GetWidth(), full)
+H.check("power costs follow", f.powerLength, f.powerWidth)
+H.check("beside rage", select(3, f.druidMana:GetPoint(1)), "TOPRIGHT")
+M.SetCombat(true)
+M.units.player.powerType = 0
+M.FireEvent("UNIT_DISPLAYPOWER", "player")
+H.check("caster gets width back", f.powerWidth, full)
+H.check("centre restored", f.centerThird.power, split.Pixel.Snap(full / 3))
+M.units.player.powerType = 3
+M.FireEvent("UNIT_DISPLAYPOWER", "player")
+H.check("cat split", f.powerWidth + f.druidMana:GetWidth(), full)
+H.check("cat centre", f.centerThird.power, split.Pixel.Snap(f.powerWidth / 3))
+M.SetCombat(false)
+split.Config.Set("player", "druidManaSplit", false)
+H.check("strip restored", f.powerWidth, full)

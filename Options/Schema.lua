@@ -165,7 +165,7 @@ Schema.FRAME = {
         { id = "lowMana", keys = { "lowManaWarn", "lowManaBelow", "lowManaPulse" } },
         { id = "powerColors", keys = Schema.BarKeys("power", { "powerColorMana", "powerColorRage", "powerColorFocus", "powerColorEnergy" }) },
         { id = "powerCost", keys = { "powerCostPrediction", "powerCostColor" } },
-        { id = "druidMana", keys = { "druidMana", "druidManaHeight" } },
+        { id = "druidMana", keys = { "druidMana", "druidManaSplit", "druidManaWidth", "druidManaHeight" } },
         { id = "fiveSecondRule", keys = { "fsrEnabled", "fsrSpark", "fsrSparkDirection", "fsrSparkWidth", "fsrSparkColor", "fsrText",
             "fsrTextPoint", "fsrTextTenths", "fsrDim", "fsrDimAlpha" } },
     } },
@@ -173,6 +173,7 @@ Schema.FRAME = {
     -- first: the sizes of every text below.
     { id = "text", note = "texts", sections = {
         { id = "font", keys = ns.Settings.TEXT_STYLE_KEYS },
+        { id = "textTemplate", keys = { "textTemplate" }, note = "textTemplate" },
         -- Each text's offset folds under Position (textOffsets).
         { id = "titleText", keys = textOffsets({ "titleText", "titleTextCenter", "titleTextRight", "titleColorMode", "awayBadge", "titleClassIcon", "classIconSize",
             "classIconX", "classIconY", "classIconRing", "classIconRingColor" }, { "titleText", "titleTextCenter", "titleTextRight" }),

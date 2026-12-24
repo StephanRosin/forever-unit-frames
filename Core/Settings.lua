@@ -19,7 +19,6 @@ ns.Settings = Settings
 local TEXT_TAGS = { "NONE", "NAME", "NAME_LEVEL", "LEVEL", "CURRENT", "CURRENT_MAX", "PERCENT", "DEFICIT", "INFO",
     "POWER_CURRENT_MAX", "ROLE", "NAME_GROUP",
     "CURRENT_MAX_DEFICIT" }
-Settings.TEXT_TAGS = TEXT_TAGS
 -- The anchor points a placed icon or group chooses from.
 Settings.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
@@ -544,7 +543,7 @@ Settings.Define({ key = "cancelBuffs", code = "RC", scope = "frame", only = { pl
 -- portrait; party and boss castbars dock above or below each frame.
 local CASTBAR_SINGLE = { player = true, target = true, targettarget = true, targettargettarget = true, focustarget = true, pet = true, pettarget = true, focus = true }
 Settings.Define({ key = "castbarPosition", code = "CP", scope = "frame", only = CASTBAR_SINGLE, type = "enum",
-    values = { "BELOW", "ABOVE", "DETACHED", "PORTRAIT" }, default = "BELOW" })
+    values = { "BELOW", "ABOVE", "DETACHED", "PORTRAIT", "INSIDE" }, default = "BELOW" })
 Settings.Define({ key = "castbarDock", code = "CD", scope = "frame", only = { party = true, boss = true }, type = "enum",
     values = { "BELOW", "ABOVE" }, default = "BELOW" })
 Settings.Define({ key = "castbarX", code = "CX", scope = "frame", only = CASTBAR_SINGLE, type = "int", min = -4000, max = 4000,
@@ -578,11 +577,18 @@ Settings.Define({ key = "castbarAlwaysShow", code = "CA", scope = "frame", only 
 
 -- Texts. With a title row the name moves up there and the health bar
 -- shows values.
-Settings.Define({ key = "titleText", code = "NT", scope = "frame", type = "enum", values = TEXT_TAGS,
+-- Miniature party pets and targets keep the original choices. Only the
+-- main frame has a template editor. Append to preserve every saved index.
+local FRAME_TAGS = { unpack(TEXT_TAGS) }
+FRAME_TAGS[#FRAME_TAGS + 1] = "CUSTOM"
+Settings.TEXT_TAGS = FRAME_TAGS
+Settings.Define({ key = "textTemplate", code = "TT", scope = "frame", type = "text", maxLetters = 120,
+    default = "[level] [name] · [class]", check = ns.TextTemplate.Valid })
+Settings.Define({ key = "titleText", code = "NT", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = { player = "NAME_LEVEL", target = "NAME_LEVEL", party = "NAME_LEVEL", _ = "NAME" } })
 -- A second title text at the row's right end (the left one ends where it
 -- begins), like the left and right texts on the bars.
-Settings.Define({ key = "titleTextRight", code = "NR", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "titleTextRight", code = "NR", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
 Settings.Define({ key = "titleColorMode", code = "NC", scope = "frame", type = "enum",
     values = { "CLASS", "REACTION", "WHITE" }, default = "CLASS" })
@@ -610,30 +616,30 @@ Settings.Define({ key = "infoClassColor", code = "NK", scope = "inherit", type =
 -- value texts stay white.
 Settings.Define({ key = "barNameColorMode", code = "NY", scope = "frame", type = "enum",
     values = { "WHITE", "CLASS", "REACTION" }, default = "WHITE" })
-Settings.Define({ key = "textHealthLeft", code = "TL", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "textHealthLeft", code = "TL", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = { player = "CURRENT_MAX", target = "CURRENT_MAX", focus = "NONE", party = "NONE", _ = "NAME" } })
-Settings.Define({ key = "textHealthRight", code = "TR", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "textHealthRight", code = "TR", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = { player = "PERCENT", target = "PERCENT", focus = "PERCENT", party = "PERCENT", _ = "NONE" } })
-Settings.Define({ key = "textPowerLeft", code = "UL", scope = "frame", type = "enum", values = TEXT_TAGS, default = "NONE" })
-Settings.Define({ key = "textPowerRight", code = "UR", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "textPowerLeft", code = "UL", scope = "frame", type = "enum", values = FRAME_TAGS, default = "NONE" })
+Settings.Define({ key = "textPowerRight", code = "UR", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = { player = "CURRENT", _ = "NONE" } })
 -- A centre text on each row (Elements/Texts.lua), empty by default: while
 -- one is set, the left and right texts of its row keep to their third.
-Settings.Define({ key = "titleTextCenter", code = "NM", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "titleTextCenter", code = "NM", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
-Settings.Define({ key = "textHealthCenter", code = "TM", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "textHealthCenter", code = "TM", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
-Settings.Define({ key = "textPowerCenter", code = "UC", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "textPowerCenter", code = "UC", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
 -- Footer row below the power bar, as wide as the frame: its own height
 -- (0: none), the frame grows by it. Its values are health's, like the
 -- title row's.
 Settings.Define({ key = "footerHeight", code = "FY", scope = "frame", type = "int", min = 0, max = 40, default = 0 })
-Settings.Define({ key = "footerTextLeft", code = "FL", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "footerTextLeft", code = "FL", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
-Settings.Define({ key = "footerTextCenter", code = "FX", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "footerTextCenter", code = "FX", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
-Settings.Define({ key = "footerTextRight", code = "FR", scope = "frame", type = "enum", values = TEXT_TAGS,
+Settings.Define({ key = "footerTextRight", code = "FR", scope = "frame", type = "enum", values = FRAME_TAGS,
     default = "NONE" })
 -- Each text moved from its place (a CurseForge wish): <text>X / <text>Y,
 -- pixels (Elements/Texts.lua). Codes: S + a letter for X, U + one for Y.
@@ -899,13 +905,12 @@ Settings.Define({ key = "totemsX", code = "QX", scope = "frame", only = TOTEMS, 
 Settings.Define({ key = "totemsY", code = "QY", scope = "frame", only = TOTEMS, type = "int", min = -400, max = 400,
     default = 0 })
 
--- Combo points (target only, Elements/ComboPoints.lua): a row of pips
--- below the target's block, right-aligned; hidden while there are none.
-local COMBO = { target = true }
-Settings.Define({ key = "comboPoints", code = "XE", scope = "frame", only = COMBO, type = "bool", default = true })
+-- The target keeps its existing row. The player opts in independently.
+local COMBO = { target = true, player = true }
+Settings.Define({ key = "comboPoints", code = "XE", scope = "frame", only = COMBO, type = "bool", default = { target = true, _ = false } })
 Settings.Define({ key = "comboHideEmpty", code = "XH", scope = "frame", only = COMBO, type = "bool", default = true })
 Settings.Define({ key = "comboShape", code = "XR", scope = "frame", only = COMBO, type = "enum",
-    values = { "SQUARE", "ROUND" }, default = "SQUARE" })
+    values = { "SQUARE", "ROUND", "SEGMENTS" }, default = "SQUARE" })
 Settings.Define({ key = "comboSize", code = "XS", scope = "frame", only = COMBO, type = "int", min = 4, max = 40,
     default = 10 })
 Settings.Define({ key = "comboSpacing", code = "XD", scope = "frame", only = COMBO, type = "int", min = 0, max = 20,
@@ -1251,6 +1256,10 @@ Settings.Define({ key = "playerFadeAlpha", code = "WA", scope = "frame", only = 
 -- bar (Elements/DruidMana.lua).
 Settings.Define({ key = "druidMana", code = "MD", scope = "frame", only = { player = true }, type = "bool",
     default = true })
+Settings.Define({ key = "druidManaSplit", code = "DI", scope = "frame", only = { player = true },
+    type = "bool", default = false })
+Settings.Define({ key = "druidManaWidth", code = "DW", scope = "frame", only = { player = true },
+    type = "int", min = 15, max = 75, default = 35 })
 Settings.Define({ key = "druidManaHeight", code = "MH", scope = "frame", only = { player = true }, type = "int",
     min = 2, max = 20, default = 4 })
 -- The five-second rule on the player's mana bar (Elements/FiveSecondRule.lua):

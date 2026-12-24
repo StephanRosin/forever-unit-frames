@@ -125,7 +125,9 @@ The power bar has its own gradient and thresholds for the current resource. Expa
 <table>
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
-<tr><td><b>Show mana in forms</b></td><td>Bear and cat form: a strip under the power bar</td><td>On, Off</td><td>On</td><td>Player</td></tr>
+<tr><td><b>Show mana in forms</b></td><td>Bear and cat forms. Use a strip or split the power bar.</td><td>On, Off</td><td>On</td><td>Player</td></tr>
+<tr><td><b>Mana beside power</b></td><td></td><td>On, Off</td><td>Off</td><td>Player</td></tr>
+<tr><td><b>Mana width (%)</b></td><td></td><td>15 – 75</td><td>35</td><td>Player</td></tr>
 <tr><td><b>Strip height</b></td><td></td><td>2 – 20</td><td>4</td><td>Player</td></tr>
 </tbody>
 </table>

@@ -138,16 +138,16 @@ Where the marker (Marker style) sits: **Automatic** is its usual place, on the p
 <table>
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
-<tr><td><b>Show combo points</b></td><td></td><td>On, Off</td><td>On</td><td>Target</td></tr>
-<tr><td><b>Hide when empty</b></td><td>Only shown while you have points</td><td>On, Off</td><td>On</td><td>Target</td></tr>
-<tr><td><b>Shape</b></td><td></td><td>Square, Round</td><td>Square</td><td>Target</td></tr>
-<tr><td><b>Pip size</b></td><td></td><td>4 – 40</td><td>13</td><td>Target</td></tr>
-<tr><td><b>Spacing</b></td><td></td><td>0 – 20</td><td>8</td><td>Target</td></tr>
-<tr><td><b>Color</b></td><td></td><td>Color</td><td><code>#ffd11a</code></td><td>Target</td></tr>
-<tr><td><b>Point on the frame</b></td><td>The frame and a docked castbar, as one block</td><td>Any of the 9 points (corners, edges, center)</td><td>Bottom right</td><td>Target</td></tr>
-<tr><td><b>Point of the pips</b></td><td></td><td>Any of the 9 points (corners, edges, center)</td><td>Top right</td><td>Target</td></tr>
-<tr><td><b>Offset X</b></td><td></td><td>-400 – 400</td><td>0</td><td>Target</td></tr>
-<tr><td><b>Offset Y</b></td><td></td><td>-400 – 400</td><td>-3</td><td>Target</td></tr>
+<tr><td><b>Show combo points</b></td><td></td><td>On, Off</td><td>Player: Off; Target: On</td><td>Player, Target</td></tr>
+<tr><td><b>Hide when empty</b></td><td>Only shown while you have points</td><td>On, Off</td><td>On</td><td>Player, Target</td></tr>
+<tr><td><b>Shape</b></td><td></td><td>Square, Round, Full-width segments</td><td>Square</td><td>Player, Target</td></tr>
+<tr><td><b>Pip size</b></td><td></td><td>4 – 40</td><td>Player: 10; Target: 13</td><td>Player, Target</td></tr>
+<tr><td><b>Spacing</b></td><td></td><td>0 – 20</td><td>Player: 3; Target: 8</td><td>Player, Target</td></tr>
+<tr><td><b>Color</b></td><td></td><td>Color</td><td><code>#ffd11a</code></td><td>Player, Target</td></tr>
+<tr><td><b>Point on the frame</b></td><td>The frame and a docked castbar, as one block</td><td>Any of the 9 points (corners, edges, center)</td><td>Bottom right</td><td>Player, Target</td></tr>
+<tr><td><b>Point of the pips</b></td><td></td><td>Any of the 9 points (corners, edges, center)</td><td>Top right</td><td>Player, Target</td></tr>
+<tr><td><b>Offset X</b></td><td></td><td>-400 – 400</td><td>0</td><td>Player, Target</td></tr>
+<tr><td><b>Offset Y</b></td><td></td><td>-400 – 400</td><td>-3</td><td>Player, Target</td></tr>
 </tbody>
 </table>
 

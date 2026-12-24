@@ -19,11 +19,14 @@ for key, code in pairs({ comboPoints = "XE", comboHideEmpty = "XH", comboShape =
     local def = S.Get(key)
     H.check("code of " .. key, def.code, code)
     H.checkTrue(key .. " on the target", S.AppliesTo(def, "target"))
-    H.check(key .. " not on the player", S.AppliesTo(def, "player"), false)
+    H.check(key .. " on the player", S.AppliesTo(def, "player"), true)
     H.checkTrue(key .. " labelled", L["SETTING_" .. key] ~= "SETTING_" .. key)
 end
 H.check("on by default", C.Get("target", "comboPoints"), true)
-H.checkTrue("only the target frame builds it", c and not ns.Frames.player.combo)
+local player = ns.Frames.player
+H.checkTrue("built on player and target", c and player.combo)
+H.check("player off by default", C.Get("player", "comboPoints"), false)
+H.check("player row hidden", player.combo.holder:IsShown(), false)
 
 -- Layout -------------------------------------------------------------------------
 H.check("five pips for five points", c.count, 5)
@@ -110,3 +113,18 @@ for _, tab in ipairs(ns.Schema.Tabs("target")) do
     end
 end
 H.check("section on the status tab", found, "status")
+
+C.Set("player", "comboPoints", true)
+C.Set("player", "comboShape", "SEGMENTS")
+M.comboPoints = 2
+M.FireEvent("UNIT_POWER_FREQUENT", "player")
+local row = player.combo
+H.checkTrue("player independently enabled", row.holder:IsShown())
+H.check("player gets the points", row.pips[2]:GetValue(), 2)
+H.check("full row", row.holder:GetWidth(), ns.Single.LayoutSize(player))
+H.check("gaps inside width", row.pips[1]:GetWidth() * row.count + (row.count - 1) * C.Get("player", "comboSpacing"),
+    row.holder:GetWidth())
+H.check("target untouched", c.pips[1]:GetWidth(), 12)
+M.comboPoints = 0
+M.FireEvent("PLAYER_TARGET_CHANGED")
+H.check("player hides with no points", row.holder:IsShown(), false)

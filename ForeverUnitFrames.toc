@@ -21,6 +21,7 @@ Core\Init.lua
 Core\Secrets.lua
 Core\AuraBlocklist.lua
 Core\Registry.lua
+Core\TextTemplate.lua
 Core\Settings.lua
 Core\Preset.lua
 Core\Config.lua

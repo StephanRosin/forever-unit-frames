@@ -34,7 +34,9 @@ function DruidMana.Build(frame)
 end
 
 local function wanted(frame)
-    return Config.Get(DruidMana.SCOPE, "druidMana") and Config.Get(DruidMana.SCOPE, "powerEnabled") and isDruid()
+    if not Config.Get(frame.key, "druidMana") or not Config.Get(frame.key, "powerEnabled") then return false end
+    -- Let any class preview the optional split when editing a shared profile.
+    return (frame.druidMana.preview and Config.Get(frame.key, "druidManaSplit")) or isDruid()
 end
 
 function DruidMana.Style(frame)
@@ -51,7 +53,10 @@ function DruidMana.Style(frame)
     bar:SetFrameLevel(frame.power:GetFrameLevel() + DruidMana.LEVELS)
     bar:ClearAllPoints()
     local thickness = Pixel.Snap(Config.Get(DruidMana.SCOPE, "druidManaHeight"), nil, 1)
-    if fill.vertical then
+    if Config.Get(DruidMana.SCOPE, "druidManaSplit") then
+        bar:SetPoint("TOPLEFT", frame.power, "TOPRIGHT", 0, 0)
+        bar:SetPoint("BOTTOMLEFT", frame.power, "BOTTOMRIGHT", 0, 0)
+    elseif fill.vertical then
         -- Filling upward or downward: a strip along the right edge.
         bar:SetPoint("TOPRIGHT", frame.power, "TOPRIGHT", 0, 0)
         bar:SetPoint("BOTTOMRIGHT", frame.power, "BOTTOMRIGHT", 0, 0)
@@ -64,6 +69,25 @@ function DruidMana.Style(frame)
     if bar.preview then DruidMana.Preview(frame, true) else DruidMana.Update(frame) end
 end
 
+-- Share the original power row. Its text, cast cost and fill then all
+-- use the remaining width, including when the form changes in combat.
+function DruidMana.SplitWidth(frame, width)
+    if not frame.splitMana then return 0 end
+    local share = Config.Get(DruidMana.SCOPE, "druidManaWidth")
+    local w = Pixel.Snap(width * share / 100, nil, 1)
+    frame.druidMana:SetWidth(w)
+    return w
+end
+
+local function display(frame, visible)
+    local split = visible and Config.Get(DruidMana.SCOPE, "druidManaSplit") or false
+    if split ~= (frame.splitMana == true) then
+        frame.splitMana = split
+        ns.Single.LayoutBars(frame)
+    end
+    frame.druidMana:SetShown(visible)
+end
+
 -- Shown while the power bar shows another power than mana; a secret or
 -- unreadable power type hides it.
 function DruidMana.Update(frame)
@@ -71,12 +95,12 @@ function DruidMana.Update(frame)
     if not bar or bar.preview then return end
     local powerType = Secrets.Number(UnitPowerType("player"))
     if not wanted(frame) or powerType == nil or powerType == MANA then
-        bar:Hide()
+        display(frame, false)
         return
     end
     bar:SetMinMaxValues(0, UnitPowerMax("player", MANA))
     bar:SetValue(UnitPower("player", MANA))
-    bar:Show()
+    display(frame, true)
 end
 
 function DruidMana.Preview(frame, on)
@@ -86,7 +110,7 @@ function DruidMana.Preview(frame, on)
     if not on then return DruidMana.Update(frame) end
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(DruidMana.SAMPLE)
-    bar:SetShown(wanted(frame))
+    display(frame, wanted(frame))
 end
 
 ns.RegisterElement(DruidMana)

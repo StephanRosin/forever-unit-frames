@@ -182,6 +182,13 @@ local function layoutBars(frame)
     frame.footerWidth = frameWidth
     local width = frameWidth - left - right
     frame.titleWidth = width
+    local bottom = footer + footerGap
+    if frame.castbar and ns.Castbar.Placement(scope) == "INSIDE" then
+        local taken
+        healthH, powerH, taken = ns.Castbar.LayoutInside(frame, healthH, powerH, bottom, pixel, Pixel.Snap(rowsHeight) - titleH)
+        frame.healthHeight, frame.powerHeight = healthH, powerH
+        bottom = bottom + taken
+    end
     -- The overheal lane (Elements/HealPrediction.lua) takes the end of
     -- the health bar; the title row keeps the full width, the power bar
     -- its own unless it is set to match the health bar.
@@ -214,9 +221,11 @@ local function layoutBars(frame)
         local powerLane = Config.Get(scope, "powerMatchesHealth") and across or 0
         local reverse = fill.finish == "LEFT"
         local powerLeft, powerRight = reverse and powerLane or 0, reverse and 0 or powerLane
-        frame.power:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", left + powerBefore + powerLeft, footer + footerGap)
-        frame.power:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(right + powerAfter + powerRight), footer + footerGap)
-        frame.powerWidth = powerW - powerLane
+        local mana = ns.DruidMana.SplitWidth(frame, powerW - powerLane)
+        frame.manaWidth = mana
+        frame.power:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", left + powerBefore + powerLeft, bottom)
+        frame.power:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(right + powerAfter + powerRight + mana), bottom)
+        frame.powerWidth = powerW - powerLane - mana
         frame.powerLength = Layout.PowerFillOf(scope).vertical and (powerShown and powerH or pixel) or frame.powerWidth
         frame.power:SetHeight(powerShown and powerH or pixel)
         frame.power:SetShown(powerShown)
@@ -226,13 +235,17 @@ end
 -- The rows again without restyling, e.g. when the power bar comes or goes;
 -- plain frames only, so fine in combat. The parts' own rings follow.
 function Single.LayoutBars(frame)
-    local health, power = frame.healthLength, frame.powerLength
+    local health, power, width = frame.healthLength, frame.powerLength, frame.powerWidth
     layoutBars(frame)
     -- Vertical bars: the power row coming or going changes the health
     -- bar's length, which heals, shield and spell cost take as theirs.
     if frame.healthLength ~= health then
         ns.HealPrediction.Style(frame)
         ns.Absorb.Style(frame)
+    end
+    if width ~= frame.powerWidth then
+        ns.Texts.PowerWidthChanged(frame)
+        if frame.fsr then ns.FiveSecondRule.PlaceSpark(frame) end
     end
     if frame.powerLength ~= power and ns.PowerCost then ns.PowerCost.Style(frame) end
     ns.Boxes.Style(frame)

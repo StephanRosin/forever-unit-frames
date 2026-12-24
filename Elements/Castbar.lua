@@ -204,8 +204,10 @@ end
 -- joins the frame's block while shown (Elements/Shape.lua). Told here, not
 -- from OnShow / OnHide: those do not fire while the frame is hidden.
 local function setShown(bar, shown)
+    local changed = bar:IsShown() ~= shown
     bar:SetShown(shown)
     local frame = bar:GetParent()
+    if changed and bar.inside then ns.Single.LayoutBars(frame) end
     if frame.unitBox then ns.Shape.Refresh(frame) end
 end
 
@@ -426,6 +428,24 @@ local function portraitHeight(frame, scope)
     return frame.layoutHeight or ns.Pixel.Snap(Config.Get(scope, "height"))
 end
 
+-- Inside the frame, above the footer and beside any side portrait.
+-- Keep at least half the room for the original bars, even with a tall
+-- castbar on a tiny frame. Never resize the protected unit button.
+function Castbar.LayoutInside(frame, health, power, bottom, pixel, available)
+    local bar = frame.castbar
+    local total = health + power
+    -- The temporary gap reclaimed by a powerless target cannot grow the icon.
+    local height = math.min(barHeight(frame.key), ns.Pixel.Snap(available / 2, nil, 1))
+    height = math.min(height, math.max(pixel, available - 2 * pixel))
+    bar.insideHeight, bar.insideBottom = height, bottom
+    if not bar:IsShown() then return health, power, 0 end
+    local remaining = total - height
+    if power > 0 then
+        power = math.max(pixel, math.min(remaining - pixel, ns.Pixel.Snap(power * remaining / total)))
+    end
+    return math.max(pixel, remaining - power), power, height
+end
+
 -- The icon sits left of the bar, inside the castbar's own rectangle.
 -- Docked, the bar is one more row of the frame: flush against it, inside
 -- the unit's one border (Elements/Shape.lua).
@@ -445,6 +465,9 @@ local function anchor(bar, frame, scope, inset)
                 Pixel.UnitCentre(Config.Get(scope, "castbarY"), h) + h / 2)
             bar:SetWidth(w - inset)
         end
+    elseif placement == "INSIDE" then
+        bar:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", frame.titleLeft + inset, bar.insideBottom)
+        bar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -frame.titleRight, bar.insideBottom)
     elseif placement == "PORTRAIT" then
         bar:SetPoint("BOTTOMLEFT", frame.portraitBg, "BOTTOMLEFT", inset, 0)
         bar:SetPoint("BOTTOMRIGHT", frame.portraitBg, "BOTTOMRIGHT", 0, 0)
@@ -501,7 +524,8 @@ function Castbar.Style(frame)
     hitArea(frame)
     local scope = frame.key
     local placement = Castbar.Placement(scope)
-    local height = barHeight(scope)
+    bar.inside = placement == "INSIDE"
+    local height = bar.inside and bar.insideHeight or barHeight(scope)
     if placement == "PORTRAIT" then height = math.min(height, portraitHeight(frame, scope)) end
     local showIcon = Config.Get(scope, "castbarIcon")
     anchor(bar, frame, scope, showIcon and height or 0)
@@ -534,7 +558,7 @@ function Castbar.Style(frame)
         local radius = ns.Corners.Clamp(ns.Corners.Radius(scope), w, h)
         ns.Corners.Fit(bar.clip, bar.box, radius)
         ns.Border.Draw(bar, scope, bar.box, radius, ns.Themes.Rim(ns.Themes.Current()))
-    elseif placement ~= "PORTRAIT" and ns.Shape.Apart(frame) then
+    elseif not bar.inside and placement ~= "PORTRAIT" and ns.Shape.Apart(frame) then
         local w, h = size(scope)
         ns.Corners.Fit(bar.clip, bar.box, ns.Boxes.DrawRing(bar, frame, bar.box, w, h))
     else
@@ -544,6 +568,7 @@ function Castbar.Style(frame)
     local font = ns.Media.Font(Config.Get(scope, "fontFace"))
     local outline = Config.Get(scope, "fontOutline")
     local fontSize = math.min(Config.Get(scope, "fontSize"), Config.Get(scope, "castbarHeight"))
+    if bar.inside then fontSize = math.min(fontSize, math.max(6, math.floor(height))) end
     for _, fs in ipairs({ bar.text, bar.time }) do ns.Texts.SetFont(fs, font, fontSize, outline) end
     bar.text:ClearAllPoints()
     local pad = ns.Pixel.Snap(4)

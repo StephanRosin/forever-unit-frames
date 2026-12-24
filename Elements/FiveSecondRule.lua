@@ -95,7 +95,7 @@ function FiveSecondRule.Build(frame)
     frame:HookScript("OnHide", function() if not frame.fsr.preview then FiveSecondRule.Stop(frame) end end)
 end
 
-local function placeSpark(frame)
+function FiveSecondRule.PlaceSpark(frame)
     local fsr, width = frame.fsr, setting("fsrSparkWidth")
     local barWidth = math.max(frame.powerWidth or frame.power:GetWidth() or 0, width)
     local leftToRight = setting("fsrSparkDirection") == "LEFT_TO_RIGHT"
@@ -205,7 +205,7 @@ function FiveSecondRule.Style(frame)
     fsr.clip:SetFrameLevel(level + FiveSecondRule.SPARK_LEVELS)
     fsr.spark:SetFrameLevel(level + FiveSecondRule.SPARK_LEVELS)
     fsr.textLayer:SetFrameLevel(level + ns.Texts.POWER_TEXT_LEVELS)
-    placeSpark(frame)
+    FiveSecondRule.PlaceSpark(frame)
     placeText(frame)
     if fsr.preview then return FiveSecondRule.Preview(frame, true) end
     if not enabled() then return FiveSecondRule.Stop(frame) end
