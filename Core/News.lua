@@ -286,6 +286,13 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.102.0"] = {
+        lines = { "NEWS_0_102_0_CHINESE", "NEWS_0_102_0_ESCAPE" },
+    },
+    ["0.101.0"] = {
+        lines = { "NEWS_0_101_0_HEALTH" },
+        action = { text = "SECTION_healthWarn", run = function() ns.Options.Open("player", "extras") end },
+    },
     ["0.100.0"] = {
         lines = { "NEWS_0_100_0_SHORT" },
     },
