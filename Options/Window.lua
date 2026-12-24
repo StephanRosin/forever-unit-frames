@@ -1260,10 +1260,21 @@ end
 -- A label above a dropdown as wide as the column; the list opens upwards.
 local LANGUAGE_BUTTON_H, LANGUAGE_LABEL_H, LANGUAGE_BOTTOM = 22, 18, 10
 
+local function languageItems()
+    local def = ns.Settings.Get("language")
+    local items = {}
+    for i, code in ipairs(def.values) do
+        -- AUTO is translated, while the seven names use their own script.
+        local language = code == "AUTO" and ns.Locale.Current() or code
+        items[i] = { value = code, text = Schema.EnumText(def, code), fontFile = ns.Media.LanguageFont(language) }
+    end
+    return items
+end
+
 local function languageRow(nav)
     local row = Widgets.Dropdown(nav, {
         label = L.SETTING_language,
-        items = enumItems(ns.Settings.Get("language")),
+        items = languageItems,
         get = function() return Config.Get("general", "language") end,
         set = function(v) Config.Set("general", "language", v) end,
         listAbove = true,

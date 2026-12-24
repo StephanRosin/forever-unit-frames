@@ -77,10 +77,22 @@ local CYRILLIC = {
 -- Files that have Cyrillic themselves.
 local HAS_CYRILLIC = { ["fonts\\arialn.ttf"] = true, ["fonts\\frizqt___cyr.ttf"] = true,
     ["fonts\\morpheus_cyr.ttf"] = true, ["fonts\\skurri_cyr.ttf"] = true }
+-- Each language name is always written in its own script, including
+-- when the client font cannot display it.
+local LANGUAGE_FONTS = {
+    koKR = "Fonts\\2002.TTF",
+    zhCN = "Fonts\\ARKai_T.ttf",
+    zhTW = "Fonts\\blei00d.TTF",
+}
+
+function Media.LanguageFont(code)
+    return LANGUAGE_FONTS[code] or "Fonts\\FRIZQT__.TTF"
+end
+
 local OTHER_ALPHABETS = {
-    { alphabet = "korean", file = "Fonts\\2002.TTF" },
-    { alphabet = "simplifiedchinese", file = "Fonts\\ARKai_T.ttf" },
-    { alphabet = "traditionalchinese", file = "Fonts\\blei00d.TTF" },
+    { alphabet = "korean", file = LANGUAGE_FONTS.koKR },
+    { alphabet = "simplifiedchinese", file = LANGUAGE_FONTS.zhCN },
+    { alphabet = "traditionalchinese", file = LANGUAGE_FONTS.zhTW },
 }
 local families, familyCount = {}, 0
 

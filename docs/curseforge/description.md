@@ -1,6 +1,6 @@
 **Summary**
 
-Clean, fully configurable unit frames for WoW: Forever. Player, target, target of target, focus, pet and party, with auras that update in combat, threat, range and dispel indicators, and raid frames for parties and raids of 10, 20 and 40. English, Deutsch, Español, Français, 한국어.
+Clean, fully configurable unit frames for WoW: Forever. Player, target, target of target, focus, pet and party, with auras that update in combat, threat, range and dispel indicators, and raid frames for parties and raids of 10, 20 and 40. English, Deutsch, Español, Français, 한국어, 简体中文, 繁體中文.
 
 ---
 
@@ -128,7 +128,7 @@ A theme dresses every frame, its docked castbar and the raid cells with its back
 
 ## Notes
 - Made for WoW: Forever only. It relies on Forever's API and will not load on other clients.
-- Languages: English, German (Deutsch), Spanish (Español, also for Latin American clients), French (Français) and Korean (한국어). The addon follows the game's language; a dropdown at the bottom of the options window's frame list picks another one, and the change applies at once. Other game languages use English.
+- Languages: English, German (Deutsch), Spanish (Español, also for Latin American clients), French (Français), Korean (한국어), Simplified Chinese (简体中文) and Traditional Chinese (繁體中文). The addon follows the game's language. Use the dropdown below the frame list to switch languages immediately. Other game languages use English.
 - Corrections to the translations are very welcome on the [issue tracker](https://github.com/StephanRosin/forever-unit-frames/issues).
 - Updating from 0.2.x: the settings backup in the "FUF Save" character macros is no longer needed. Settings found only there are moved to the normal saved settings once, then the addon deletes its own backup macros.
 

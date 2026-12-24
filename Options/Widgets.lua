@@ -474,8 +474,9 @@ end
 local LIST_ROWS, LIST_ROW_H = 12, 22
 local list
 
-local function applyFont(fontString, fontName)
-    fontString:SetFont(fontName and ns.Media.Font(fontName) or fontPath(), 12, "")
+local function applyFont(fontString, item)
+    local file = item and (item.fontFile or (item.font and ns.Media.Font(item.font)))
+    Style.SetTextFont(fontString, file or fontPath(), 12)
 end
 
 local function indexOf(items, value)
@@ -504,7 +505,7 @@ local function renderList()
         r.item = item
         if item then
             r.text:SetText(item.text)
-            applyFont(r.text, item.font)
+            applyFont(r.text, item)
             Style.Paint(r.text, item.value == current and "accent" or "text")
         end
         r:SetShown(item ~= nil)
@@ -662,7 +663,7 @@ function Widgets.Dropdown(parent, opts)
         local items = opts.items()
         local item = items[indexOf(items, opts.get()) or 0]
         row.button.text:SetText(item and item.text or "")
-        applyFont(row.button.text, item and item.font)
+        applyFont(row.button.text, item)
         if list.owner == row then renderList() end
         row:RefreshInherit()
     end
@@ -692,7 +693,7 @@ function Widgets.DropdownButton(row, opts)
         local items = opts.items()
         local item = items[indexOf(items, opts.get()) or 0]
         b.text:SetText(item and item.text or "")
-        applyFont(b.text, item and item.font)
+        applyFont(b.text, item)
         if list.owner == b then renderList() end
     end
     function b:SetUsable(on, grey)

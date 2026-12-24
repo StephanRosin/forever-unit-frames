@@ -24,7 +24,7 @@ local art = Themes.SPECS.GOBLIN.art
 for _, name in ipairs({ art.frame, art.banner }) do
     H.checkTrue("goblin: " .. name .. ".tga shipped", H.ReadFile("Libs/LibForeverThemes/Media/Themes/" .. name .. ".tga"))
 end
-for _, code in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR" }) do
+for _, code in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR", "zhCN", "zhTW" }) do
     local L = ns.Locales[code]
     H.checkTrue(code .. " goblin: named", L.ENUM_theme_GOBLIN and L.RAID_ENUM_cellTheme_GOBLIN)
     local colour = L["THEME_COLOR_GOBLIN_" .. Themes.Colors("GOBLIN")[1]]
@@ -54,7 +54,8 @@ for _, name in ipairs({ "Classic2Frame", "Classic2Banner", "Classic2Corner", "Cl
     H.checkTrue("classic 2.0: " .. name .. ".tga shipped", H.ReadFile("Libs/LibForeverThemes/Media/Themes/" .. name .. ".tga"))
 end
 local NAMES = { enUS = { "Classic 2.0", "Gold" }, deDE = { "Klassisch 2.0", "Gold" }, esES = { "Clásico 2.0", "Oro" },
-    frFR = { "Classique 2.0", "Or" }, koKR = { "클래식 2.0", "골드" } }
+    frFR = { "Classique 2.0", "Or" }, koKR = { "클래식 2.0", "골드" },
+    zhCN = { "经典 2.0", "金色" }, zhTW = { "經典 2.0", "金色" } }
 for code, n in pairs(NAMES) do
     local L = ns.Locales[code]
     H.check(code .. " classic 2.0: named", L.ENUM_theme_CLASSIC2 .. "/" .. L.RAID_ENUM_cellTheme_CLASSIC2 .. "/"

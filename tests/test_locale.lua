@@ -4,7 +4,7 @@ local M = H.M
 
 local ns = H.LoadAddon()
 local base = ns.Locales.enUS
-local LANGUAGES = { "deDE", "esES", "frFR", "koKR" }
+local LANGUAGES = { "deDE", "esES", "frFR", "koKR", "zhCN", "zhTW" }
 
 -- The % specifiers of a string in order, "%%" left out.
 local function specifiers(s)
@@ -33,19 +33,21 @@ for _, code in ipairs(LANGUAGES) do
     table.sort(extra)
     H.check(code .. " keys absent from English", table.concat(extra, ", "), "")
     -- Language names are shown in their own language everywhere.
-    for _, name in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR" }) do
+    for _, name in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR", "zhCN", "zhTW" }) do
         H.check(code .. " names " .. name .. " in itself", t["ENUM_language_" .. name], base["ENUM_language_" .. name])
     end
 end
 -- Labels fit the label column like the English ones (mock: half the font
 -- size per character, test_options_frames.lua); a hint is no longer than
 -- the longest English hint.
--- The mock counts bytes; a Hangul syllable (3 bytes) is one full-width
--- glyph, so it counts as two half-size characters here.
+-- The mock counts bytes. Approximate Han, CJK punctuation, full-width
+-- forms and Hangul as two half-width characters each.
 local fs = M.newWidget("FontString")
 local function width(text, size)
     fs:SetFont("x", size, "")
-    fs:SetText((text:gsub("[\234-\237][\128-\191][\128-\191]", "xx")))
+    local measured = text:gsub("[\228-\237][\128-\191][\128-\191]", "xx")
+    measured = measured:gsub("\227\128[\128-\191]", "xx"):gsub("\239[\188-\189][\128-\191]", "xx")
+    fs:SetText(measured)
     return fs:GetStringWidth()
 end
 local longestHint = 0
@@ -63,7 +65,8 @@ for _, code in ipairs(LANGUAGES) do
 end
 
 -- The threat bar's role hint says both halves, the tanks' and the others'.
-for code, other in pairs({ deDE = "andere: ihr Anteil", esES = "los demás: su parte", frFR = "les autres : leur part", koKR = "나머지는 자신의 비율" }) do
+for code, other in pairs({ deDE = "andere: ihr Anteil", esES = "los demás: su parte", frFR = "les autres : leur part", koKR = "나머지는 자신의 비율",
+    zhCN = "其他人显示威胁值比例", zhTW = "其他人顯示威脅值比例" }) do
     H.checkTrue(code .. ": threat role hint names the others' share",
         (ns.Locales[code].HINT_threatBarRole or ""):find(other, 1, true))
 end
@@ -163,7 +166,7 @@ for i, v in ipairs(def.values) do
     H.check("encode " .. v, s, "1;gLN" .. i)
     H.check("round trip " .. v, ns.Codec.Decode(s).general.language, v)
 end
-H.check("append-only order", table.concat(def.values, ","), "AUTO,enUS,deDE,esES,frFR,koKR")
+H.check("append-only order", table.concat(def.values, ","), "AUTO,enUS,deDE,esES,frFR,koKR,zhCN,zhTW")
 
 -- Boot: the saved choice, applied before anything is built -------------------------
 
@@ -197,6 +200,26 @@ M.RunTimers()
 H.check("AUTO at login on a German client", ns.Locale.Current(), "deDE")
 H.check("player mover in German", ns.Frames.player.mover.label:GetText(), "Spieler")
 
+-- Both Chinese clients select their own script at login. Switching live
+-- must update the frame labels and keep focus as a resource distinct.
+for _, chinese in ipairs({
+    { code = "zhCN", target = "目标", focus = "焦点", power = "集中值", other = "zhTW", otherTarget = "目標" },
+    { code = "zhTW", target = "目標", focus = "專注目標", power = "專注", other = "zhCN", otherTarget = "目标" },
+}) do
+    ns = H.LoadAddon()
+    M.locale = chinese.code
+    M.FireEvent("PLAYER_LOGIN")
+    M.RunTimers()
+    H.check("AUTO on " .. chinese.code, ns.Locale.Current(), chinese.code)
+    H.check("target at login", ns.Frames.target.mover.label:GetText(), chinese.target)
+    H.check("focus unit", ns.L.FRAME_focus, chinese.focus)
+    H.check("hunter focus", ns.L.SETTING_powerColorFocus, chinese.power)
+    ns.Config.Set("general", "language", chinese.other)
+    H.check("target after switch", ns.Frames.target.mover.label:GetText(), chinese.otherTarget)
+    ns.Config.Set("general", "language", "AUTO")
+    H.check("back to client", ns.Locale.Current(), chinese.code)
+end
+
 -- Options window: the dropdown in the navigation ------------------------------------
 
 ns = H.LoadAddon()
@@ -217,7 +240,9 @@ H.checkTrue("list open", list:IsShown())
 H.check("list opens upwards", (list:GetPoint(1)), "BOTTOMLEFT")
 local names = {}
 for _, r in ipairs(list.rows) do if r:IsShown() then names[#names + 1] = r.text:GetText() end end
-H.check("choices in their own language", table.concat(names, ","), "Game language,English,Deutsch,Español,Français,한국어")
+H.check("Simplified Chinese menu font", list.rows[7].text:GetFont(), "Fonts\\ARKai_T.ttf")
+H.check("Traditional Chinese menu font", list.rows[8].text:GetFont(), "Fonts\\blei00d.TTF")
+H.check("choices in their own language", table.concat(names, ","), "Game language,English,Deutsch,Español,Français,한국어,简体中文,繁體中文")
 list.rows[3]:GetScript("OnClick")(list.rows[3])
 H.check("picked German", ns.Config.Get("general", "language"), "deDE")
 H.checkTrue("window rebuilt", O.frame ~= oldFrame)

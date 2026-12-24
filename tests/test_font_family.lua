@@ -89,6 +89,17 @@ H.checkTrue("window text: in a family", label._fontObject and label._fontObject.
 H.check("window text: Cyrillic member", byAlphabet(label._fontObject).russian ~= nil, true)
 H.check("window text: shadow", select(1, label:GetShadowOffset()), 1)
 
+-- The list reuses its rows across scripts and font previews.
+ns.Options.Open("general", "frames")
+local row = ns.Options.languageRow
+row.button:GetScript("OnClick")(row.button)
+local entry = row.list.rows[7].text
+H.check("language menu: simplified", entry:GetFont(), "Fonts\\ARKai_T.ttf")
+H.check("language menu: traditional", row.list.rows[8].text:GetFont(), "Fonts\\blei00d.TTF")
+entry:SetFontObject(Media.Family("Fonts\\MORPHEUS.ttf", 12, "", true))
+H.check("another dropdown can still change the family", entry:GetFont(), "Fonts\\MORPHEUS.ttf")
+ns.Options.Close()
+
 -- A client without families: the file alone.
 _G.CreateFontFamily = nil
 H.check("no families: nil", Media.Family("Fonts\\ARIALN.TTF", 30, ""), nil)

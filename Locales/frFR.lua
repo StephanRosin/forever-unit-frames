@@ -608,6 +608,8 @@ L.ENUM_language_deDE = "Deutsch"
 L.ENUM_language_esES = "Español"
 L.ENUM_language_frFR = "Français"
 L.ENUM_language_koKR = "한국어"
+L.ENUM_language_zhCN = "简体中文"
+L.ENUM_language_zhTW = "繁體中文"
 
 L.SETTING_buffsHidePermanent = "Masquer les permanents"
 L.SETTING_debuffsHidePermanent = "Masquer les permanents"

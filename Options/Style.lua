@@ -53,13 +53,16 @@ function Style.SetBorderColor(frame, colorKey)
     for _, t in ipairs(frame.edges or {}) do t:SetColorTexture(c[1], c[2], c[3], c[4]) end
 end
 
-function Style.Text(parent, size, colorKey, layer)
-    local fs = parent:CreateFontString(nil, layer or "OVERLAY")
-    -- In a family (Media.Family), or names in Cyrillic, Hangul or Hanzi
-    -- become squares (smart buff window, CurseForge 23.11.2026).
-    local font = ns.Media.Font("Friz Quadrata")
+-- Keep a font family even on reused dropdown rows. A plain SetFont
+-- would override the family permanently, losing Hanzi and Hangul.
+function Style.SetTextFont(fs, font, size)
     local family = ns.Media.Family(font, size, "", true)
     if not (family and pcall(fs.SetFontObject, fs, family)) then fs:SetFont(font, size, "") end
+end
+
+function Style.Text(parent, size, colorKey, layer)
+    local fs = parent:CreateFontString(nil, layer or "OVERLAY")
+    Style.SetTextFont(fs, ns.Media.Font("Friz Quadrata"), size)
     local c = Style.COLORS[colorKey or "text"]
     fs:SetTextColor(c[1], c[2], c[3], c[4])
     fs:SetShadowOffset(1, -1)

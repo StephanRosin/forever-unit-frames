@@ -42,8 +42,10 @@ end
 H.check("a secret value is short too", shows(M.Secret(3400)), "3.4K")
 H.checkTrue("and stays secret", M.IsSecret(p.texts.healthLeft._args[1]))
 local clientLocale = GetLocale
-_G.GetLocale = function() return "koKR" end
-H.check("Korean: the client's own", shows(12345), "12345~")
+for _, code in ipairs({ "koKR", "zhCN", "zhTW" }) do
+    _G.GetLocale = function() return code end
+    H.check(code .. ": the client's own", shows(12345), "12345~")
+end
 _G.GetLocale = clientLocale
 C.Set("player", "textShortNumbers", false)
 H.check("one frame without", shows(3400), "3400")

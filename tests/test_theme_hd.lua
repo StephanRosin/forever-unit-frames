@@ -37,7 +37,7 @@ for id, base in pairs(HD) do
             H.ReadFile("Libs/LibForeverThemes/Media/Themes/" .. Lib.Colour(id, c).texture .. ".tga"))
     end
     Themes.SetColor(Themes.Colors(id)[1], id)
-    for _, code in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR" }) do
+    for _, code in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR", "zhCN", "zhTW" }) do
         local L = ns.Locales[code]
         H.check(code .. " " .. id .. ": named as its base, HD", L["ENUM_theme_" .. id], L["ENUM_theme_" .. base] .. " HD")
         H.check(code .. " " .. id .. ": cell theme named", L["RAID_ENUM_cellTheme_" .. id], L["ENUM_theme_" .. id])
