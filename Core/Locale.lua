@@ -17,6 +17,19 @@ ns.Locale = Locale
 Locale.GAME = { deDE = "deDE", esES = "esES", esMX = "esES", frFR = "frFR", koKR = "koKR" }
 Locale.DEFAULT = "enUS"
 
+-- The two alerts use the same controls in every language.
+for _, L in pairs(ns.Locales) do
+    for _, suffix in ipairs({ "OutOfCombat", "Show", "Icon", "Size", "FontSize", "Pulse", "Edge", "X", "Y" }) do
+        L["SETTING_healthWarn" .. suffix] = L["SETTING_manaWarn" .. suffix]
+    end
+    for _, suffix in ipairs({ "OutOfCombat", "Icon", "Edge" }) do
+        L["HINT_healthWarn" .. suffix] = L["HINT_manaWarn" .. suffix]
+    end
+    for _, mode in ipairs({ "ICON_TEXT", "ICON", "TEXT" }) do
+        L["ENUM_healthWarnShow_" .. mode] = L["ENUM_manaWarnShow_" .. mode]
+    end
+end
+
 local current
 
 -- The language a setting value stands for: AUTO follows the game.

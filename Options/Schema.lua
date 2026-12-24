@@ -284,7 +284,10 @@ Schema.FRAME = {
     -- Blocks of their own with a mover, the player only (their keys apply
     -- nowhere else, so the tab shows on the player's page only).
     { id = "extras", sections = {
-        -- The low mana warning (Elements/ManaWarning.lua), the player only.
+        { id = "healthWarn", keys = { "healthWarn", "healthWarnBelow", "healthWarnOutOfCombat", "healthWarnShow",
+            "healthWarnIcon", "healthWarnSize", "healthWarnFontSize", "healthWarnColor", "healthWarnPulse",
+            "healthWarnEdge", "healthWarnX", "healthWarnY" },
+            placement = { "healthWarnX", "healthWarnY" } },
         { id = "manaWarn", keys = { "manaWarn", "manaWarnBelow", "manaWarnGroupOnly", "manaWarnOutOfCombat", "manaWarnShow", "manaWarnIcon",
             "manaWarnSize", "manaWarnFontSize", "manaWarnColor", "manaWarnPulse", "manaWarnEdge", "manaWarnFade", "manaWarnFadeTime", "manaWarnChat", "manaWarnSound", "manaWarnClick", "manaWarnClickKey",
             "manaWarnClickWhat", "manaWarnX",

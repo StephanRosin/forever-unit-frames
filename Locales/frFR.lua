@@ -1893,6 +1893,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems : le faucon d'un chasseur (Summon Hawk) et les au
 L.NEWS_0_85_2_KEY = "Fenêtre de raid : la page avec la touche des buffs intelligents s'ouvre de nouveau (erreur Lua depuis 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Fenêtre d'options : bien plus de sections ont leur propre icône : barre de vie, améliorations et affaiblissements, boucliers, soins entrants, mana, sorts au clic, JcJ, marqueur d'élite, portée, totems, points de combo, etc."
 L.NEWS_0_86_1_TIMEOUT = "Cadres de raid : plus de « script ran too long » en entrant sur un champ de bataille avec plusieurs panneaux de raid."
+L.NEWS_0_101_0_HEALTH = "La nouvelle alerte de vie faible est désactivée par défaut. Activez-la dans /fuf → Joueur → Extras pour être averti en combat quand votre vie tombe sous les 30 %. Vous pouvez modifier le seuil, déplacer l’alerte et illuminer les bords de l’écran."
 L.NEWS_0_100_0_SHORT = "La santé et la ressource peuvent s’afficher en abrégé, 3.4K au lieu de 3400. Activez « Nombres abrégés » dans /fuf → Général → Apparence ou dans l’onglet des textes de chaque cadre."
 L.NEWS_0_99_0_SCALE = "Ajustez la taille de tous les cadres d’unité, textes, portraits et auras compris, dans /fuf → Général → Apparence → Échelle globale."
 L.NEWS_0_99_0_RAID = "Les cadres de raid ont leur propre réglage dans /fuf raid → Général → Apparence → Échelle du raid. Les deux curseurs vont de 50 à 200 %. La valeur par défaut reste de 100 %."
@@ -2163,3 +2164,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "Sous le seuil le plus bas"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "Alerte de vie faible"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "Icône ou texte déplaçable quand vos points de vie sont bas"
+L.SETTING_healthWarnBelow = "Vie sous (%)"
+L.SETTING_healthWarnColor = "Couleur du texte et du bord"
+L.HEALTH_WARN_ICON_DEFAULT = "Potion de soins"
+L.HEALTH_WARN_TEXT = "Vie faible"

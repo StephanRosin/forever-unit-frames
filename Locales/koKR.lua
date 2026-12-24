@@ -1831,6 +1831,7 @@ L.NEWS_0_85_1_TOTEMS = "토템: 사냥꾼의 Summon Hawk 등 주술사가 아닌
 L.NEWS_0_85_2_KEY = "공격대 창: 스마트 버프 키가 있는 페이지가 다시 열립니다(0.84.0부터 있던 Lua 오류)."
 L.NEWS_0_86_0_ICONS = "옵션 창: 생명력 바, 강화 및 약화 효과, 보호막, 받는 치유, 마나, 클릭 시전, PvP, 정예 표시, 사거리, 토템, 연계 점수 등 더 많은 항목에 고유 아이콘이 생겼습니다."
 L.NEWS_0_86_1_TIMEOUT = "공격대 프레임: 여러 공격대 창을 사용할 때 전장에 들어가도 더 이상 \"script ran too long\" 오류가 나지 않습니다."
+L.NEWS_0_101_0_HEALTH = "생명력 부족 경고는 기본적으로 꺼져 있습니다. /fuf → 플레이어 → 추가 기능에서 켜면 전투 중 생명력이 30% 미만일 때 경고가 표시됩니다. 기준과 위치를 바꾸고 화면 가장자리 효과를 켤 수 있습니다."
 L.NEWS_0_100_0_SHORT = "생명력과 자원을 줄인 숫자로 표시할 수 있습니다. /fuf → 일반 → 외형 또는 각 프레임의 텍스트 탭에서 '짧은 숫자'를 켜세요."
 L.NEWS_0_99_0_SCALE = "/fuf → 일반 → 외형 → 전체 크기에서 글자, 초상화, 오라를 포함한 모든 유닛 프레임의 크기를 한 번에 조절할 수 있습니다."
 L.NEWS_0_99_0_RAID = "공격대 프레임은 /fuf raid → 일반 → 모양 → 공격대 크기에서 따로 조절할 수 있습니다. 두 설정 모두 50%에서 200%까지 조절할 수 있으며 기본값은 100%입니다."
@@ -2101,3 +2102,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "가장 낮은 기준값 미만"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "생명력 부족 경고"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "생명력이 낮을 때 이동 가능한 아이콘이나 문자를 표시합니다"
+L.SETTING_healthWarnBelow = "생명력 기준 (%)"
+L.SETTING_healthWarnColor = "글자 및 테두리 색상"
+L.HEALTH_WARN_ICON_DEFAULT = "치유 물약"
+L.HEALTH_WARN_TEXT = "생명력 부족"

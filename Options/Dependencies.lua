@@ -169,6 +169,11 @@ local RULES = {
     { on("enabled"), { "playerHideInGroup" } },
     { isNot("footerHeight", 0), { "footerTextLeft", "footerTextCenter", "footerTextRight" } },
     { isNot("footerHeight", 0), textOffsetRows({ "footerTextLeft", "footerTextCenter", "footerTextRight" }) },
+    { on("healthWarn"), { "healthWarnBelow", "healthWarnOutOfCombat", "healthWarnShow", "healthWarnIcon",
+        "healthWarnSize", "healthWarnFontSize", "healthWarnColor", "healthWarnPulse", "healthWarnEdge",
+        "healthWarnX", "healthWarnY" } },
+    { isNot("healthWarnShow", "TEXT"), { "healthWarnIcon", "healthWarnSize" } },
+    { isNot("healthWarnShow", "ICON"), { "healthWarnFontSize" } },
     -- Elements/ManaWarning.lua: everything with the warning; the icon's
     -- rows with an icon shown, the text's with a text.
     { on("manaWarn"), { "manaWarnBelow", "manaWarnGroupOnly", "manaWarnOutOfCombat", "manaWarnShow", "manaWarnIcon", "manaWarnSize",

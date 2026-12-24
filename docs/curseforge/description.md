@@ -20,6 +20,7 @@ Unit frames built for **WoW: Forever**, in the spirit of Shadowed Unit Frames. E
 - Party frames for healers: your HoTs still to come on the health bar, a red power bar on low mana, boss debuffs and crowd control first (each can be turned off).
 - Party layout: one column or row, or several ("Members per line", e.g. 2 x 2), growing from an edge or from the middle.
 - Focus: highlight your focus on the party frames; the focus frame can hide while your focus is in your group.
+- **Low health warning** (off by default). Enable it under **Player → Extras** to show a movable icon, text or both when your health drops below a threshold you choose. Pulse and glowing screen edges are optional.
 - **Low mana warning** for the player (off by default): an icon and/or text below a percentage you choose, with an optional sound and glowing screen edges.
 - Player frame can fade out of combat while nothing is going on (out of combat, not casting, full health, no target — the health and target checks can be switched off); opacity configurable. Selecting a target brings it back so you see your resources before a pull.
 - A three-row layout: a title row with name and level in class colour, health, and power. Each row's height is set in percent of the frame.

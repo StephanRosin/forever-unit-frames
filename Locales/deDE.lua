@@ -1893,6 +1893,7 @@ L.NEWS_0_85_1_TOTEMS = "Totems: Der Falke eines Jägers (Summon Hawk) und andere
 L.NEWS_0_85_2_KEY = "Raid-Fenster: Die Seite mit der Smart-Buff-Taste öffnet wieder (Lua-Fehler seit 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Optionsfenster: Viele weitere Abschnitte haben ein eigenes Symbol, etwa Lebensbalken, Buffs und Debuffs, Schilde, eingehende Heilung, Mana, Klickzauber, PvP, Elite-Markierung, Reichweite, Totems und Combopunkte."
 L.NEWS_0_86_1_TIMEOUT = "Raid-Frames: Kein „script ran too long“ mehr beim Betreten eines Schlachtfelds mit mehreren Raid-Fenstern."
+L.NEWS_0_101_0_HEALTH = "Die neue Lebenswarnung ist standardmäßig aus. Aktiviere sie unter /fuf → Spieler → Extras. Im Kampf warnt sie bei einem Lebensstand unter 30 %. Du kannst die Schwelle ändern, die Anzeige verschieben und die Bildschirmränder leuchten lassen."
 L.NEWS_0_100_0_SHORT = "Gesundheit und Ressourcen lassen sich verkürzt anzeigen, 3.4K statt 3400. Du findest den Schalter „Kurze Zahlen“ in /fuf unter Allgemein → Aussehen und bei jedem Rahmen unter Texte."
 L.NEWS_0_99_0_SCALE = "Unter /fuf → Allgemein → Aussehen → Globale Skalierung kannst du alle Einheitenrahmen samt Text, Porträts und Auren gemeinsam skalieren."
 L.NEWS_0_99_0_RAID = "Den separaten Regler für Raid-Rahmen findest du unter /fuf raid → Allgemein → Darstellung → Raid-Skalierung. Beide Regler reichen von 50 bis 200 %. Der Standard bleibt bei 100 %."
@@ -2163,3 +2164,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "Unter der niedrigsten Schwelle"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "Lebenswarnung"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "Frei verschiebbares Symbol oder Text"
+L.SETTING_healthWarnBelow = "Leben unter (%)"
+L.SETTING_healthWarnColor = "Text- und Randfarbe"
+L.HEALTH_WARN_ICON_DEFAULT = "Heiltrank"
+L.HEALTH_WARN_TEXT = "Wenig Leben"

@@ -1276,48 +1276,61 @@ Settings.Define({ key = "fsrDim", code = "FM", scope = "frame", only = FSR, type
 -- The fill's opacity during the rule (%).
 Settings.Define({ key = "fsrDimAlpha", code = "FA", scope = "frame", only = FSR, type = "int", min = 0, max = 100,
     default = 70 })
--- The low mana warning (Elements/ManaWarning.lua), the player only: an icon
--- and / or a text while your mana is below manaWarnBelow percent, in a
--- block with its own mover. Off by default. The icon: a file ID from the
--- macro icons (0: the shipped one). Enums stored by index: append only.
-local MANA_WARN = { player = true }
-local function manaWarn(def)
-    def.scope, def.only = "frame", MANA_WARN
+-- Independent player alerts. Both are opt-in. Icon 0 selects the shipped
+-- potion. The enum order and profile codes are permanent.
+local PLAYER_WARNING = { player = true }
+local function warning(def)
+    def.scope, def.only = "frame", PLAYER_WARNING
     Settings.Define(def)
 end
-manaWarn({ key = "manaWarn", code = "MB", type = "bool", default = false })
-manaWarn({ key = "manaWarnBelow", code = "ME", type = "int", min = 5, max = 90, default = 20 })
-manaWarn({ key = "manaWarnGroupOnly", code = "MG", type = "bool", default = false })
--- In combat only, unless this is on.
-manaWarn({ key = "manaWarnOutOfCombat", code = "MT", type = "bool", default = false })
-manaWarn({ key = "manaWarnShow", code = "MI", type = "enum", values = { "ICON_TEXT", "ICON", "TEXT" },
+warning({ key = "healthWarn", code = "OD", type = "bool", default = false })
+warning({ key = "healthWarnBelow", code = "OF", type = "int", min = 5, max = 90, default = 30 })
+warning({ key = "healthWarnOutOfCombat", code = "OO", type = "bool", default = false })
+warning({ key = "healthWarnShow", code = "OI", type = "enum", values = { "ICON_TEXT", "ICON", "TEXT" },
     default = "ICON_TEXT" })
-manaWarn({ key = "manaWarnIcon", code = "MJ", type = "int", icon = "Interface\\Icons\\INV_Potion_76", min = 0, max = 2147483647, default = 0,
+warning({ key = "healthWarnIcon", code = "OJ", type = "int", icon = "Interface\\Icons\\INV_Potion_54", min = 0, max = 2147483647, default = 0,
+    zeroText = "HEALTH_WARN_ICON_DEFAULT" })
+warning({ key = "healthWarnSize", code = "OK", type = "int", min = 16, max = 128, default = 40 })
+warning({ key = "healthWarnFontSize", code = "OL", type = "int", min = 8, max = 48, default = 18 })
+warning({ key = "healthWarnColor", code = "OQ", type = "color", default = { 1, 0.2, 0.2, 1 } })
+warning({ key = "healthWarnPulse", code = "OS", type = "bool", default = true })
+warning({ key = "healthWarnEdge", code = "OZ", type = "bool", default = false })
+warning({ key = "healthWarnX", code = "OX", type = "int", min = -4000, max = 4000, default = 0 })
+warning({ key = "healthWarnY", code = "OY", type = "int", min = -4000, max = 4000, default = 224 })
+
+warning({ key = "manaWarn", code = "MB", type = "bool", default = false })
+warning({ key = "manaWarnBelow", code = "ME", type = "int", min = 5, max = 90, default = 20 })
+warning({ key = "manaWarnGroupOnly", code = "MG", type = "bool", default = false })
+-- In combat only, unless this is on.
+warning({ key = "manaWarnOutOfCombat", code = "MT", type = "bool", default = false })
+warning({ key = "manaWarnShow", code = "MI", type = "enum", values = { "ICON_TEXT", "ICON", "TEXT" },
+    default = "ICON_TEXT" })
+warning({ key = "manaWarnIcon", code = "MJ", type = "int", icon = "Interface\\Icons\\INV_Potion_76", min = 0, max = 2147483647, default = 0,
     zeroText = "MANA_WARN_ICON_DEFAULT" })
-manaWarn({ key = "manaWarnSize", code = "MK", type = "int", min = 16, max = 128, default = 40 })
-manaWarn({ key = "manaWarnFontSize", code = "ML", type = "int", min = 8, max = 48, default = 18 })
-manaWarn({ key = "manaWarnColor", code = "MM", type = "color", default = { 0.35, 0.6, 1, 1 } })
-manaWarn({ key = "manaWarnPulse", code = "MN", type = "bool", default = true })
+warning({ key = "manaWarnSize", code = "MK", type = "int", min = 16, max = 128, default = 40 })
+warning({ key = "manaWarnFontSize", code = "ML", type = "int", min = 8, max = 48, default = 18 })
+warning({ key = "manaWarnColor", code = "MM", type = "color", default = { 0.35, 0.6, 1, 1 } })
+warning({ key = "manaWarnPulse", code = "MN", type = "bool", default = true })
 -- A glow along the screen's edges, in the warning's colour, with it.
-manaWarn({ key = "manaWarnEdge", code = "EG", type = "bool", default = false })
+warning({ key = "manaWarnEdge", code = "EG", type = "bool", default = false })
 -- Fading in and out, over manaWarnFadeTime tenths of a second.
-manaWarn({ key = "manaWarnFade", code = "QA", type = "bool", default = true })
-manaWarn({ key = "manaWarnFadeTime", code = "QB", type = "int", min = 1, max = 30, default = 3 })
+warning({ key = "manaWarnFade", code = "QA", type = "bool", default = true })
+warning({ key = "manaWarnFadeTime", code = "QB", type = "int", min = 1, max = 30, default = 3 })
 -- A line to the group's chat each time it comes up.
-manaWarn({ key = "manaWarnChat", code = "MP", type = "bool", default = false })
+warning({ key = "manaWarnChat", code = "MP", type = "bool", default = false })
 -- A sound each time it comes up (Elements/ManaWarning.lua SOUNDS).
-manaWarn({ key = "manaWarnSound", code = "QM", type = "enum", values = { "NONE", "RAID_WARNING", "READY_CHECK", "ALARM", "WHISPER" },
+warning({ key = "manaWarnSound", code = "QM", type = "enum", values = { "NONE", "RAID_WARNING", "READY_CHECK", "ALARM", "WHISPER" },
     default = "NONE" })
 -- A click on it (with manaWarnClickKey held): the chat line, or an item, a
 -- spell or a macro text (manaWarnClickWhat) through a secure button.
-manaWarn({ key = "manaWarnClick", code = "MU", type = "enum", values = { "NONE", "CHAT", "ITEM", "SPELL", "MACRO" },
+warning({ key = "manaWarnClick", code = "MU", type = "enum", values = { "NONE", "CHAT", "ITEM", "SPELL", "MACRO" },
     default = "NONE" })
-manaWarn({ key = "manaWarnClickKey", code = "MV", type = "enum", values = { "NONE", "SHIFT", "CTRL", "ALT" },
+warning({ key = "manaWarnClickKey", code = "MV", type = "enum", values = { "NONE", "SHIFT", "CTRL", "ALT" },
     default = "SHIFT" })
-manaWarn({ key = "manaWarnClickWhat", code = "MW", type = "text", maxLetters = 255, default = "" })
+warning({ key = "manaWarnClickWhat", code = "MW", type = "text", maxLetters = 255, default = "" })
 -- The block's centre, from the screen's centre (its mover).
-manaWarn({ key = "manaWarnX", code = "MQ", type = "int", min = -4000, max = 4000, default = 0 })
-manaWarn({ key = "manaWarnY", code = "MR", type = "int", min = -4000, max = 4000, default = 160 })
+warning({ key = "manaWarnX", code = "MQ", type = "int", min = -4000, max = 4000, default = 0 })
+warning({ key = "manaWarnY", code = "MR", type = "int", min = -4000, max = 4000, default = 160 })
 -- Back in full while you have a target: see your resources before a pull.
 Settings.Define({ key = "playerFadeTarget", code = "WT", scope = "frame", only = { player = true }, type = "bool",
     default = true })

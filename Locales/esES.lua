@@ -1894,6 +1894,7 @@ L.NEWS_0_85_1_TOTEMS = "Tótems: el halcón de un cazador (Summon Hawk) y otras 
 L.NEWS_0_85_2_KEY = "Ventana de banda: la página con la tecla de beneficios inteligentes vuelve a abrirse (error de Lua desde 0.84.0)."
 L.NEWS_0_86_0_ICONS = "Ventana de opciones: muchas más secciones tienen su propio icono: barra de salud, beneficios y perjuicios, escudos, sanación entrante, maná, hechizos por clic, JcJ, marcador de élite, alcance, tótems, puntos de combo y más."
 L.NEWS_0_86_1_TIMEOUT = "Marcos de banda: ya no aparece \"script ran too long\" al entrar en un campo de batalla con varios paneles de banda."
+L.NEWS_0_101_0_HEALTH = "El nuevo aviso de salud baja está desactivado por defecto. Actívalo en /fuf → Jugador → Extras para recibir un aviso en combate cuando tu salud baje del 30 %. Puedes cambiar el umbral, mover el aviso e iluminar los bordes de la pantalla."
 L.NEWS_0_100_0_SHORT = "La salud y el recurso pueden mostrarse abreviados, 3.4K en vez de 3400. Activa «Números abreviados» en /fuf → General → Apariencia o en la pestaña de textos de cada marco."
 L.NEWS_0_99_0_SCALE = "Ajusta el tamaño de todos los marcos de unidad, incluidos los textos, retratos y auras, en /fuf → General → Apariencia → Escala global."
 L.NEWS_0_99_0_RAID = "Los marcos de banda tienen su propio ajuste en /fuf raid → General → Apariencia → Escala de banda. Ambos controles van del 50 al 200 %. El valor predeterminado sigue siendo el 100 %."
@@ -2164,3 +2165,11 @@ for _, bar in ipairs({ "health", "power" }) do
     L["HINT_" .. bar .. "StepBase"] = "Por debajo del umbral más bajo"
     L["RAID_HINT_" .. bar .. "StepBase"] = L["HINT_" .. bar .. "StepBase"]
 end
+
+L.SECTION_healthWarn = "Aviso de salud baja"
+L.SETTING_healthWarn = L.SECTION_healthWarn
+L.HINT_healthWarn = "Icono o texto móvil cuando te queda poca salud"
+L.SETTING_healthWarnBelow = "Salud inferior a (%)"
+L.SETTING_healthWarnColor = "Color del texto y del borde"
+L.HEALTH_WARN_ICON_DEFAULT = "Poción de sanación"
+L.HEALTH_WARN_TEXT = "Salud baja"
