@@ -286,6 +286,10 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.103.0"] = {
+        lines = { "NEWS_0_103_0_OPTIONS", "NEWS_0_103_0_TEXT", "NEWS_0_103_0_CAST",
+            "NEWS_0_103_0_COMBO", "NEWS_0_103_0_MANA" },
+    },
     ["0.102.0"] = {
         lines = { "NEWS_0_102_0_CHINESE", "NEWS_0_102_0_ESCAPE" },
     },

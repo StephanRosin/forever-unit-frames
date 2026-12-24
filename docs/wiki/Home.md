@@ -27,13 +27,13 @@ Source: [GitHub](https://github.com/StephanRosin/forever-unit-frames)
 - **Scrolling:** the mouse wheel scrolls the page. To change a slider with the wheel, hold **Shift**.
   You can also drag a slider or type a value into the box next to it.
 
-## Four optional ways to customise a frame
+## Four optional ways to customize a frame
 
 Open `/fuf` and choose a frame on the left. Use **Test mode** to preview a cast,
 combo points or the split mana bar. Your current layout stays the same until you change a setting.
 
 - **Custom text** — In **Text → Custom text**, enter a template and press Enter.
-  Choose **Custom text** for the left, centre or right text of a row. For example,
+  Choose **Custom text** for the left, center or right text of a row. For example,
   `[level] [first] · [class]` shows the level, first name and class.
   `[health] / [maxhealth]` shows health. Other tags are `[name]`, `[power]` and
   `[maxpower]`. Each frame has one template, shared by its custom slots, with up to eight tags.
