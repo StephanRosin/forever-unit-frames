@@ -820,6 +820,8 @@ L.HINT_healthFontSize = "자동으로 설정하면 수치 글꼴 크기를 사�
 L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "간결한 수치"
 L.HINT_textCompact = "1234 / 1234 대신 1234/1234"
+L.SETTING_textShortNumbers = "짧은 숫자"
+L.HINT_textShortNumbers = "큰 숫자를 줄여서 표시합니다. 부족한 생명력과 자원은 정확한 값으로 표시됩니다."
 L.SETTING_infoClassColor = "정보: 직업 색상"
 L.HINT_infoClassColor = "레벨, 직업, 종족: 직업이나 생물 유형만 색상으로"
 

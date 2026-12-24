@@ -232,16 +232,25 @@ local function deficitSuffix(missing)
     return C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(missing), " (", ")")
 end
 
+-- A value as text. short: the client's own abbreviation ("3.4K"), which
+-- also takes secret numbers. Missing values stay whole: they are empty at
+-- zero (TruncateWhenZero), and the client abbreviates zero to "0".
+local function valueText(v, short)
+    if short then return AbbreviateNumbers(v) end
+    return Secrets.Abbreviate(v)
+end
+
 -- The value tags drawn from sample numbers.
-local function applySample(fs, tag, sample, compact)
+local function applySample(fs, tag, sample, opts)
+    local compact, short = opts.compact, opts.short
     if tag == "CURRENT" then
-        fs:SetText(Secrets.Abbreviate(sample.current))
+        fs:SetText(valueText(sample.current, short))
     elseif tag == "CURRENT_MAX" then
-        fs:SetFormattedText(compact and "%s/%s" or "%s / %s", Secrets.Abbreviate(sample.current),
-            Secrets.Abbreviate(sample.max))
+        fs:SetFormattedText(compact and "%s/%s" or "%s / %s", valueText(sample.current, short),
+            valueText(sample.max, short))
     elseif tag == "CURRENT_MAX_DEFICIT" then
-        fs:SetFormattedText(compact and "%s/%s%s" or "%s / %s%s", Secrets.Abbreviate(sample.current),
-            Secrets.Abbreviate(sample.max), deficitSuffix(sample.missing))
+        fs:SetFormattedText(compact and "%s/%s%s" or "%s / %s%s", valueText(sample.current, short),
+            valueText(sample.max, short), deficitSuffix(sample.missing))
     elseif tag == "PERCENT" then
         fs:SetFormattedText("%.0f%%", sample.percent)
     else
@@ -272,7 +281,7 @@ end
 -- sample (optional): plain health numbers that replace the unit's for
 -- the value tags of health texts (test mode).
 -- opts (optional): levelColored (the level in its difficulty colour),
--- compact ("1234/1234"), infoColor (INFO's class part coloured), scope,
+-- compact ("1234/1234"), short ("3.4K"), infoColor (INFO's class part coloured), scope,
 -- sampleMember (a pretend raid member, with its own name and level).
 local NO_OPTS = {}
 function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
@@ -280,7 +289,7 @@ function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
     local own = OWN_KIND[tag]
     if own then tag, kind = own.tag, own.kind end
     if sample and kind == "health" and SAMPLE_TAGS[tag] then
-        applySample(fs, tag, sample, opts.compact)
+        applySample(fs, tag, sample, opts)
     elseif tag == "NONE" then
         fs:SetText("")
     elseif opts.sampleMember and (tag == "NAME" or tag == "NAME_LEVEL") then
@@ -304,14 +313,14 @@ function Texts.Apply(fs, tag, unit, kind, showSurname, sample, opts)
     elseif tag == "ROLE" then
         setRole(fs, unit, opts)
     elseif tag == "CURRENT" then
-        fs:SetText(Secrets.Abbreviate(current(unit, kind)))
+        fs:SetText(valueText(current(unit, kind), opts.short))
     elseif tag == "CURRENT_MAX" then
-        fs:SetFormattedText(opts.compact and "%s/%s" or "%s / %s", Secrets.Abbreviate(current(unit, kind)),
-            Secrets.Abbreviate(maximum(unit, kind)))
+        fs:SetFormattedText(opts.compact and "%s/%s" or "%s / %s", valueText(current(unit, kind), opts.short),
+            valueText(maximum(unit, kind), opts.short))
     elseif tag == "CURRENT_MAX_DEFICIT" then
         local missing = kind == "health" and UnitHealthMissing(unit) or UnitPowerMissing(unit)
-        fs:SetFormattedText(opts.compact and "%s/%s%s" or "%s / %s%s", Secrets.Abbreviate(current(unit, kind)),
-            Secrets.Abbreviate(maximum(unit, kind)), deficitSuffix(missing))
+        fs:SetFormattedText(opts.compact and "%s/%s%s" or "%s / %s%s", valueText(current(unit, kind), opts.short),
+            valueText(maximum(unit, kind), opts.short), deficitSuffix(missing))
     elseif tag == "PERCENT" then
         local pct
         if kind == "health" then
@@ -1049,6 +1058,7 @@ function Texts.Update(frame, event)
     frame.textOpts = opts
     opts.levelColored = Config.Get(frame.key, "levelColorMode") == "DIFFICULTY"
     opts.compact = Config.Get(frame.key, "textCompact")
+    opts.short = Config.Get(frame.key, "textShortNumbers")
     opts.infoColor = Config.Get(frame.key, "infoClassColor")
     opts.scope = frame.key
     opts.sampleMember = ns.Health.Sample(frame)

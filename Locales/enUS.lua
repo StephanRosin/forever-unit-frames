@@ -874,6 +874,8 @@ L.HINT_healthFontSize = "Auto uses Value font size"
 L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "Compact values"
 L.HINT_textCompact = "1234/1234 instead of 1234 / 1234"
+L.SETTING_textShortNumbers = "Short numbers"
+L.HINT_textShortNumbers = "3.4K instead of 3400. Missing health and power stay exact."
 L.SETTING_infoClassColor = "Info: class in color"
 L.HINT_infoClassColor = "Level, class and race: only the class or creature type colored"
 

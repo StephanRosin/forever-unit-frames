@@ -12,7 +12,7 @@ M.units.target = { name = "Leaf", level = 30, class = "DRUID", className = "Drui
 ns.Single.CreateAll()
 local p, t = ns.Frames.player, ns.Frames.target
 
-for key, code in pairs({ textCompact = "TC", valueFontSize = "TV",
+for key, code in pairs({ textCompact = "TC", textShortNumbers = "TN", valueFontSize = "TV",
     healthFontSize = "YU", powerFontSize = "YV", infoClassColor = "NK" }) do
     H.check("code of " .. key, S.Get(key).code, code)
 end
@@ -22,6 +22,24 @@ C.Set("player", "textHealthLeft", "CURRENT_MAX")
 H.check("spaced by default", p.texts.healthLeft._fmt, "%s / %s")
 C.Set("general", "textCompact", true)
 H.check("compact", p.texts.healthLeft._fmt, "%s/%s")
+
+-- Short numbers: the client's abbreviation (the mock's "<n>~"), secret or not ------
+local function arg(fs, i) return M.Reveal(fs._args[i]) end
+C.SetKeys("player", { { "textPowerLeft", "CURRENT_MAX" }, { "textHealthRight", "CURRENT_MAX_DEFICIT" } })
+H.check("off: the whole number", arg(p.texts.healthLeft, 1), "1234")
+C.Set("general", "textShortNumbers", true)
+H.check("health", arg(p.texts.healthLeft, 1) .. arg(p.texts.healthLeft, 2), "1234~1234~")
+H.check("power", arg(p.texts.powerLeft, 1) .. arg(p.texts.powerLeft, 2), "500~900~")
+M.units.player.health = M.Secret(234)
+M.FireEvent("UNIT_HEALTH", "player")
+H.checkTrue("a secret value stays secret", M.IsSecret(p.texts.healthLeft._args[1]))
+H.check("and is shortened too", arg(p.texts.healthLeft, 1), "234~")
+C.Set("player", "textShortNumbers", false)
+H.check("one frame without", arg(p.texts.powerLeft, 1), "500")
+M.units.player.health = 1234
+C.ClearOverride("player", "textShortNumbers")
+C.Set("general", "textShortNumbers", false)
+C.SetKeys("player", { { "textPowerLeft", "NONE" }, { "textHealthRight", "PERCENT" } })
 
 -- Value size -----------------------------------------------------------------------
 C.Set("player", "fontSize", 12)

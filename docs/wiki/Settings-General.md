@@ -107,6 +107,7 @@ Button: **Apply to all frames**.
 <tbody>
 <tr><td><b>Info: class in color</b></td><td>Level, class and race: only the class or creature type colored</td><td>On, Off</td><td>Off</td></tr>
 <tr><td><b>Compact values</b></td><td>1234/1234 instead of 1234 / 1234</td><td>On, Off</td><td>Off</td></tr>
+<tr><td><b>Short numbers</b></td><td>3.4K instead of 3400. Missing health and power stay exact.</td><td>On, Off</td><td>Off</td></tr>
 <tr><td><b>Show secondary name</b></td><td>Surname next to the first name</td><td>On, Off</td><td>On</td></tr>
 </tbody>
 </table>

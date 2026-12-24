@@ -63,7 +63,7 @@ Schema.GENERAL = {
         { id = "font", keys = ns.Settings.TEXT_STYLE_KEYS,
             actions = { "applyFontToFrames" } },
         -- How the texts read (not the font): also each frame's Text tab.
-        { id = "display", keys = { "infoClassColor", "textCompact", "showSurname" } },
+        { id = "display", keys = { "infoClassColor", "textCompact", "textShortNumbers", "showSurname" } },
         { id = "titleText", keys = { "awayBadge", "titleClassIcon", "classIconSize", "classIconX", "classIconY",
             "classIconRing", "classIconRingColor" }, placement = { "classIconX", "classIconY" } },
         { id = "border", keys = BORDER_KEYS },
@@ -189,9 +189,9 @@ Schema.FRAME = {
             "combatFeedbackY", "combatFeedbackFont", "combatFeedbackSize", "combatFeedbackOutline" },
             placement = { "combatFeedbackPoint", "combatFeedbackX", "combatFeedbackY" } },
         -- How the texts read, on every bar: colours, level colour, compact
-        -- values, the secondary name.
+        -- values, short numbers, the secondary name.
         { id = "display", keys = { "levelColorMode", "barNameColorMode", "infoClassColor", "textCompact",
-            "showSurname" } },
+            "textShortNumbers", "showSurname" } },
     } },
     -- Buffs and debuffs: what shows first, then a block for your own.
     { id = "auras", sections = {

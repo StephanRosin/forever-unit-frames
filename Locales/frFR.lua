@@ -850,6 +850,8 @@ L.HINT_healthFontSize = "Auto reprend la taille des valeurs"
 L.HINT_powerFontSize = L.HINT_healthFontSize
 L.SETTING_textCompact = "Valeurs compactes"
 L.HINT_textCompact = "1234/1234 au lieu de 1234 / 1234"
+L.SETTING_textShortNumbers = "Nombres abrégés"
+L.HINT_textShortNumbers = "3.4K au lieu de 3400. La santé et la ressource manquantes restent exactes."
 L.SETTING_infoClassColor = "Info : classe en couleur"
 L.HINT_infoClassColor = "Seulement la classe ou le type de créature en couleur"
 

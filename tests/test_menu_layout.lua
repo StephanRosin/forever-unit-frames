@@ -9,10 +9,10 @@ local function where(scope, key)
         end
     end
 end
-for _, key in ipairs({ "levelColorMode", "barNameColorMode", "infoClassColor", "textCompact", "showSurname" }) do
+for _, key in ipairs({ "levelColorMode", "barNameColorMode", "infoClassColor", "textCompact", "textShortNumbers", "showSurname" }) do
     H.check(key .. " in Text > Display", where("target", key), "text:display")
 end
-for _, key in ipairs({ "showSurname", "textCompact", "infoClassColor" }) do
+for _, key in ipairs({ "showSurname", "textCompact", "textShortNumbers", "infoClassColor" }) do
     H.check(key .. " in General > Appearance > Display", where("general", key), "appearance:display")
 end
 for _, key in ipairs(ns.Settings.TEXT_STYLE_KEYS) do
@@ -35,7 +35,7 @@ local function keysOf(scope, tabId, secId)
     end
 end
 H.check("General > Display in the frame page's order", keysOf("general", "appearance", "display"),
-    "infoClassColor,textCompact,showSurname")
+    "infoClassColor,textCompact,textShortNumbers,showSurname")
 H.check("General: shield place beside its color", keysOf("general", "bars", "absorbs"), "absorbMode,absorbColor")
 H.check("General: highlight color in Status", where("general", "targetHighlightColor"), "status:highlights")
 

@@ -128,6 +128,7 @@ Each row (title, health and power) can have a center text as well. While one is 
 <tr><td><b>Name color in bar texts</b></td><td>Only names on the health or power bar; the title row has its own</td><td>White, Class, Reaction</td><td>White</td><td>all</td></tr>
 <tr><td><b>Info: class in color</b></td><td>Level, class and race: only the class or creature type colored</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Compact values</b></td><td>1234/1234 instead of 1234 / 1234</td><td>On, Off</td><td>Off</td><td>all</td></tr>
+<tr><td><b>Short numbers</b></td><td>3.4K instead of 3400. Missing health and power stay exact.</td><td>On, Off</td><td>Off</td><td>all</td></tr>
 <tr><td><b>Show secondary name</b></td><td>Surname next to the first name</td><td>On, Off</td><td>Player, Target, Focus, Pet, Boss: On; Target of Target, Party: Off</td><td>all</td></tr>
 </tbody>
 </table>

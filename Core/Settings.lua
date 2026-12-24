@@ -592,6 +592,8 @@ Settings.Define({ key = "levelColorMode", code = "LV", scope = "frame", type = "
     values = { "TEXT", "DIFFICULTY" }, default = "TEXT" })
 -- "1234/1234" instead of "1234 / 1234".
 Settings.Define({ key = "textCompact", code = "TC", scope = "inherit", type = "bool", default = false })
+-- "3.4K" instead of "3400" (a CurseForge wish).
+Settings.Define({ key = "textShortNumbers", code = "TN", scope = "inherit", type = "bool", default = false })
 -- Auto follows the shared value size, which in turn follows the regular
 -- font size. Existing profiles keep their shared size without migration.
 local function valueFont(key, code)
