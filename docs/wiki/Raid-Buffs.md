@@ -65,6 +65,9 @@ Out of combat, a click on a row of the buff window or the smart buff key casts t
 <tbody>
 <tr><td><b>Show the buff window</b></td><td>In a group, while a buff is watched</td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Only when a buff is missing</b></td><td>Or running out; off, it shows in a group all the time</td><td>On, Off</td><td>On</td></tr>
+<tr><td><b>Font</b></td><td></td><td>Font, or auto</td><td>Auto</td></tr>
+<tr><td><b>Font size</b></td><td>Icons and rows grow with it</td><td>8 – 24</td><td>11</td></tr>
+<tr><td><b>Width</b></td><td></td><td>160 – 600</td><td>260</td></tr>
 <tr><td><b>Position X</b></td><td>Top left corner, from the screen center</td><td>-4000 – 4000</td><td>300</td></tr>
 <tr><td><b>Position Y</b></td><td>Top left corner, from the screen center</td><td>-4000 – 4000</td><td>120</td></tr>
 </tbody>

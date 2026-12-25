@@ -41,7 +41,10 @@ for _, key in ipairs(Raid.BLESSING_KEYS) do
     ACTIVE[key] = function() return BuffsPage.BlessingsOffered() and get(Data.BLESSINGS_KEY) == true end
 end
 local function windowOn() return get("buffWatchShow") == true end
-ACTIVE.buffWatchOnlyMissing, ACTIVE.buffWatchX, ACTIVE.buffWatchY = windowOn, windowOn, windowOn
+for _, key in ipairs({ "buffWatchOnlyMissing", "buffWatchFont", "buffWatchFontSize", "buffWatchWidth", "buffWatchX",
+    "buffWatchY" }) do
+    ACTIVE[key] = windowOn
+end
 ACTIVE.buffCellIconPoint = function() return get("buffCellIcon") == true end
 
 -- The smart buff key as typed: the client's spelling (Raid.ParseKey), not

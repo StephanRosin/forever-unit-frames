@@ -878,6 +878,15 @@ RaidSettings.Define({ key = "buffSolo", code = "BJ", scope = "general", type = "
 -- missing or running out), its top-left corner from the screen centre.
 RaidSettings.Define({ key = "buffWatchShow", code = "BW", scope = "general", type = "bool", default = true })
 RaidSettings.Define({ key = "buffWatchOnlyMissing", code = "BM", scope = "general", type = "bool", default = true })
+-- Its look (CurseForge 24.12.2026): the font of title and names (empty:
+-- Friz Quadrata, the title in the theme's), the names' size, which title,
+-- icons and rows follow, and the width.
+RaidSettings.Define({ key = "buffWatchFont", code = "B1", scope = "general", type = "media", mediaKind = "font",
+    emptyText = "AUTO", default = "" })
+RaidSettings.Define({ key = "buffWatchFontSize", code = "B2", scope = "general", type = "int", min = 8, max = 24,
+    default = 11 })
+RaidSettings.Define({ key = "buffWatchWidth", code = "B3", scope = "general", type = "int", min = 160, max = 600,
+    default = 260 })
 RaidSettings.Define({ key = "buffWatchX", code = "BX", scope = "general", type = "int", min = -4000, max = 4000,
     default = 300 })
 RaidSettings.Define({ key = "buffWatchY", code = "BY", scope = "general", type = "int", min = -4000, max = 4000,

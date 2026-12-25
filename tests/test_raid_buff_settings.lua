@@ -13,7 +13,8 @@ end
 local CODES = {
     buffFortitude = "BF", buffSpirit = "BR", buffShadowProtection = "BH", buffIntellect = "BA", buffWild = "BC",
     buffThorns = "BQ", buffBlessings = "BO", buffExpiring = "BE", buffGroupMin = "BN", buffKey = "BK", buffSolo = "BJ",
-    buffWatchShow = "BW", buffWatchOnlyMissing = "BM", buffWatchX = "BX", buffWatchY = "BY", buffCellIcon = "BI",
+    buffWatchShow = "BW", buffWatchOnlyMissing = "BM", buffWatchFont = "B1", buffWatchFontSize = "B2", buffWatchWidth = "B3",
+    buffWatchX = "BX", buffWatchY = "BY", buffCellIcon = "BI",
     buffCellIconPoint = "BP",
     blessingWARRIOR = "ZW", blessingPALADIN = "ZP", blessingPRIEST = "ZR", blessingSHAMAN = "ZC", blessingDRUID = "ZD",
     blessingROGUE = "ZU", blessingMAGE = "ZM", blessingWARLOCK = "ZK", blessingHUNTER = "ZH",

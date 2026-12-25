@@ -147,7 +147,8 @@ Schema.TABS = {
         { id = "blessings", keys = ns.Raid.BLESSING_KEYS,
             shown = function() return ns.RaidBuffWatch.PlayerClass() == "PALADIN" end },
         { id = "buffRules", keys = { "buffExpiring", "buffGroupMin", "buffKey", "buffSolo" } },
-        { id = "buffWindow", keys = { "buffWatchShow", "buffWatchOnlyMissing", "buffWatchX", "buffWatchY" } },
+        { id = "buffWindow", keys = { "buffWatchShow", "buffWatchOnlyMissing", "buffWatchFont",
+            "buffWatchFontSize", "buffWatchWidth", "buffWatchX", "buffWatchY" } },
         { id = "buffCell", keys = { "buffCellIcon", "buffCellIconPoint" } },
     } },
     -- The raid tools bar: where it is, which tools it holds; the note says
@@ -194,6 +195,7 @@ for _, p in ipairs(ns.Raid.OWN_PANELS) do
 end
 SHARED.toolsX, SHARED.toolsY = "x", "y"
 SHARED.buffWatchX, SHARED.buffWatchY = "x", "y"
+SHARED.buffWatchFont = "fontFace"
 -- The blessings: one word for their choices; each row is named by its
 -- class (Schema.Label).
 for _, key in ipairs(ns.Raid.BLESSING_KEYS) do SHARED[key] = "blessing" end

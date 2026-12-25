@@ -511,8 +511,8 @@ ns.On("PLAYER_REGEN_ENABLED", BuffWatch.Mark)
 
 -- The buff watch's settings: no panel of the raid frames follows them.
 BuffWatch.KEYS = { buffExpiring = true, buffGroupMin = true, buffKey = true, buffSolo = true, buffWatchShow = true,
-    buffWatchOnlyMissing = true, buffWatchX = true, buffWatchY = true, buffCellIcon = true,
-    buffCellIconPoint = true, [Data.BLESSINGS_KEY] = true }
+    buffWatchOnlyMissing = true, buffWatchFont = true, buffWatchFontSize = true, buffWatchWidth = true,
+    buffWatchX = true, buffWatchY = true, buffCellIcon = true, buffCellIconPoint = true, [Data.BLESSINGS_KEY] = true }
 for _, buff in ipairs(Data.BUFFS) do BuffWatch.KEYS[buff.key] = true end
 for _, key in ipairs(ns.Raid.BLESSING_KEYS) do BuffWatch.KEYS[key] = true end
 for key in pairs(BuffWatch.KEYS) do ns.RaidPanel.UNRELATED_KEYS[key] = true end

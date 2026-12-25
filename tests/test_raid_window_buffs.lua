@@ -33,6 +33,7 @@ H.check("cell icon point: icon on", enabled("buffCellIconPoint"), true)
 RC.Set("general", "buffWatchShow", false)
 H.check("only when missing: window off", enabled("buffWatchOnlyMissing"), false)
 H.check("position: window off", enabled("buffWatchY"), false)
+H.check("font size: window off", enabled("buffWatchFontSize"), false)
 RC.Set("general", "buffWatchShow", true)
 -- Learnt: the switch wakes up when the window shows the tab again.
 M.known[14752] = true

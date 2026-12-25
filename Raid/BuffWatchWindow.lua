@@ -27,11 +27,7 @@ local L, Style, Panel, Data = ns.L, ns.ClassicStyle, ns.RaidPanel, ns.RaidBuffDa
 local Watch, SmartBuff, Names = ns.RaidBuffWatch, ns.SmartBuff, ns.RaidBuffNames
 
 Window.NAME = "ForeverUnitFramesBuffWatch"
-Window.WIDTH, Window.PADDING, Window.HEADER_H, Window.LINE_GAP = 260, 6, 18, 4
-Window.ROW_H, Window.ICON, Window.GAP = 20, 18, 4
--- The name lines next to the icon: their height and size.
-Window.NAME_LINE_H, Window.NAME_SIZE = 14, 11
-Window.NAMES_INDENT = Window.ICON + Window.GAP
+Window.PADDING, Window.LINE_GAP, Window.GAP = 6, 4, 4
 -- Rows made at most (a paladin's six blessings).
 Window.MAX_ROWS = 6
 Window.POSITION_KEYS = { buffWatchX = "x", buffWatchY = "y" }
@@ -40,6 +36,26 @@ Window.rows = {}
 Panel.others[#Panel.others + 1] = Window
 
 local function general(key) return ns.RaidConfig.Get("general", key) end
+
+-- The measures that follow the settings: the width, and what grows with
+-- the names' size (title, header, icon, rows). Read anew by Window.Size
+-- and Window.Refresh, so the size told and the size drawn agree.
+local function readMeasures()
+    local size = general("buffWatchFontSize")
+    Window.WIDTH, Window.NAME_SIZE, Window.TITLE_SIZE = general("buffWatchWidth"), size, size + 1
+    Window.NAME_LINE_H, Window.HEADER_H, Window.ICON, Window.ROW_H = size + 3, size + 7, size + 7, size + 9
+    Window.NAMES_INDENT = Window.ICON + Window.GAP
+end
+
+-- The font chosen; nil: automatic.
+local function chosenFont()
+    local name = general("buffWatchFont")
+    return name ~= "" and name or nil
+end
+
+local function setNameFont(fs)
+    ns.Texts.SetFont(fs, ns.Media.Font(chosenFont() or "Friz Quadrata"), Window.NAME_SIZE, "NONE")
+end
 
 -- The title on a theme's banner (Classic 2.0's slate band,
 -- ThemeArt.Banner): gold, as on the quest log's.
@@ -96,14 +112,22 @@ function Window.BlockHeight(lineCount)
     return Window.ROW_H + math.max(0, lineCount - 1) * Window.NAME_LINE_H
 end
 
+-- A text in the names' font, with the shadow Texts.SetFont keeps.
+local function nameText(parent)
+    local fs = Style.Text(parent, Window.NAME_SIZE, "text")
+    ns.Texts.SetShadow(fs, true)
+    return fs
+end
+
 -- Measures a text in the names' font; made on first use, as the mover asks
 -- for the size before the window is built.
 local scratch
 local function measure(text)
     if not scratch then
-        scratch = Style.Text(UIParent, Window.NAME_SIZE, "text")
+        scratch = nameText(UIParent)
         scratch:Hide()
     end
+    setNameFont(scratch)
     scratch:SetText(text)
     return scratch:GetStringWidth()
 end
@@ -128,6 +152,7 @@ end
 
 -- Its size: the header, a block per watched buff.
 function Window.Size()
+    readMeasures()
     local entries = states()
     local h = Window.Top() + Window.PADDING
     for i = 1, math.min(#entries, Window.MAX_ROWS) do
@@ -214,18 +239,11 @@ local function row(i)
             Window.SwitchOff(self.state)
         end
     end)
-    -- Render places it (the blocks differ in height).
-    r:SetSize(Window.WIDTH - 2 * Window.PADDING, Window.BlockHeight(0))
     r.icon = r:CreateTexture(nil, "ARTWORK")
-    r.icon:SetSize(Window.ICON, Window.ICON)
-    r.icon:SetPoint("TOPLEFT", r, "TOPLEFT", 0, -(Window.ROW_H - Window.ICON) / 2)
     -- The members who need it, next to the icon.
     r.lines = {}
-    local top = (Window.ROW_H - Window.NAME_LINE_H) / 2
     for n = 1, Names.MAX_LINES do
-        local line = Style.Text(r, Window.NAME_SIZE, "text")
-        line:SetPoint("TOPLEFT", r, "TOPLEFT", Window.NAMES_INDENT, -(top + (n - 1) * Window.NAME_LINE_H))
-        line:SetPoint("RIGHT", r, "RIGHT", 0, 0)
+        local line = nameText(r)
         line:SetJustifyH("LEFT")
         line:SetWordWrap(false)
         r.lines[n] = line
@@ -233,6 +251,24 @@ local function row(i)
     tooltip(r)
     Window.rows[i] = r
     return r
+end
+
+-- Out of combat: a row's width, icon and lines at the current measures
+-- (render sets its place and height: the blocks differ).
+local function layoutRow(r)
+    r:SetWidth(Window.WIDTH - 2 * Window.PADDING)
+    r.icon:SetSize(Window.ICON, Window.ICON)
+    r.icon:SetPoint("TOPLEFT", r, "TOPLEFT", 0, -(Window.ROW_H - Window.ICON) / 2)
+    local top = (Window.ROW_H - Window.NAME_LINE_H) / 2
+    for n, line in ipairs(r.lines) do
+        setNameFont(line)
+        -- Both top corners: a RIGHT point would centre every line in the row,
+        -- one over the other.
+        local y = -(top + (n - 1) * Window.NAME_LINE_H)
+        line:SetHeight(Window.NAME_LINE_H)
+        line:SetPoint("TOPLEFT", r, "TOPLEFT", Window.NAMES_INDENT, y)
+        line:SetPoint("TOPRIGHT", r, "TOPRIGHT", 0, y)
+    end
 end
 
 local function paint(colorKey)
@@ -257,6 +293,7 @@ local function render()
             r.state = st
             SmartBuff.Set(r, st and not st.preview and Watch.Best(st) or nil)
             if st then
+                layoutRow(r)
                 local lines = linesOf(st)
                 r.icon:SetTexture(st.entry.single.icon)
                 for n = 1, Names.MAX_LINES do
@@ -306,11 +343,16 @@ local function placeHeader(id)
     Window.title:SetPoint("TOPLEFT", f, "TOPLEFT", Window.PADDING + inset, -Window.PADDING)
     Window.gear:ClearAllPoints()
     Window.gear:SetPoint("TOPRIGHT", f, "TOPRIGHT", -(Window.PADDING + inset), -Window.PADDING)
+    -- A large title in a narrow window is cut before the gear.
+    Window.title:SetPoint("TOPRIGHT", Window.gear, "TOPLEFT", -Window.GAP, 0)
+    local ruleY = -(Window.PADDING + Window.HEADER_H + Window.LINE_GAP / 2)
+    Window.rule:SetPoint("TOPLEFT", f, "TOPLEFT", Window.PADDING, ruleY)
+    Window.rule:SetPoint("TOPRIGHT", f, "TOPRIGHT", -Window.PADDING, ruleY)
     Window.rule:SetShown(not bannered())
 end
 
 -- The raid cells' theme (Raid/Cell.lua): its backdrop, banner and title
--- font; Classic the plain dark glass.
+-- font (unless one is chosen); Classic the plain dark glass.
 local function applyTheme()
     local id = ns.RaidCell.Theme()
     local spec = ns.Themes.Spec(id)
@@ -325,18 +367,18 @@ local function applyTheme()
     else
         bg:SetColorTexture(0, 0, 0, 0.6)
     end
-    local face = ns.Themes.CellLook(id, "fontFace")
-    if face then
-        ns.Texts.SetFont(Window.title, ns.Media.Font(face), 12 + (spec.fontSizeAdd or 0), "OUTLINE")
-    else
-        ns.Texts.SetFont(Window.title, ns.Media.Font("Friz Quadrata"), 12, "NONE")
-    end
+    local chosen, themed = chosenFont(), ns.Themes.CellLook(id, "fontFace")
+    -- The theme's extra size is for the theme's own font.
+    local size = Window.TITLE_SIZE + (themed and not chosen and spec.fontSizeAdd or 0)
+    ns.Texts.SetFont(Window.title, ns.Media.Font(chosen or themed or "Friz Quadrata"), size,
+        themed and "OUTLINE" or "NONE")
 end
 
 -- Out of combat: everything anew.
 function Window.Refresh()
     local f = Window.frame
     if not f or InCombatLockdown() then return end
+    readMeasures()
     -- Measured once: every block's names are a range check per member.
     local h = render()
     f:SetSize(Window.WIDTH, h)
@@ -384,11 +426,14 @@ end
 -- Built once, out of combat, after the raid profile is attached.
 function Window.Create()
     if Window.frame then return Window.frame end
+    readMeasures()
     local f = CreateFrame("Frame", Window.NAME, UIParent)
     Window.bg = f:CreateTexture(nil, "BACKGROUND")
     Window.bg:SetAllPoints(f)
-    Window.title = Style.Text(f, 12, "text")
+    Window.title = Style.Text(f, Window.TITLE_SIZE, "text")
     Window.title:SetPoint("TOPLEFT", f, "TOPLEFT", Window.PADDING, -Window.PADDING)
+    Window.title:SetJustifyH("LEFT")
+    Window.title:SetWordWrap(false)
     Window.title:SetText(L.RAID_BUFF_WATCH_TITLE)
     local gear = CreateFrame("Button", nil, f)
     gear:SetSize(14, 14)
@@ -407,12 +452,9 @@ function Window.Create()
     end)
     Window.gear = gear
     -- A rule between the header and the blocks.
-    local ruleY = -(Window.PADDING + Window.HEADER_H + Window.LINE_GAP / 2)
     Window.rule = f:CreateTexture(nil, "ARTWORK")
     Window.rule:SetColorTexture(1, 1, 1, 0.15)
     Window.rule:SetHeight(1)
-    Window.rule:SetPoint("TOPLEFT", f, "TOPLEFT", Window.PADDING, ruleY)
-    Window.rule:SetPoint("TOPRIGHT", f, "TOPRIGHT", -Window.PADDING, ruleY)
     Window.frame = f
     f:Hide()
     ns.Movers.Attach(f, Window.MoverSpec())
