@@ -2194,3 +2194,5 @@ L.NEWS_0_103_0_TEXT = "Texte > Eigener Text. Gib z. B. [level] [first] · [class
 L.NEWS_0_103_0_CAST = "Zauberleiste > Position der Zauberleiste > Im Rahmen. Lass Immer anzeigen aus, damit Leben und Ressource zwischen Zaubern den Platz zurückbekommen."
 L.NEWS_0_103_0_COMBO = "Spieler > Status > Combopunkte. Schalte die Reihe unabhängig vom Ziel ein. Unter Form kannst du Segmente über volle Breite wählen."
 L.NEWS_0_103_0_MANA = "Spieler > Leisten > Druidenmana. Aktiviere Mana neben Ressource und stelle die Breite für Mana neben Wut oder Energie ein."
+L.NEWS_0_104_0_LOOK = "Smart-Buffs-Fenster: Schriftart, Schriftgröße und Breite sind einstellbar. Öffne /fuf raid, dann Allgemein > Buffs > Buff-Übersicht. Ohne Änderung bleibt das Aussehen gleich."
+L.NEWS_0_104_0_LINES = "Smart-Buffs-Fenster: Namen auf zwei Zeilen liegen nicht mehr übereinander."

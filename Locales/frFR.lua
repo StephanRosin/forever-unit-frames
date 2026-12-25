@@ -2194,3 +2194,5 @@ L.NEWS_0_103_0_TEXT = "Textes > Texte personnalisé. Saisissez par exemple [leve
 L.NEWS_0_103_0_CAST = "Incantation > Dans le cadre. Désactivez l’affichage permanent pour rendre leur place aux barres de vie et de ressource entre les sorts."
 L.NEWS_0_103_0_COMBO = "Joueur > État > Points de combo. Activez la rangée indépendamment de la cible et essayez les segments pleine largeur."
 L.NEWS_0_103_0_MANA = "Joueur > Barres > Mana du druide. Activez Mana à côté de la ressource et réglez sa largeur."
+L.NEWS_0_104_0_LOOK = "Fenêtre Smart Buffs : choisissez la police, sa taille et la largeur dans /fuf raid. Sans réglage, l'aspect reste le même."
+L.NEWS_0_104_0_LINES = "Fenêtre Smart Buffs : les noms sur deux lignes ne se chevauchent plus."

@@ -2195,3 +2195,5 @@ L.NEWS_0_103_0_TEXT = "Textos > Texto personalizado. Escribe, por ejemplo, [leve
 L.NEWS_0_103_0_CAST = "Barra de lanzamiento > Dentro del marco. Desactiva la visualización permanente para devolver el espacio a la salud y al recurso entre hechizos."
 L.NEWS_0_103_0_COMBO = "Jugador > Estado > Puntos de combo. Activa la fila independientemente del objetivo y prueba los segmentos a todo lo ancho."
 L.NEWS_0_103_0_MANA = "Jugador > Barras > Maná de druida. Activa Maná junto al recurso y ajusta el ancho del maná."
+L.NEWS_0_104_0_LOOK = "Ventana Smart Buffs: elige la fuente, su tamaño y el ancho en /fuf raid. Sin cambios, se ve como antes."
+L.NEWS_0_104_0_LINES = "Ventana Smart Buffs: los nombres en dos líneas ya no se superponen."
