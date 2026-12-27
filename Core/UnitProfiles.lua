@@ -142,13 +142,13 @@ end
 -- The current settings under a new name; this character moves onto it and
 -- the old profile keeps what it last saved. Written at once: Storage.Save
 -- skips a text equal to the last one.
-function UnitProfiles.SaveAs(name)
+function UnitProfiles.SaveAs(name, freshThemes)
     if ns.Storage.IsWaiting() then return nil, "WAITING" end
     name = trimmed(name)
     local why = refuse(name)
     if why then return nil, why end
     db.profiles[name] = copy(ns.Config.Profile())
-    db.themeSets[name] = copy(db.themeSets[active])
+    db.themeSets[name] = freshThemes and {} or copy(db.themeSets[active])
     setActive(name)
     return changed()
 end

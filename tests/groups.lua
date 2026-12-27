@@ -23,7 +23,7 @@ local topics = {
     panels = "raid_panel raid_own raid_layout raid_header raid_main raid_my raid_size raid_position raid_mover raid_class_order "
         .. "raid_sort raid_refresh raid_pets raid_battleground raid_party raid_testmode",
     click = "click party_click unit_click raid_click raid_window_click raid_spell_names key_button macro_migration",
-    profiles = "raid_profiles raid_template raid_templates raid_import raid_wizard raid_setting raid_typed raid_party_profile "
+    profiles = "community raid_profiles raid_template raid_templates raid_import raid_wizard raid_setting raid_typed raid_party_profile "
         .. "unit_profiles window_profiles raid_window_profiles raid_window_templates preset storage codec",
     raidui = "raid_window raid_menu raid_tools raid_minimap raid_schema raid_wizard raid_switch",
 }

@@ -21,6 +21,8 @@ local builtin = {
         ["Blizzard"] = "Interface\\TargetingFrame\\UI-StatusBar",
         ["Raid"] = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill",
         ["FUF Gloss"] = ADDON .. "GlossBar.tga",
+        ["FUF Silk"] = ADDON .. "SilkBar.tga",
+        ["FUF Ridge"] = ADDON .. "RidgeBar.tga",
     },
 }
 -- The themes' fonts (Latin letters only) and bar textures come with the
@@ -49,18 +51,30 @@ end
 local fallback = { font = "Friz Quadrata", statusbar = "Flat" }
 -- Another addon's texture that shared setups use, and ours that comes
 -- closest: shown while that addon is not there. The setting keeps its name.
-local STAND_IN = { ["MM: Glass"] = "FUF Gloss" }
+local STAND_IN = { ["MM: Glass"] = "FUF Gloss", Minimalist = "FUF Silk", BantoBar = "FUF Ridge",
+    ["Blizzard Raid Bar"] = "Raid" }
 
 local function lsm()
     return LibStub and LibStub("LibSharedMedia-3.0", true)
 end
 
-local function fetch(kind, name)
+local function original(kind, name)
     local path = builtin[kind][name] or themed(kind, name)
     if path then return path end
     local lib = lsm()
     if lib and name and lib:IsValid(kind, name) then return lib:Fetch(kind, name) end
-    return builtin[kind][STAND_IN[name] or fallback[kind]] or builtin[kind][fallback[kind]]
+end
+
+local function replacement(kind, name)
+    return kind == "statusbar" and STAND_IN[name] or fallback[kind]
+end
+
+function Media.Replacement(kind, name)
+    if not original(kind, name) then return replacement(kind, name) end
+end
+
+local function fetch(kind, name)
+    return original(kind, name) or builtin[kind][replacement(kind, name)]
 end
 
 function Media.Font(name) return fetch("font", name) end

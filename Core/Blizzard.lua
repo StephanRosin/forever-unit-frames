@@ -105,6 +105,8 @@ end
 -- again is harmless, so newly enabled frames are covered at once; getting
 -- a Blizzard frame back needs a /reload.
 function Blizzard.HideDefaults()
+    -- Hiding Blizzard's frames is irreversible until reload.
+    if ns.Community and ns.Community.Active() then return end
     ns.AfterCombat("hideBlizzard", function()
         if enabled("player") then
             Blizzard.Conceal(_G.PlayerFrame)
@@ -137,7 +139,7 @@ end)
 -- Blizzard's party code acquires member frames and creates the compact
 -- party frame when the roster changes; those are hidden as they come.
 ns.On("GROUP_ROSTER_UPDATE", function()
-    if ns.Config.Profile() and enabled("party") then
+    if ns.Config.Profile() and not (ns.Community and ns.Community.Active()) and enabled("party") then
         ns.AfterCombat("hideBlizzardParty", concealParty)
     end
 end)
@@ -175,6 +177,7 @@ local function concealRaid()
 end
 
 function Blizzard.HideRaid()
+    if ns.Community and ns.Community.Active() then return end
     if raidHidden() then ns.AfterCombat("hideBlizzardRaid", concealRaid) end
 end
 

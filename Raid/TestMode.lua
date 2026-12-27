@@ -150,7 +150,7 @@ end
 -- A special panel's pretend members, in its order; the pets: one per
 -- hunter and warlock, in raid order, alive and well, coloured as their
 -- owner; no role.
-function Test.PanelMembers(id, size)
+function Test.PanelMembers(id, size, byRole)
     local all, list = Test.Members(size), {}
     if id == "pets" then
         for _, m in ipairs(all) do
@@ -169,7 +169,8 @@ function Test.PanelMembers(id, size)
         if all[i] then list[#list + 1], taken[i] = all[i], true end
     end
     -- Main tanks by group role as well (mainTanksRole): every tank.
-    if id == "mainTanks" and ns.RaidConfig.Get(ns.Raid.Scope(size), "mainTanksRole") then
+    if byRole == nil then byRole = ns.RaidConfig.Get(ns.Raid.Scope(size), "mainTanksRole") end
+    if id == "mainTanks" and byRole then
         for i, m in ipairs(all) do
             if m.assignedRole == "TANK" and not taken[i] then list[#list + 1] = m end
         end

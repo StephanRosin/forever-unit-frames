@@ -147,6 +147,10 @@ Raid\Wizard.lua
 Raid\Tools.lua
 Raid\BuffWatchNames.lua
 Raid\BuffWatchWindow.lua
+Community\Catalog.lua
+Community\Entries.lua
+Community\Layout.lua
+Community\Trial.lua
 Core\News.lua
 Options\News.lua
 Core\Debug.lua

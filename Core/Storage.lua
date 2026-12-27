@@ -106,6 +106,8 @@ local tryMigrate  -- defined with the wait below
 -- backup that has turned up before the first save still wins over the
 -- defaults (and over changes made on top of them).
 function Storage.Save()
+    -- Also blocks a timer queued before a community trial, and logout.
+    if ns.Community and ns.Community.Active() then return end
     if waiting then saveHeld = true; return end
     if lateMigration and tryMigrate() then return end
     local profile = ns.Config.Profile()
@@ -161,7 +163,8 @@ end
 local WAIT_SECONDS = 15
 
 function Storage.IsWaiting()
-    return waiting
+    -- Profile and theme switches would otherwise write the trial back.
+    return waiting or (ns.Community ~= nil and ns.Community.Active())
 end
 
 local function endWait(newSource)

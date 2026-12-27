@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the glossy bar texture the addon ships (Media/GlossBar.tga),
+"""Writes the three bar textures the addon ships (Media/*Bar.tga),
 our own drawing. No dependencies beyond the standard library.
 
 256 x 32, uncompressed 32-bit TGA, opaque greys (the bar's colour
@@ -30,16 +30,29 @@ def grey(v):
     return value * (1 - 0.22 * smooth(0.94, 1.0, v))
 
 
-def main():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Media", "GlossBar.tga")
+def silk(v):
+    """Almost flat, lit from above."""
+    return 1 - 0.14 * smooth(0.0, 1.0, v)
+
+
+def ridge(v):
+    """Two curved faces with a narrow highlight near the top."""
+    top = 0.70 + 0.30 * smooth(0, 0.14, v)
+    return top - 0.38 * smooth(0.14, 0.85, v) + 0.16 * smooth(0.85, 1, v)
+
+
+def write(name, brightness):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Media", name + "Bar.tga")
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, WIDTH, HEIGHT, 32, 8)
     rows = []
     for y in range(HEIGHT - 1, -1, -1):  # bottom row first
-        c = round(grey((y + 0.5) / HEIGHT) * 255)
+        c = round(brightness((y + 0.5) / HEIGHT) * 255)
         rows.append(bytes((c, c, c, 255)) * WIDTH)
     with open(path, "wb") as fh:
         fh.write(header + b"".join(rows))
 
 
 if __name__ == "__main__":
-    main()
+    write("Gloss", grey)
+    write("Silk", silk)
+    write("Ridge", ridge)

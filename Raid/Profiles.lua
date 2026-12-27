@@ -147,6 +147,7 @@ function Profiles.ApplyTheme(source, atLogin)
 end
 
 local function syncTheme(atLogin)
+    if ns.Community and ns.Community.Active() then return end
     if not themeSets or not ns.Config.Profile() then return end
     local id = LibForeverThemes.SetKey(ns.RaidCell.Theme())
     local previous = themeSets.active

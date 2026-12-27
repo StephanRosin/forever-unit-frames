@@ -318,11 +318,11 @@ function Templates.Find(id)
 end
 
 -- Every per-size setting of a size as it shows.
-local function sizeValues(size)
+local function sizeValues(size, profile)
     local scope, values = Raid.Scope(size), {}
     for _, def in ipairs(RaidSettings.All()) do
         if def.scope ~= "general" then
-            local v = RaidConfig.Get(scope, def.key)
+            local v = RaidConfig.ValueIn(profile or RaidConfig.Profile(), scope, def.key)
             if type(v) == "table" then v = { v[1], v[2], v[3], v[4] } end
             values[def.key] = v
         end
@@ -339,15 +339,35 @@ end
 -- Saves a size's settings (size: 5, 10, 20 or 40), or every size's ("ALL"),
 -- under a name (the same name, any case, replaces that template). nil
 -- and why: EMPTY, TOO_LONG, FULL.
+local function allSizes(name, profile)
+    local sizes = {}
+    for _, s in ipairs(Raid.SIZES) do sizes[Raid.Scope(s)] = sizeValues(s, profile) end
+    return withId({ name = name, sizes = sizes })
+end
+
+-- Reserve both slots before touching the list. The two snapshots include
+-- per-size settings only, just like SaveOwn("...", "ALL").
+function Templates.SavePair(name, backup, original)
+    if #own + 2 > Templates.OWN_MAX then return nil, "FULL" end
+    for _, title in ipairs({ name, backup }) do
+        if trimmed(title) == "" then return nil, "EMPTY" end
+        if letters(title) > Templates.OWN_NAME_LETTERS then return nil, "TOO_LONG" end
+        if ownIndex(title) then return nil, "TAKEN" end
+    end
+    if nameKey(name) == nameKey(backup) then return nil, "TAKEN" end
+    local old, new = allSizes(backup, original), allSizes(name)
+    own[#own + 1], own[#own + 2] = old, new
+    ns.Fire("RAID_TEMPLATES_CHANGED")
+    return true
+end
+
 function Templates.SaveOwn(name, size)
     name = trimmed(name) or ""
     if name == "" then return nil, "EMPTY" end
     if letters(name) > Templates.OWN_NAME_LETTERS then return nil, "TOO_LONG" end
     local t
     if size == "ALL" then
-        local sizes = {}
-        for _, s in ipairs(Raid.SIZES) do sizes[Raid.Scope(s)] = sizeValues(s) end
-        t = withId({ name = name, sizes = sizes })
+        t = allSizes(name)
     else
         t = withId({ name = name, values = sizeValues(size) })
     end
