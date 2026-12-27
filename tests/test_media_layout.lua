@@ -3,6 +3,19 @@ local ns = H.LoadAddon()
 H.check("known font", ns.Media.Font("Arial Narrow"), "Fonts\\ARIALN.TTF")
 H.check("unknown font falls back", ns.Media.Font("Nope"), "Fonts\\FRIZQT__.TTF")
 H.check("bar texture", ns.Media.StatusBar("Flat"), "Interface\\Buttons\\WHITE8X8")
+local gloss = "Interface\\AddOns\\ForeverUnitFrames\\Media\\GlossBar.tga"
+H.check("own gloss bar", ns.Media.StatusBar("FUF Gloss"), gloss)
+H.check("stand-in for another addon's bar", ns.Media.StatusBar("MM: Glass"), gloss)
+H.check("a stand-in is for its kind only", ns.Media.Font("MM: Glass"), "Fonts\\FRIZQT__.TTF")
+H.check("unknown bar falls back", ns.Media.StatusBar("Nope"), "Interface\\Buttons\\WHITE8X8")
+H.check("nil bar falls back", ns.Media.StatusBar(nil), "Interface\\Buttons\\WHITE8X8")
+do
+    local old = LibStub
+    local lib = { IsValid = function(_, _, name) return name == "MM: Glass" end, Fetch = function() return "theirs" end }
+    LibStub = function() return lib end
+    H.check("the other addon's own bar wins", ns.Media.StatusBar("MM: Glass"), "theirs")
+    LibStub = old
+end
 H.check("font list sorted", ns.Media.List("font")[1], "Alegreya")
 
 local L = ns.Layout
