@@ -63,6 +63,7 @@ H.check("secret id: no swipe", debuff.cooldown._cooldown, nil)
 AuraButton.Show(debuff, "target", aura, "HARMFUL|PLAYER")
 debuff:GetScript("OnEnter")(debuff)
 H.check("tooltip owner", GameTooltip._owner, debuff)
+H.check("debuff tooltip stays below right", GameTooltip._anchor, "ANCHOR_BOTTOMRIGHT")
 H.check("debuff tooltip", M.tooltipAura.method, "SetUnitDebuffByAuraInstanceID")
 H.check("tooltip unit", M.tooltipAura.unit, "target")
 H.check("tooltip id", M.tooltipAura.id, 21)
@@ -73,6 +74,8 @@ H.check("tooltip hidden", GameTooltip:IsShown(), false)
 
 buff:GetScript("OnEnter")(buff)
 H.check("buff tooltip", M.tooltipAura.method, "SetUnitBuffByAuraInstanceID")
+H.check("buff tooltip above the icon", GameTooltip._anchor, "ANCHOR_TOP")
+H.check("buff tooltip gap", GameTooltip._offsetY, 6)
 buff:GetScript("OnLeave")(buff)
 
 -- Refused in combat: no tooltip, no error.
