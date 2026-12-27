@@ -6,7 +6,7 @@ ns.Gallery = Gallery
 
 local DISCUSSIONS = "https://github.com/StephanRosin/forever-unit-frames/discussions/"
 local URL = DISCUSSIONS .. "new?category=show-and-tell"
-local ROW, PER_PAGE, INSET = 120, 3, 10
+local PER_PAGE, INSET = 3, 10
 local trialBar, announcement, returnTab
 
 local function text(parent, x, y, width, font, color)
@@ -139,38 +139,42 @@ end
 
 local function createCard(page, i)
     local row = CreateFrame("Frame", nil, page)
-    row:SetPoint("TOPLEFT", page, "TOPLEFT", INSET, -38 - (i - 1) * ROW)
-    row:SetSize(page.width - 2 * INSET, ROW - 6)
+    row:SetPoint("TOPLEFT", page, "TOPLEFT", INSET, -38 - (i - 1) * page.rowHeight)
+    row:SetSize(page.width - 2 * INSET, page.rowHeight - 6)
     S.Fill(row, "panel")
     S.Border(row)
     local canvas = CreateFrame("Frame", nil, row)
     canvas:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 6, 6)
     S.Fill(canvas, "bg")
     row.canvas = canvas
-    row.title = text(row, 186, 9, 250, 15, "accent")
-    row.by = text(row, 186, 29, 250, 12, "muted")
-    row.description = text(row, 186, 48, 250, 12, "text")
-    row.note = text(row, 186, 86, 390, 11, "accent")
+    local inset = math.floor((page.rowHeight - 120) / 3)
+    row.title = text(row, 0, inset + 9, 250, 15, "accent")
+    row.by = text(row, 0, inset + 29, 250, 12, "muted")
+    row.description = text(row, 0, inset + 48, 250, 12, "text")
+    row.note = text(row, 0, inset + 86, 390, 11, "accent")
     local x = row:GetWidth() - 146
-    row.try = button(row, L.COMMUNITY_TRY, 136, x, 15, function() try(row, page.size) end)
-    row.source = button(row, "", 136, x, 48, function() source(page, row.entry) end)
+    row.try = button(row, L.COMMUNITY_TRY, 136, x, inset + 15, function() try(row, page.size) end)
+    row.source = button(row, "", 136, x, inset + 48, function() source(page, row.entry) end)
     return row
 end
 
-local function showCard(card, entry, size, large)
+local function showCard(page, card, entry, large)
     card.entry = entry
     card:SetShown(entry ~= nil)
     if not entry then return end
-    card:SetHeight(large and ROW * PER_PAGE - 6 or ROW - 6)
-    card.canvas:SetSize(large and card:GetWidth() - 12 or 172, large and 232 or 102)
-    local x = large and 12 or 186
+    local height = page.rowHeight * (large and PER_PAGE or 1) - 6
+    local previewWidth = large and card:GetWidth() - 12 or 172 + math.floor((page.width - 608) * 2 / 3)
+    local header = large and 110 + math.floor((page.rowHeight - 120) / 3) or 0
+    card:SetHeight(height)
+    card.canvas:SetSize(previewWidth, height - header - 12)
+    local x = large and 12 or previewWidth + 14
     for _, fs in ipairs({ card.title, card.by, card.description, card.note }) do
         local _, _, _, _, y = fs:GetPoint(1)
         fs:ClearAllPoints()
         fs:SetPoint("TOPLEFT", card, "TOPLEFT", x, y)
         fs:SetWidth(card:GetWidth() - x - (fs == card.note and 10 or 152))
     end
-    local view = G.View(entry, size)
+    local view = G.View(entry, page.size)
     card.title:SetText(entry.name)
     card.source.text:SetText("GitHub  #" .. entry.discussion)
     local names = LOCALIZED_CLASS_NAMES_MALE or {}
@@ -222,9 +226,10 @@ local function sharingPane(page)
     text(page, 16, 12, page.width - 32, 13, "text"):SetText(L.COMMUNITY_COPY)
     page.link = copyField(page, "GitHub  /  Show and tell", 62, 38)
     page.link:SetText(URL)
-    page.unit = copyField(page, L.COMMUNITY_UNITS, 144, 74)
-    page.raid = copyField(page, L.COMMUNITY_RAIDS .. "  /  5 · 10 · 20 · 40", 262, 74)
-    text(page, 16, 384, page.width - 32, 13, "muted"):SetText(L.COMMUNITY_SCREENSHOT)
+    local extra = math.floor((page.height - 452) / 2)
+    page.unit = copyField(page, L.COMMUNITY_UNITS, 144, 74 + extra)
+    page.raid = copyField(page, L.COMMUNITY_RAIDS .. "  /  5 · 10 · 20 · 40", 262 + extra, 74 + extra)
+    text(page, 16, 384 + 2 * extra, page.width - 32, 13, "muted"):SetText(L.COMMUNITY_SCREENSHOT)
     page.onShow = function()
         page.unit:SetText(G.ShareCode(false))
         page.raid:SetText(G.ShareCode(true))
@@ -236,7 +241,7 @@ local function refresh(page)
     local last = math.max(1, math.ceil(#entries / PER_PAGE))
     page.index = math.max(1, math.min(page.index, last))
     for i, row in ipairs(page.cards) do
-        showCard(row, entries[(page.index - 1) * PER_PAGE + i], page.size, page.isRaid and #entries == 1)
+        showCard(page, row, entries[(page.index - 1) * PER_PAGE + i], page.isRaid and #entries == 1)
     end
     page.empty:SetShown(#entries == 0)
     page.classes:Refresh()
@@ -263,11 +268,12 @@ local function browsingPane(page, raid)
     page.next = button(page, ">", 38, page.width - 48, 7, function() page.index = page.index + 1; refresh(page) end)
     page.counter = text(page, page.width - 100, 12, 52, 12, "text")
     page.counter:SetJustifyH("CENTER")
+    page.rowHeight = math.floor((page.height - 92) / PER_PAGE)
     page.cards = {}
     for i = 1, PER_PAGE do page.cards[i] = createCard(page, i) end
-    page.notice = text(page, INSET, 400, page.width - 2 * INSET, 12, "muted")
+    page.notice = text(page, INSET, page.height - 52, page.width - 2 * INSET, 12, "muted")
     page.link = W.TextArea(page, { width = page.width - 2 * INSET, height = 30, readOnly = true })
-    page.link:SetPoint("TOPLEFT", page, "TOPLEFT", INSET, -417)
+    page.link:SetPoint("TOPLEFT", page, "TOPLEFT", INSET, 35 - page.height)
     page.empty = text(page, INSET, 138, page.width - 2 * INSET, 15, "text")
     page.empty:SetText(L.COMMUNITY_EMPTY)
     page.empty:SetJustifyH("CENTER")
@@ -320,8 +326,8 @@ function Gallery.Open(isRaid)
     ns.Options.Open("community", isRaid and "communityRaid" or "communityUnits")
 end
 
-function Gallery.Build(page, id, width)
-    page.width, page.height, page.rows = width, 452, {}
+function Gallery.Build(page, id, width, height)
+    page.width, page.height, page.rows = width, height - 2, {}
     if id == "communityShare" then sharingPane(page)
     else browsingPane(page, id == "communityRaid") end
     if not ForeverUnitFramesDB then return end

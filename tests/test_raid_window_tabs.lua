@@ -1,10 +1,11 @@
--- The raid window's tabs (Raid/Options/Window.lua): the window stays at
+-- The raid window's tabs (Raid/Options/Window.lua): the compact window stays at
 -- most 900 wide (a 960-wide screen keeps a margin); the tabs of the part
 -- picked in the top bar (General's or a size's, decision 71) take one row
 -- when they fit, else two, each row fitting, the page below them, in
 -- every language. Few tabs: one row.
 local M = H.M
 local ns = H.LoadAddon()
+UIParent:SetSize(960, 720)
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 local RO = ns.RaidOptions

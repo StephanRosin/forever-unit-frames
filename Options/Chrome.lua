@@ -20,6 +20,25 @@ local SUB_GAP, SUB_RAISE = 8, 1
 local CLOSE_SIZE = 22
 local CONFIRM_W, CONFIRM_SECONDS = 160, 3
 
+-- UIParent is already in scaled UI units. Keep the native font and
+-- control heights. Only rebuild at a breakpoint, not on every pixel.
+function Chrome.MenuSize(raid)
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    local width = raid and 900 or 820
+    if w >= 1550 then width = raid and 1160 or 1120
+    elseif w >= 1200 then width = raid and 1020 or 980 end
+    local height = h >= 920 and 800 or h >= 740 and 666 or 590
+    return width, height
+end
+
+function Chrome.WatchMenuSize(menu, raid)
+    ns.Listen("PIXEL_GRID_CHANGED", function()
+        if not menu.frame then return end
+        local w, h = Chrome.MenuSize(raid)
+        if menu.frame:GetWidth() ~= w or menu.frame:GetHeight() ~= h then menu.Rebuild() end
+    end)
+end
+
 -- A texture of one of Style.COLORS (thin lines, accent bars).
 function Chrome.Line(parent, colorKey)
     local t = parent:CreateTexture(nil, "BORDER")

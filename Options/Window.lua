@@ -10,14 +10,15 @@ local Style, Widgets, Schema, Config, Chrome, L = ns.Style, ns.Widgets, ns.Schem
 
 local WINDOW_NAME = "ForeverUnitFramesOptions"
 -- The gold frame (Chrome.FRAME_IN each side) around the same room as before.
-local WIDTH, HEIGHT = 820, 590
+local BASE_WIDTH = 820
+local width, height = BASE_WIDTH, 590
 local FRAME_IN = Chrome.FRAME_IN
 local NAV_W, TAB_H = 170, 36
 local NAV_ROW_H, NAV_TOP, NAV_ICON, NAV_BAR_W = 26, 10, 18, 3
 local TAB_PADDING, TAB_MIN_W, TAB_PLATE_H, TAB_GAP, TAB_ARROW_H = 22, 60, 26, 3, 12
 local NOTICE_H = 26
 local SCROLLBAR_W, WHEEL_STEP = 12, 40
-local CONTENT_W = WIDTH - 2 * FRAME_IN - NAV_W - SCROLLBAR_W
+local contentWidth = width - 2 * FRAME_IN - NAV_W - SCROLLBAR_W
 -- Rows of the Divider art (texture pixels): tips, a plain line piece, the gem.
 local DIVIDER_TOP, DIVIDER_LINE, DIVIDER_GEM, DIVIDER_BOTTOM = { 0, 16 }, { 30, 60 }, { 90, 125 }, { 199, 215 }
 local ORNAMENT_ALPHA, ORNAMENT_W = 0.55, 130
@@ -29,7 +30,7 @@ local NAV_ICONS = { community = "IconLayout", general = "IconGeneral", profiles 
 local PAGE_TOP, PAGE_BOTTOM, SECTION_GAP, INSET = 4, 16, 8, 16
 local TEXT_AREA_H, MESSAGE_H, NOTE_H = 70, 20, 34
 -- A tab note's room for text (tests: two lines must hold it).
-Options.NOTE_W = CONTENT_W - 2 * INSET
+Options.NOTE_W = contentWidth - 2 * INSET
 local BUTTON_H, BUTTON_W, WIDE_BUTTON_W, FOOTER_GAP, FOOTER_INSET = 24, 120, 160, 8, 12
 local HIGHLIGHT_HOLD, HIGHLIGHT_STEPS, HIGHLIGHT_STEP_SECONDS, HIGHLIGHT_W = 0.9, 6, 0.1, 2
 local DEFAULT_POSITION = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 60, y = -120 }
@@ -66,7 +67,9 @@ end
 local function restorePosition()
     local pos = savedPosition()
     frame:ClearAllPoints()
-    frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x, pos.y)
+    local y = pos.y
+    if pos == DEFAULT_POSITION then y = math.max(y, math.floor((height - UIParent:GetHeight()) / 2)) end
+    frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x, y)
 end
 
 -- Only in SavedVariables: the window position is not part of a profile.
@@ -575,7 +578,7 @@ local function newBlock(page)
 end
 
 local function textArea(block, readOnly, y)
-    local area = Widgets.TextArea(block, { width = CONTENT_W - 2 * INSET, height = TEXT_AREA_H, readOnly = readOnly })
+    local area = Widgets.TextArea(block, { width = contentWidth - 2 * INSET, height = TEXT_AREA_H, readOnly = readOnly })
     area:SetPoint("TOPLEFT", block, "TOPLEFT", INSET, -y)
     return area
 end
@@ -1019,10 +1022,11 @@ local function pageFor(scope, tab)
     if pages[id] then return pages[id] end
     local page = CreateFrame("Frame", nil, frame.scrollChild)
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
-    page:SetWidth(CONTENT_W)
+    page:SetWidth(contentWidth)
     page.icon = NAV_ICONS[scope] or "IconGeneral"
     if tab.custom == "community" then
-        ns.Gallery.Build(page, tab.id, CONTENT_W)
+        local bodyHeight = height - 2 * FRAME_IN - Chrome.TITLE_H - Chrome.FOOTER_H - TAB_H
+        ns.Gallery.Build(page, tab.id, contentWidth, bodyHeight)
     elseif tab.custom == "profiles" then
         buildProfilePage(page)
     elseif tab.custom == "clickCast" then
@@ -1037,6 +1041,7 @@ local function pageFor(scope, tab)
         ns.RaidClickCastPage.Build(page, tab, layout, "unit")
         page.clickCast = true
     else
+        page.extraWidth = width - BASE_WIDTH
         buildSettingsPage(page, scope, tab)
     end
     page:SetHeight(page.height)
@@ -1154,7 +1159,7 @@ local function createScroll(body)
     scroll:SetScript("OnMouseWheel", onWheel)
     scroll:SetScript("OnScrollRangeChanged", updateScrollbar)
     local child = CreateFrame("Frame", nil, scroll)
-    child:SetSize(CONTENT_W, 1)
+    child:SetSize(contentWidth, 1)
     scroll:SetScrollChild(child)
     createTrack(body, scroll)
     local thumb = createThumb(body)
@@ -1631,9 +1636,12 @@ function Options.Reveal(entry)
 end
 
 local function createWindow()
+    width, height = Chrome.MenuSize(false)
+    contentWidth = width - 2 * FRAME_IN - NAV_W - SCROLLBAR_W
+    Options.NOTE_W = contentWidth - 2 * INSET
     frame = CreateFrame("Frame", WINDOW_NAME, UIParent)
     Options.frame = frame
-    frame:SetSize(WIDTH, HEIGHT)
+    frame:SetSize(width, height)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetMovable(true)
@@ -1793,6 +1801,7 @@ function Options.Rebuild()
 end
 
 ns.Listen("LANGUAGE_CHANGED", function() Options.Rebuild() end)
+Chrome.WatchMenuSize(Options, false)
 
 ns.Listen("TEST_MODE", function()
     if frame then refreshFooter() end

@@ -6,6 +6,7 @@
 -- raid window on the raid panel (tests/test_movers_groups.lua).
 local M = H.M
 local ns = H.LoadAddon()
+UIParent:SetSize(960, 720)
 M.units.player = { name = "Me", class = "MAGE", health = 1, healthMax = 1 }
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
@@ -36,7 +37,7 @@ H.check("both windows' left group from the shared builder", table.concat(built, 
 local footer = O.unlockButton:GetParent()
 local raidFooter = RO.unlockButton:GetParent()
 H.check("raid window: footer", raidFooter, RO.frame.footer)
--- The raid window is wider (its tabs wrap into two rows rather than
+-- At the compact size the raid window is wider (its tabs wrap rather than
 -- widen it further: at most 900, test_raid_window_tabs.lua).
 H.check("unit window's width", O.frame:GetWidth(), 820)
 H.check("raid window's width", RO.frame:GetWidth(), 900)

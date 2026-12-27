@@ -64,21 +64,28 @@ end
 
 -- One line, left aligned, never running under the control. A clipped text
 -- is a bug in the string: keep labels and hints short enough to fit.
-local function fitLeftColumn(fontString, alwaysFull)
+local function fitLeftColumn(fontString, limit, alwaysFull)
     fontString:SetWordWrap(false)
     fontString:SetJustifyH("LEFT")
     -- Width 0 is the natural width: a label whose text changes is measured
     -- afresh instead of keeping an earlier limit. A label keeps its
     -- natural width (the inherit marker follows it).
     fontString:SetWidth(0)
-    if alwaysFull or fontString:GetStringWidth() > LABEL_MAX_W then
-        fontString:SetWidth(LABEL_MAX_W)
+    if alwaysFull or fontString:GetStringWidth() > limit then
+        fontString:SetWidth(limit)
     end
 end
 Widgets.LABEL_MAX_W = LABEL_MAX_W
 
 local function newRow(parent, opts)
     local row = CreateFrame("Frame", nil, parent)
+    -- Standard settings pages share the added space between descriptions
+    -- and controls. Compound editors retain their own column layout.
+    local extra = parent.extraWidth or 0
+    local labelExtra = math.floor(extra / 2)
+    row.controlX = Widgets.CONTROL_X + labelExtra
+    row.controlWidth = Widgets.CONTROL_W + extra - labelExtra
+    local labelWidth = LABEL_MAX_W + labelExtra
     row:SetHeight(Widgets.ROW_H)
     row.hover = Style.Slice(row, "RowHover")
     row.hover:SetAlpha(ROW_HOVER_ALPHA)
@@ -89,7 +96,7 @@ local function newRow(parent, opts)
     row.label = Style.Text(row, 12, "text")
     row.label:SetPoint("LEFT", row, "LEFT", LABEL_X, opts.hint and 5 or 0)
     row.label:SetText(opts.label or "")
-    fitLeftColumn(row.label)
+    fitLeftColumn(row.label, labelWidth)
     -- opts.hint: a string, or a function for a hint that follows the
     -- settings (read again on every refresh).
     local function hintValue()
@@ -100,7 +107,7 @@ local function newRow(parent, opts)
         row.hintText = Style.Text(row, 10, "muted")
         row.hintText:SetPoint("TOPLEFT", row.label, "BOTTOMLEFT", 0, -1)
         row.hintText:SetText(hintValue())
-        fitLeftColumn(row.hintText, true)
+        fitLeftColumn(row.hintText, labelWidth, true)
     end
     if opts.inherit then
         row.inherited = Style.Text(row, 10, "muted")
@@ -117,7 +124,7 @@ local function newRow(parent, opts)
     end
     function row:SetLabel(text)
         row.label:SetText(text)
-        fitLeftColumn(row.label)
+        fitLeftColumn(row.label, labelWidth)
     end
     function row:RefreshInherit()
         if type(opts.hint) == "function" then row.hintText:SetText(hintValue()) end
@@ -148,8 +155,8 @@ local function round(v, step) return math.floor(v / step + 0.5) * step end
 local function newSliderControl(row, opts, step)
     local s = CreateFrame("Slider", nil, row)
     s:SetOrientation("HORIZONTAL")
-    s:SetSize(Widgets.CONTROL_W - 70, SLIDER_H)
-    s:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    s:SetSize(row.controlWidth - 70, SLIDER_H)
+    s:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     s:SetMinMaxValues(opts.min, opts.max)
     s:SetValueStep(step)
     s:SetObeyStepOnDrag(true)
@@ -309,7 +316,7 @@ local function stepButton(row, text, anchor)
     if anchor then
         b:SetPoint("LEFT", anchor, "RIGHT", STEP_GAP, 0)
     else
-        b:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+        b:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     end
     trackHover(row, b)
     return b
@@ -354,8 +361,8 @@ end
 
 local function newTextBox(row, maxLetters)
     local e = CreateFrame("EditBox", nil, row)
-    e:SetSize(Widgets.CONTROL_W, FIELD_H)
-    e:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    e:SetSize(row.controlWidth or Widgets.CONTROL_W, FIELD_H)
+    e:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     e:SetAutoFocus(false)
     e:SetFont(fontPath(), 12, "")
     Style.Paint(e, "text")
@@ -393,7 +400,7 @@ end
 -- opts.width. Placed by the caller.
 function Widgets.TextBox(row, opts)
     local e = newTextBox(row, opts.maxLetters)
-    e:SetWidth(opts.width or Widgets.CONTROL_W)
+    e:SetWidth(opts.width or row.controlWidth or Widgets.CONTROL_W)
     bindTextBox(e, opts)
     return e
 end
@@ -431,7 +438,7 @@ end
 local function newCheckBox(row)
     local box = CreateFrame("CheckButton", nil, row)
     box:SetSize(CHECK_SIZE, CHECK_SIZE)
-    box:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    box:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     artTexture(box, "SetNormalTexture", "GetNormalTexture", "Check")
     artTexture(box, "SetCheckedTexture", "GetCheckedTexture", "Checked")
     trackHover(row, box)
@@ -442,7 +449,7 @@ end
 local function newLabelButton(row, onClick)
     local b = CreateFrame("Button", nil, row)
     b:SetPoint("TOPLEFT", row, "TOPLEFT", LABEL_X, 0)
-    b:SetPoint("BOTTOMRIGHT", row, "BOTTOMLEFT", Widgets.CONTROL_X - 8, 0)
+    b:SetPoint("BOTTOMRIGHT", row, "BOTTOMLEFT", row.controlX - 8, 0)
     b:SetScript("OnClick", onClick)
     trackHover(row, b)
     return b
@@ -635,8 +642,8 @@ ns.On("PLAYER_REGEN_DISABLED", function() Widgets.CloseList() end)
 -- The dropdown art carries the arrow.
 local function newDropdownButton(row, width)
     local b = CreateFrame("Button", nil, row)
-    b:SetSize(width or Widgets.CONTROL_W, FIELD_H)
-    b:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    b:SetSize(width or row.controlWidth or Widgets.CONTROL_W, FIELD_H)
+    b:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     controlBox(b, "Dropdown")
     b.text = Style.Text(b, 12, "text")
     b.text:SetPoint("LEFT", b, "LEFT", 8, 0)
@@ -736,7 +743,7 @@ end
 local function newSwatch(row)
     local s = CreateFrame("Button", nil, row)
     s:SetSize(SWATCH_W, SWATCH_H)
-    s:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    s:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     Style.Fill(s, "control")
     Style.Border(s, "muted")
     drawChecker(s)
@@ -940,7 +947,7 @@ function Widgets.Icon(parent, opts)
     row.opts = opts
     local s = CreateFrame("Button", nil, row)
     s:SetSize(22, 22)
-    s:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    s:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     Style.Border(s, "muted")
     s.icon = s:CreateTexture(nil, "ARTWORK")
     s.icon:SetPoint("TOPLEFT", 1, -1)
@@ -1112,7 +1119,8 @@ end
 function Widgets.KeyInput(parent, opts)
     local row = newRow(parent, opts)
     local button = Widgets.KeyButton(row, opts)
-    button:SetPoint("LEFT", row, "LEFT", Widgets.CONTROL_X, 0)
+    if not opts.width then button:SetWidth(row.controlWidth) end
+    button:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
     button:SetHeight(FIELD_H)
     trackHover(row, button)
     row.keyBox = button

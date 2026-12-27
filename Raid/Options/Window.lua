@@ -19,17 +19,16 @@ local Style, Widgets, Schema, Chrome, L = ns.Style, ns.Widgets, ns.RaidSchema, n
 local RaidConfig, Raid = ns.RaidConfig, ns.Raid
 
 local WINDOW_NAME = "ForeverUnitFramesRaidOptions"
--- At most 900 wide: a 960-wide screen (the smallest UIParent) keeps a
--- margin; tabs that do not fit one row wrap into two (fitTabs). The gold
--- frame (Chrome.FRAME_IN each side) takes its room from the pages.
-local WIDTH, HEIGHT = 900, 590
+-- The compact layout fits a 960-wide UI. The tabs wrap when needed.
+local BASE_WIDTH = 900
+local width, height = BASE_WIDTH, 590
 local FRAME_IN = Chrome.FRAME_IN
-local INNER_W = WIDTH - 2 * FRAME_IN
+local innerWidth = width - 2 * FRAME_IN
 local SIZE_BAR_H, TAB_H, NOTICE_H, SIZE_NOTICE_H = 40, 36, 26, 36
 local SIZE_TAB_PADDING, TAB_PADDING, TAB_MIN_W, ACCENT_W = 30, 30, 70, 3
 local TAB_ROW_INSET, TAB_MIN_PADDING, TAB_GAP, TAB_PLATE_H, TAB_ARROW_H = 8, 12, 4, 26, 12
 local SCROLLBAR_W, WHEEL_STEP = 10, 40
-local CONTENT_W = INNER_W - SCROLLBAR_W
+local contentWidth = innerWidth - SCROLLBAR_W
 local PAGE_TOP, PAGE_BOTTOM, SECTION_GAP, INSET, NOTE_H = 4, 16, 8, 16, 34
 local BUTTON_H, DROPDOWN_W, GAP = 24, 160, 8
 local DEFAULT_POSITION = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 90, y = -150 }
@@ -75,7 +74,9 @@ end
 local function restorePosition()
     local pos = savedPosition()
     frame:ClearAllPoints()
-    frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x, pos.y)
+    local y = pos.y
+    if pos == DEFAULT_POSITION then y = math.max(y, math.floor((height - UIParent:GetHeight()) / 2)) end
+    frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x, y)
 end
 
 local function savePosition()
@@ -228,7 +229,7 @@ end
 RaidOptions.NoteBlock = noteBlock
 RaidOptions.NewStack = newStack
 -- The page's measures, for a page built elsewhere (Raid/Options/Arrangement.lua).
-RaidOptions.PAGE = { width = CONTENT_W, inset = INSET, top = PAGE_TOP, bottom = PAGE_BOTTOM,
+RaidOptions.PAGE = { width = contentWidth, inset = INSET, top = PAGE_TOP, bottom = PAGE_BOTTOM,
     sectionGap = SECTION_GAP, noteHeight = NOTE_H, gap = GAP }
 
 -- Sections of the window's own, by name: (page, stack) adds their rows
@@ -268,7 +269,8 @@ local function pageFor(tab)
     local page = CreateFrame("Frame", nil, frame.scrollChild)
     page.icon = "IconRaid"
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
-    page:SetWidth(CONTENT_W)
+    page:SetWidth(contentWidth)
+    if not tab.custom then page.extraWidth = width - BASE_WIDTH end
     local build = RaidOptions.CUSTOM_PAGES[tab.custom] or buildPage
     build(page, tab)
     page:SetHeight(page.height)
@@ -386,7 +388,7 @@ local function createScroll(body)
     scroll:SetScript("OnMouseWheel", onWheel)
     scroll:SetScript("OnScrollRangeChanged", updateScrollbar)
     local child = CreateFrame("Frame", nil, scroll)
-    child:SetSize(CONTENT_W, 1)
+    child:SetSize(contentWidth, 1)
     scroll:SetScrollChild(child)
     createTrack(body, scroll)
     local thumb = createThumb(body)
@@ -492,7 +494,7 @@ end
 -- as wide as it likes; when that does not fit, every tab gets its word
 -- and an equal share of what is left, at least TAB_MIN_PADDING.
 local function layRow(buttons, first, last, row)
-    local room = INNER_W - 2 * TAB_ROW_INSET
+    local room = innerWidth - 2 * TAB_ROW_INSET
     local padding
     if naturalSum(buttons, first, last) > room then
         local letters = (last - first) * TAB_GAP
@@ -515,7 +517,7 @@ end
 -- evenly as the first row allows (each row then fitted on its own). The
 -- tab row is as tall as its rows; the page hangs below it.
 local function fitTabs(buttons)
-    local n, room = #buttons, INNER_W - 2 * TAB_ROW_INSET
+    local n, room = #buttons, innerWidth - 2 * TAB_ROW_INSET
     local split = n
     if naturalSum(buttons, 1, n) > room then
         split = math.ceil(n / 2)
@@ -758,7 +760,7 @@ local function createNotice(body, text, height)
     bar:SetPoint("TOPLEFT"); bar:SetPoint("BOTTOMLEFT"); bar:SetWidth(ACCENT_W)
     notice.text = Style.Text(notice, 12, "accent")
     notice.text:SetPoint("LEFT", notice, "LEFT", INSET, 0)
-    notice.text:SetWidth(CONTENT_W - 2 * INSET)
+    notice.text:SetWidth(contentWidth - 2 * INSET)
     notice.text:SetJustifyH("LEFT")
     notice.text:SetWordWrap(true)
     notice.text:SetText(text)
@@ -817,9 +819,13 @@ function RaidOptions.Reveal(entry)
 end
 
 local function createWindow()
+    width, height = Chrome.MenuSize(true)
+    innerWidth = width - 2 * FRAME_IN
+    contentWidth = innerWidth - SCROLLBAR_W
+    RaidOptions.PAGE.width = contentWidth
     frame = CreateFrame("Frame", WINDOW_NAME, UIParent)
     RaidOptions.frame = frame
-    frame:SetSize(WIDTH, HEIGHT)
+    frame:SetSize(width, height)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetMovable(true)
@@ -1009,6 +1015,7 @@ function RaidOptions.Rebuild()
 end
 
 ns.Listen("LANGUAGE_CHANGED", function() RaidOptions.Rebuild() end)
+Chrome.WatchMenuSize(RaidOptions, true)
 
 -- Tracked from the events rather than InCombatLockdown(): lockdown only
 -- starts after PLAYER_REGEN_DISABLED has fired.
