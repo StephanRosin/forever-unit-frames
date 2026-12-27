@@ -2,7 +2,7 @@
 -- Use the shipped transport, including its registration, pacing and filters.
 local now, clients, packets = 0, {}, {}
 local entry = { discussion = 18 }
-local function client(realm, faction, db)
+local function client(realm, faction, db, name)
     local c = { events = {}, faction = faction, realm = realm, saved = db or {}, calls = 0 }
     local ns = { Community = { Filter = function(raid) return raid and {} or {entry} end } }
     function ns.On(event, fn) c.events[event] = fn end
@@ -16,6 +16,8 @@ local function client(realm, faction, db)
     local env = setmetatable({
         ForeverUnitFramesDB = c.saved,
         GetRealmID = function() return c.realm end,
+        GetNormalizedRealmName = function() return name end,
+        GetRealmName = function() return name end,
         UnitFactionGroup = function() return c.faction end,
         GetTime = function() return now end,
         InCombatLockdown = function() return c.combat end,
@@ -128,3 +130,12 @@ H.checkTrue("identity survives reload", select(2, reloaded.votes.Read(entry)))
 advance(30)
 H.check("no duplicated vote after reload", b.votes.Read(entry), 2)
 H.check("reloading also repairs missing votes", reloaded.votes.Read(entry), 2)
+
+local named = client(0, "Alliance", {}, "Test Realm")
+local numbered = client(12, "Alliance", {}, "TestRealm")
+local other = client(0, "Alliance", {}, "Another Realm")
+named.votes.Toggle(entry)
+advance(12)
+H.check("same channel with or without realm ID", named.joined, numbered.joined)
+H.check("name-only player can vote", numbered.votes.Read(entry), 1)
+H.check("separate name-only realms", other.votes.Read(entry), 0)

@@ -8,6 +8,7 @@ ns.Community.Votes = Votes
 local MAX_ROWS, MAX_REV = 20000, 999999999
 local PARTS, MAX_DATA = 16, 220
 local active
+local pending = {}
 
 function Votes.Key(entry)
     return (entry.raid and "r" or "u") .. entry.discussion
@@ -71,18 +72,31 @@ end
 
 function Votes.Attach(book)
     active = book
+    -- Apply the requested state, not a second toggle, when login finally
+    -- supplies a scope. Never transmit an unscoped vote.
+    for card, wanted in pairs(pending) do
+        local key = card .. "." .. book.id
+        local rev = book.rows[key] or 0
+        if (rev % 2 == 1) ~= wanted then apply(book, key, rev + 1, true) end
+    end
+    pending = {}
     ns.Fire("COMMUNITY_VOTES")
 end
 
 function Votes.Read(entry)
-    if not active then return 0, false end
     local card = Votes.Key(entry)
+    if not active then return pending[card] and 1 or 0, pending[card] == true end
     return active.count[card] or 0, (active.rows[card .. "." .. active.id] or 0) % 2 == 1
 end
 
 function Votes.Toggle(entry)
-    if not active then return end
-    local key = Votes.Key(entry) .. "." .. active.id
+    local card = Votes.Key(entry)
+    if not active then
+        pending[card] = not pending[card]
+        ns.Fire("COMMUNITY_VOTES", card)
+        return true
+    end
+    local key = card .. "." .. active.id
     if apply(active, key, (active.rows[key] or 0) + 1, true) then
         ns.Fire("COMMUNITY_VOTES", key)
         return true

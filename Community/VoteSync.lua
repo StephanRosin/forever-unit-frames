@@ -140,26 +140,65 @@ function Sync.Toggle()
     end
 end
 
+-- Forever can supply a realm name before (or without) a positive ID.
+-- Keep the channel name short and independent of spaces and punctuation.
+local function namedRealm()
+    local name = Safe.Call(GetNormalizedRealmName)
+    if type(name) ~= "string" or name == "" then name = Safe.Call(GetRealmName) end
+    if type(name) ~= "string" or name == "" then return end
+    name = name:lower():gsub("[%s%p]", "")
+    if name == "" then return end
+    local n = 5381
+    for i = 1, #name do n = (n * 33 + name:byte(i)) % 4294967296 end
+    return ("n%08x"):format(n)
+end
+
+-- Prefer the same realm name on all peers, including clients which have
+-- a numeric ID. A loading screen may temporarily hide that name again.
+local realmName
 local function attach()
-    local realm = Safe.Call(GetRealmID)
+    local id = tonumber(Safe.Call(GetRealmID))
     local faction = Safe.Call(UnitFactionGroup, "player")
-    if type(realm) ~= "number" or realm <= 0 or (faction ~= "Alliance" and faction ~= "Horde") then return end
+    if faction ~= "Alliance" and faction ~= "Horde" then return end
+    realmName = realmName or namedRealm()
+    local realm = realmName or (id and id > 0 and id)
+    if not realm then return end
     local key = realm .. faction:sub(1, 1)
     if scope ~= key .. ";" then
         stop()
         scope, channel = key .. ";", "FUFHearts" .. faction:sub(1, 1) .. realm
         local db = ForeverUnitFramesDB
         if type(db.communityVotes) ~= "table" then db.communityVotes = {} end
+        if realmName and id and id > 0 then
+            local prior = id .. faction:sub(1, 1)
+            if not db.communityVotes[key] and db.communityVotes[prior] then
+                db.communityVotes[key], db.communityVotes[prior] = db.communityVotes[prior], nil
+            end
+        end
         book = Votes.Open(db.communityVotes, key)
         Votes.Attach(book)
     end
     start()
 end
 
+-- Retry only when a player has actually opened the gallery. The button
+-- remains usable during login and does not depend on a chat connection.
+local retry
+function Sync.Ensure()
+    if book then return end
+    attach()
+    if book or retry then return end
+    retry = C_Timer.NewTicker(2, function()
+        if not book then attach() end
+        if book then retry:Cancel(); retry = nil end
+    end)
+end
+
 ns.On("PLAYER_LOGIN", attach)
 ns.On("PLAYER_ENTERING_WORLD", attach)
 ns.On("PLAYER_LOGOUT", function()
     if ticker then ticker:Cancel(); ticker = nil end
+    if retry then retry:Cancel(); retry = nil end
 end)
 
 ns.Listen("COMMUNITY_VOTES", function(key)

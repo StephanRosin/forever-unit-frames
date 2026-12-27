@@ -177,7 +177,6 @@ end
 
 local function showVote(card)
     local count, mine = Votes.Read(card.entry)
-    card.vote:SetEnabled(Votes.Ready())
     card.vote.text:SetText(tostring(count))
     card.paintHeart(mine)
 end
@@ -367,7 +366,10 @@ local function browsingPane(page, raid)
     page.empty = text(page, INSET, 138, page.width - 2 * INSET, 15, "text")
     page.empty:SetText(L.COMMUNITY_EMPTY)
     page.empty:SetJustifyH("CENTER")
-    page.onShow = function() refresh(page) end
+    page.onShow = function()
+        G.VoteSync.Ensure()
+        refresh(page)
+    end
 end
 
 -- Both signals are account-wide. Closing the login notice does not
