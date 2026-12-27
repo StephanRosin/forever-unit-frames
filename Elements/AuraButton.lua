@@ -34,11 +34,20 @@ local DISPEL_POINTS = { { 0, "NONE" }, { 1, "Magic" }, { 2, "Curse" }, { 3, "Dis
 -- Icons are cropped a little: their own edge art would show inside ours.
 local CROP = 0.08
 
+-- Keep the cursor clear of the buff description on the player and target.
+local BUFF_TOOLTIP_GAP = 6
+function AuraButton.TooltipAnchor(buffUnit)
+    if buffUnit == "player" or buffUnit == "target" then
+        return "ANCHOR_TOP", 0, BUFF_TOOLTIP_GAP
+    end
+    return "ANCHOR_BOTTOMRIGHT"
+end
+
 -- The client's aura tooltip. Nothing when there is no aura behind the
 -- icon (a sample, a secret ID) or the client refuses.
 local function onEnter(self)
     if not self.auraID then return end
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+    GameTooltip:SetOwner(self, AuraButton.TooltipAnchor(not self.isDebuff and self.unit))
     local method = self.isDebuff and GameTooltip.SetUnitDebuffByAuraInstanceID
         or GameTooltip.SetUnitBuffByAuraInstanceID
     if not pcall(method, GameTooltip, self.unit, self.auraID, self.filter) then GameTooltip:Hide() end

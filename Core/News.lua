@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.104.1"] = {
+        lines = { "NEWS_0_104_1_BUFF_TOOLTIP" },
+    },
     ["0.104.0"] = {
         lines = { "NEWS_0_104_0_LOOK", "NEWS_0_104_0_LINES" },
     },

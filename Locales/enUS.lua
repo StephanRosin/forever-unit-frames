@@ -2225,3 +2225,4 @@ L.NEWS_0_103_0_COMBO = "Player > Status > Combo points. Enable the player row in
 L.NEWS_0_103_0_MANA = "Player > Bars > Druid mana. Enable Mana beside power and set the width to split mana and rage or energy."
 L.NEWS_0_104_0_LOOK = "Smart Buffs window: choose its font, font size and width. Open /fuf raid, then General > Buffs > Buff window. Unset, it looks as before."
 L.NEWS_0_104_0_LINES = "Smart Buffs window: names on two lines no longer overlap."
+L.NEWS_0_104_1_BUFF_TOOLTIP = "Buff tooltips on the player and target frames now appear above the icon to keep the text clear of the cursor."

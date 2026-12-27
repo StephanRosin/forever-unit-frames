@@ -2964,7 +2964,10 @@ function M.Reset()
     M.tooltipAura = nil
     _G.GameTooltip = newWidget("GameTooltip", "GameTooltip")
     GameTooltip._shown = false
-    function GameTooltip:SetOwner(owner, anchor) self._owner, self._anchor = owner, anchor end
+    function GameTooltip:SetOwner(owner, anchor, x, y)
+        self._owner, self._anchor = owner, anchor
+        self._offsetX, self._offsetY = x or 0, y or 0
+    end
     function GameTooltip:IsOwned(f) return self._owner == f end
     function GameTooltip:Hide() self._shown = false; self._owner = nil end
     -- Unit tooltips (M.tooltipUnit: the last unit asked for).
@@ -2991,14 +2994,14 @@ function M.Reset()
     -- Text lines of the tooltip since the last SetOwner.
     M.tooltipLines = {}
     local setOwner = GameTooltip.SetOwner
-    function GameTooltip:SetOwner(owner, anchor)
+    function GameTooltip:SetOwner(owner, anchor, x, y)
         -- The client refuses an owner with the untrusted-layout aspect: the
         -- tooltip, anchored to it, would inherit it.
         if M.HasLayoutAspect(owner) then
             error("GameTooltip:SetOwner(): Anchoring disallowed as dependent object would inherit forbidden aspects: UntrustedLayoutScriptExecution", 2)
         end
         M.tooltipLines = {}
-        setOwner(self, owner, anchor)
+        setOwner(self, owner, anchor, x, y)
     end
     function GameTooltip:SetText(text) M.tooltipLines = { text } end
     function GameTooltip:AddLine(text) M.tooltipLines[#M.tooltipLines + 1] = text end

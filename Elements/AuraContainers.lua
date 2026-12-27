@@ -250,12 +250,12 @@ end
 -- and, for a debuff, the border coloured by dispel type. Tooltips on
 -- hover, clicks through to the unit button below. In initializeFrame
 -- only (Raid/CellAuras.lua wires its debuff icons the same way).
-function AuraContainers.Wire(button, isDebuff)
+function AuraContainers.Wire(button, isDebuff, buffUnit)
     button:SetIcon(button.icon)
     button:SetDurationCooldown(button.cooldown)
     button:SetApplicationCount(button.count)
     if isDebuff then button:AddDispelTypeTexture(button.border, AuraContainers.DispelOptions()) end
-    button:SetTooltipAnchorPoint("ANCHOR_BOTTOMRIGHT")
+    button:SetTooltipAnchorPoint(ns.AuraButton.TooltipAnchor(buffUnit))
     pcall(button.SetMouseClickEnabled, button, false)
 end
 
@@ -288,7 +288,7 @@ function AuraContainers.InitButton(entry, own, button, boss)
     -- Fonts before the count is registered: the client writes it at once.
     AuraButton.Style(button, entry.frame.key, size, group.showTime)
     entry.buttons[#entry.buttons + 1] = record
-    AuraContainers.Wire(button, debuffLook)
+    AuraContainers.Wire(button, debuffLook, entry.key == "buffs" and entry.frame.key)
     AuraContainers.Clicks(button, entry.frame, entry.isDebuff)
 end
 

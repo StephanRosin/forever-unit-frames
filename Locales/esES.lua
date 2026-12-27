@@ -2197,3 +2197,4 @@ L.NEWS_0_103_0_COMBO = "Jugador > Estado > Puntos de combo. Activa la fila indep
 L.NEWS_0_103_0_MANA = "Jugador > Barras > Maná de druida. Activa Maná junto al recurso y ajusta el ancho del maná."
 L.NEWS_0_104_0_LOOK = "Ventana Smart Buffs: elige la fuente, su tamaño y el ancho en /fuf raid. Sin cambios, se ve como antes."
 L.NEWS_0_104_0_LINES = "Ventana Smart Buffs: los nombres en dos líneas ya no se superponen."
+L.NEWS_0_104_1_BUFF_TOOLTIP = "En los marcos del jugador y del objetivo, la descripción de cada beneficio aparece ahora encima del icono para que el cursor no tape el texto."

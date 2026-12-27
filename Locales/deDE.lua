@@ -2196,3 +2196,4 @@ L.NEWS_0_103_0_COMBO = "Spieler > Status > Combopunkte. Schalte die Reihe unabh�
 L.NEWS_0_103_0_MANA = "Spieler > Leisten > Druidenmana. Aktiviere Mana neben Ressource und stelle die Breite für Mana neben Wut oder Energie ein."
 L.NEWS_0_104_0_LOOK = "Smart-Buffs-Fenster: Schriftart, Schriftgröße und Breite sind einstellbar. Öffne /fuf raid, dann Allgemein > Buffs > Buff-Übersicht. Ohne Änderung bleibt das Aussehen gleich."
 L.NEWS_0_104_0_LINES = "Smart-Buffs-Fenster: Namen auf zwei Zeilen liegen nicht mehr übereinander."
+L.NEWS_0_104_1_BUFF_TOOLTIP = "Am Spieler- und Zielfenster erscheinen Buff-Beschreibungen jetzt über dem Symbol, damit der Mauszeiger den Text nicht verdeckt."

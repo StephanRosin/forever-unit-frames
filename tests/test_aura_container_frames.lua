@@ -37,6 +37,16 @@ H.check("other buttons at 20", debuffs.buttons[M.AURA_BATCH + 1].button:GetWidth
 -- Target buffs: not first, so "own" is off and "other" shows all.
 H.check("buffs own off", bc._groups.own.enabled, false)
 H.check("buffs other: all", bc._groups.other.filter, "HELPFUL")
+-- The cursor should stay clear of the first line of the buff tooltip.
+for _, key in ipairs({ "player", "target" }) do
+    local frame = ns.Frames[key]
+    AC.Ensure(frame)
+    local container = frame.auraContainers.buffs.container
+    for _, group in ipairs({ "own", "other" }) do
+        local button = container:GetAuraGroupFrame(group, 1)
+        H.check(key .. " " .. group .. " buff tooltip", table.concat(button._tooltipAnchor, ","), "ANCHOR_TOP,0,6")
+    end
+end
 -- Flow: right, rows up, from the bottom left; Auto wraps at the width.
 H.check("flow anchor", dc._flow.anchor, "BOTTOMLEFT")
 H.check("flow growth", dc._flow.horizontal .. "," .. dc._flow.vertical, "1,1")
@@ -164,6 +174,8 @@ M.SetCombat(false)
 M.RunTimers() -- the catch-up after combat is spread over frames
 H.checkTrue("made after combat", f.auraContainers)
 H.check("focus unit", f.auraContainers.debuffs.container:GetUnit(), "focus")
+local focusBuff = f.auraContainers.buffs.container:GetAuraGroupFrame("other", 1)
+H.check("focus buff tooltip unchanged", focusBuff._tooltipAnchor[1], "ANCHOR_BOTTOMRIGHT")
 
 -- A refusal: nothing kept, the error reported, the frame reads itself.
 local pet = ns.Frames.pet
