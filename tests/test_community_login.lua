@@ -1,6 +1,7 @@
 local M = H.M
 local function login(db, combat)
     local ns = H.LoadShipped()
+    dofile("community_fixture.lua")(ns)
     _G.ForeverUnitFramesDB = db
     M.addonVersion = "0.104.1"
     M.combat = combat or false

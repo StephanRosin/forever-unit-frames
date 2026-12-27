@@ -181,6 +181,13 @@ function Panel.Shape(read, blockScope)
     return s
 end
 
+-- Shared by live layout and the detached gallery preview.
+function Panel.OffsetTitle(positions)
+    local row = Pixel.Snap(Panel.TITLE_HEIGHT)
+    for _, pos in pairs(positions) do pos.y = pos.y - row end
+    return row
+end
+
 function Panel.New(spec)
     local P = { spec = spec, id = spec.id, headers = {}, blocks = {}, decor = {} }
     P.scale = 1
@@ -331,8 +338,7 @@ function Panel.New(spec)
             ns.ThemeArt.Banner(P.panel, ns.Themes.CLASSIC, 0)
             return height
         end
-        local row = Pixel.Snap(Panel.TITLE_HEIGHT)
-        for _, pos in pairs(positions) do pos.y = pos.y - row end
+        local row = Panel.OffsetTitle(positions)
         P.title = P.title or P.panel:CreateFontString(nil, "OVERLAY")
         styleTitle(P.title, P.panel, row, text, width)
         return height + row

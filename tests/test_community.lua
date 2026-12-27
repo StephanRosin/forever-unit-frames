@@ -3,12 +3,33 @@ local ns = H.LoadShipped()
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 local G, C, RC, T = ns.Community, ns.Config, ns.RaidConfig, ns.RaidTemplates
+-- Separately validate every real layout before installing the fixtures.
+local old, raid = C.Profile(), RC.Profile()
+local function checkEntry(entry)
+    local decoded, sizes = G.Decode(entry)
+    H.checkTrue("valid code " .. entry.name, decoded ~= nil)
+    for _, size in ipairs(sizes or { 20 }) do
+        local view = G.View(entry, size, 1600, 900)
+        H.checkTrue(entry.name .. " has a preview", view and #view.frames > 0 and view.size == size)
+        H.checkTrue("within screen", view.left >= -800 and view.right <= 800 and view.top <= 450 and view.bottom >= -450)
+    end
+    H.check("preview leaves units alone", C.Profile(), old)
+    H.check("preview leaves raid alone", RC.Profile(), raid)
+    local registry = entry.raid and ns.RaidSettings or ns.Settings
+    local codec = entry.raid and ns.RaidCodec or ns.Codec
+    local p, _, rejected = codec.Decode(entry.code:gsub("^[23];", "1;"))
+    H.check("clean string", rejected, 0)
+    for _, scope in pairs(p) do
+        for key in pairs(scope) do H.check("no private field " .. key, not not G.Private(registry.Get(key)), false) end
+    end
+end
+for _, entry in ipairs(G.entries) do checkEntry(entry) end
 for _, entry in ipairs(G.imports) do
-    local view = G.View(entry, 20, 1600, 900)
-    H.checkTrue("import has a preview " .. entry.name, view and #view.frames > 0)
+    checkEntry(entry)
     H.checkTrue("import stays local", entry.localOnly)
     H.checkTrue("import has a description", entry.description.enUS and entry.description.deDE)
 end
+dofile("community_fixture.lua")(ns)
 -- Exercise replacement and class filtering independently of the local catalogue.
 G.imports = {}
 G.Import(12, "unit", "Example", "Demo", "MAGE", "Beispiel", "Example", "1;pW200")
@@ -21,21 +42,6 @@ local units, raids = G.Filter(false), G.Filter(true)
 H.check("priest and universal setups", #G.Filter(false, "PRIEST"), #units)
 H.check("warrior sees universal layouts", #G.Filter(false, "WARRIOR"), 2)
 H.check("raid class filter", #G.Filter(true, "MAGE"), 0)
-local old, raid = C.Profile(), RC.Profile()
-for _, entry in ipairs(G.entries) do
-    local view = G.View(entry, 20, 1600, 900)
-    H.checkTrue(entry.key .. " has a preview", #view.frames > 0)
-    H.checkTrue("within screen", view.left >= -800 and view.right <= 800 and view.top <= 450 and view.bottom >= -450)
-    H.check("preview leaves units alone", C.Profile(), old)
-    H.check("preview leaves raid alone", RC.Profile(), raid)
-    local registry = entry.raid and ns.RaidSettings or ns.Settings
-    local codec = entry.raid and ns.RaidCodec or ns.Codec
-    local p, _, rejected = codec.Decode(entry.code:gsub("^3;", "1;"))
-    H.check("clean string", rejected, 0)
-    for _, scope in pairs(p) do
-        for key in pairs(scope) do H.check("no private field " .. key, not not G.Private(registry.Get(key)), false) end
-    end
-end
 local v = G.View(units[1], nil, 2400, 1000)
 H.check("player centre", v.frames[1].x + v.frames[1].w / 2, -400)
 H.check("player width", v.frames[1].w, 300)
@@ -88,6 +94,28 @@ H.check("now active", ns.UnitProfiles.Active(), "Sample")
 H.check("old name intact", ns.Codec.Encode(ForeverUnitFramesDB.profiles[active]), original)
 H.checkTrue("return to original", ns.UnitProfiles.Switch(active))
 
+local empty = G.View({ raid = true, code = "1;dAE1;dAK'DRUID;dAG2;dAX3000;dAY-3000;dGB2" }, 5, 1600, 900)
+H.checkTrue("unused panel anchor stays in bounds", empty.profile.r5.panel2X < 800 and empty.profile.r5.panel2Y > -450)
+local panel = { name = "Custom", raid = true, code = "3;bAE1;bAK'1,2,3,4;bAX3000;bAY-3000;bGB1;bAT'Title" }
+local shown = G.View(panel, 20, 1600, 900)
+H.check("groups only once, plus tanks", #shown.frames, 22)
+H.checkTrue("own panel moved", shown.moved and shown.profile.r20.panel2X < 800)
+H.checkTrue("own panel fits", shown.right <= 800 and shown.right > 700)
+H.checkTrue("try custom panel", G.Try(panel, 20))
+H.check("trial moves own panel too", RC.Get("r20", "panel2X"), G.View(panel, 20).profile.r20.panel2X)
+M.RunTimers()
+local _, panelHeight = ns.RaidOwnPanels.panels.panel2.Size()
+H.checkTrue("title included in fit", RC.Get("r20", "panel2Y") - panelHeight >= -UIParent:GetHeight() / 2)
+H.check("groups left main panel", #ns.RaidOwnPanels.MainBlocks(20), 0)
+H.checkTrue("restore after own panel", G.Back())
+for i, size in ipairs(ns.Raid.SIZES) do
+    local single = { name = "Single", raid = true, code = "1;" .. ({"d","a","b","c"})[i] .. "CW144" }
+    H.check("uses available preview size", G.View(single, 20).size, size)
+    H.checkTrue("try available size", G.Try(single, 20))
+    H.check("shown raid size", ns.RaidCell.Size(), size)
+    H.check("trial applies single size", RC.Get(ns.Raid.Scope(size), "cellWidth"), 144)
+    H.checkTrue("restore single size", G.Back())
+end
 RC.Set("r20", "cellWidth", 146)
 local before = ns.RaidProfiles.ExportAll()
 local function stored() return ForeverUnitFramesDB.raid[ns.RaidProfiles.CharKey()] end
@@ -109,14 +137,17 @@ M.SetCombat(false)
 M.RunTimers()
 H.check("auto return after combat", G.Active(), false)
 H.check("original raid intact", ns.RaidProfiles.ExportAll(), before)
+RC.Set("general", "enabled", false)
 H.checkTrue("start raid", G.Try(raids[1], 20))
 local ok, name, backup = G.Save("Raid example")
 H.checkTrue("raid saved", ok)
+H.check("raid module stays off", RC.Get("general", "enabled"), false)
 H.checkTrue("backup", T.OwnExists(backup))
 H.checkTrue("new template", T.OwnExists(name))
 H.check("new raid active", stored().r20.cellWidth, 104)
 H.check("all sizes saved", #T.Held(T.Find("own:" .. backup)), 4)
 H.checkTrue("restore backup", T.Apply(T.Find("own:" .. backup)))
+H.check("restored switch", RC.Get("general", "enabled"), false)
 H.check("restored raid", RC.Get("r20", "cellWidth"), 146)
 for i = #T.Own() + 1, T.OWN_MAX - 1 do T.SaveOwn("Template " .. i, 5) end
 H.checkTrue("try with one slot left", G.Try(raids[1]))

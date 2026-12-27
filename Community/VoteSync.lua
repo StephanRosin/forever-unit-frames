@@ -5,6 +5,9 @@ local Sync = {}
 ns.Community.VoteSync = Sync
 local PREFIX = "FUFHearts1"
 local JOIN_RETRY, QUERY_INTERVAL, BACKOFF = 120, 120, 15
+local LOOKUP_INTERVAL = 2
+local attach, confirmed
+local nextLookup = 0
 local book, scope, channel, ticker, registered, joined, nextJoin
 local routes, status = {}, "waiting"
 local sent, received, resultCode = 0, 0, nil
@@ -48,13 +51,14 @@ local function route(kind, target, now)
     local r = routes[kind]
     if not r or r.target ~= target then
         -- A vote may predate the join, or have been made while offline.
-        local dirty = {}
+        local dirty, queries = {}, {}
         for card in pairs(book.known) do
+            queries[card] = now + math.random(1, 6)
             local key = card .. "." .. book.id
             if book.rows[key] then dirty[key] = true end
         end
-        routes[kind] = { target = target, cursor = {}, heard = {}, dirty = dirty,
-            query = now + math.random(1, 6), retry = 0 }
+        routes[kind] = { target = target, queue = {}, queued = {}, heard = {},
+            dirty = dirty, queries = queries, retry = 0 }
     end
 end
 
@@ -80,21 +84,31 @@ local function transmit(now)
             return
         end
     end
-    for kind, r in pairs(routes) do
-        if now >= r.retry and now >= r.query then
-            if send(kind, r, Votes.Summary(book), now) then
-                r.query = nextQuery(now)
+    -- Take the oldest due job across routes. Even a catalogue with
+    -- more cards than ticks per interval must leave room for replies.
+    local kind, route, card, due
+    for k, r in pairs(routes) do
+        if now >= r.retry then
+            local reply = r.unsent and r.retry or r.reply
+            if reply and reply <= now and (not due or reply < due) then
+                kind, route, card, due = k, r, nil, reply
             end
-            return
+            for key, at in pairs(r.queries) do
+                if at <= now and (not due or at < due) then
+                    kind, route, card, due = k, r, key, at
+                end
+            end
         end
     end
-    for kind, r in pairs(routes) do
-        if now >= r.retry then
-            local msg = r.unsent or Votes.Reply(book, r, now)
-            if msg then
-                if send(kind, r, msg, now) then r.unsent = nil else r.unsent = msg end
-                return
-            end
+    if not route then return end
+    if card then
+        if send(kind, route, Votes.Summary(book, card), now) then
+            route.queries[card] = nextQuery(now)
+        end
+    else
+        local msg = route.unsent or Votes.Reply(book, route, now)
+        if msg then
+            if send(kind, route, msg, now) then route.unsent = nil else route.unsent = msg end
         end
     end
 end
@@ -102,6 +116,12 @@ end
 local function tick()
     if blocked() then return end
     local now = GetTime()
+    -- A name-only login can precede the GUID even after entering the
+    -- world. Reuse the transport timer until we know the realm group.
+    if not confirmed and now >= nextLookup then
+        nextLookup = now + LOOKUP_INTERVAL
+        attach()
+    end
     route("CHANNEL", join(now), now)
     route("GUILD", IsInGuild and IsInGuild(), now)
     local raid = IsInRaid()
@@ -142,6 +162,8 @@ function Sync.Toggle()
         db.communitySyncOff = true
         stop()
         state("off")
+        -- Disabling messages must not cancel local realm resolution.
+        if not confirmed then Sync.Ensure() end
     end
 end
 
@@ -186,13 +208,15 @@ local function serverID()
 end
 
 local realmName, server, world, side
-local function attach()
+attach = function()
     local id = tonumber(Safe.Call(GetRealmID))
     local faction = Safe.Call(UnitFactionGroup, "player")
     if faction ~= "Alliance" and faction ~= "Horde" then return end
     realmName = realmName or namedRealm()
-    server = server or serverID()
-    local realm = worlds[server] or worlds[id] or realmName or server or (id and id > 0 and id)
+    server = serverID() or server
+    local carryChoices = side == faction and not confirmed
+    confirmed = worlds[server] or worlds[id] or confirmed
+    local realm = confirmed or realmName or server or (id and id > 0 and id)
     if not realm then return end
     world, side = realm, faction
     local suffix = faction:sub(1, 1)
@@ -203,18 +227,20 @@ local function attach()
         scope, channel = key .. ";", "FUFHearts" .. suffix .. realm
         local db = ForeverUnitFramesDB
         if type(db.communityVotes) ~= "table" then db.communityVotes = {} end
+        local migrated = false
         local function migrate(previous)
             if not previous or db.communityVotes[key] then return end
             local prior = previous .. suffix
             if db.communityVotes[prior] then
+                migrated = true
                 db.communityVotes[key], db.communityVotes[prior] = db.communityVotes[prior], nil
             end
         end
         migrate(realmName)
         migrate(server)
         if id and id > 0 then migrate(id) end
-        book = Votes.Open(db.communityVotes, key)
-        Votes.Attach(book)
+        book = Votes.Open(db.communityVotes, key, migrated)
+        Votes.Attach(book, carryChoices)
     end
     start()
 end
@@ -233,12 +259,12 @@ end
 -- remains usable during login and does not depend on a chat connection.
 local retry
 function Sync.Ensure()
-    if book then return end
+    if book and confirmed then return end
     attach()
-    if book or retry then return end
-    retry = C_Timer.NewTicker(2, function()
-        if not book then attach() end
-        if book then retry:Cancel(); retry = nil end
+    if confirmed or ticker or retry then return end
+    retry = C_Timer.NewTicker(LOOKUP_INTERVAL, function()
+        if not confirmed and not ticker then attach() end
+        if confirmed or ticker then retry:Cancel(); retry = nil end
     end)
 end
 
@@ -265,7 +291,7 @@ ns.On("CHAT_MSG_ADDON", function(_, prefix, msg, kind, sender, _, _, localID, na
     if kind == "CHANNEL" then received = received + 1 end
     local changed, identical = Votes.Receive(book, r, msg:sub(#scope + 1), now)
     -- One summary per group of peers in agreement is enough.
-    if identical then r.query = nextQuery(now) end
+    if identical then r.queries[identical] = nextQuery(now) end
     if changed then ns.Fire("COMMUNITY_VOTES") end
 end)
 

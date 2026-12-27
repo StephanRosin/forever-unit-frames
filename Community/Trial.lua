@@ -127,6 +127,9 @@ function Catalog.Save(name)
         end
         stopTest(t)
         local applied = RC.Profile()
+        -- The trial forces visibility. Only size-specific settings belong
+        -- to a saved layout, including when the raid module was disabled.
+        applied.general = t.raid.general
         RC.Use(t.raid)
         trial = nil
         RC.Import(applied)

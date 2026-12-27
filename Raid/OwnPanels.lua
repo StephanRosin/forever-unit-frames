@@ -43,35 +43,50 @@ local function shown(slot, scope)
     return Panel.Enabled() and setting(slot, "Show", scope) == true
 end
 
--- The tokens a slot takes at a scope, but those a lower-numbered panel
--- shown there with the same grouping takes too (an import may name a
--- block in two panels): that panel keeps it, so a block is in one place.
-local function keptTokens(slot, scope)
-    local groupBy, earlier, kept = setting(slot, "GroupBy", scope), {}, {}
-    for _, other in ipairs(Raid.OWN_PANELS) do
-        if other == slot then break end
-        if setting(other, "Show", scope) and setting(other, "GroupBy", scope) == groupBy then
-            for _, token in ipairs(tokensOf(other, scope)) do earlier[token] = true end
+-- The live panel and the detached community preview use the same
+-- block ownership rules. Only the settings reader differs.
+local function sizeReader(size)
+    local scope = Raid.Scope(size)
+    return function(key) return RaidConfig.Get(scope, key) end
+end
+
+function Own.Reader(slot, read)
+    return function(key)
+        local part = PART_LIKE[key]
+        return read(part and slot.id .. part or key)
+    end
+end
+
+-- Earlier slots win when an imported layout names a block twice.
+local function takenBefore(groupBy, stop, read)
+    local taken = {}
+    for _, slot in ipairs(Raid.OWN_PANELS) do
+        if slot == stop then break end
+        if read(slot.id .. "Show") and read(slot.id .. "GroupBy") == groupBy then
+            for _, token in ipairs(Raid.ParseBlockList(read(slot.id .. "Blocks")) or {}) do
+                taken[token] = true
+            end
         end
     end
-    for _, token in ipairs(tokensOf(slot, scope)) do
+    return taken
+end
+
+local function keptTokens(slot, read)
+    local earlier = takenBefore(read(slot.id .. "GroupBy"), slot, read)
+    local kept = {}
+    for _, token in ipairs(Raid.ParseBlockList(read(slot.id .. "Blocks")) or {}) do
         if not earlier[token] then kept[#kept + 1] = token end
     end
     return kept
 end
 
--- The blocks of a grouping at a size, in the order the main panel has
--- them (the size's class order).
-local function groupingBlocks(groupBy, size)
-    local scope = Raid.Scope(size)
-    return Layout.Blocks(groupBy, size, RaidConfig.Get(scope, "sortBy"), RaidConfig.Get(scope, "classOrder"))
+local function groupingBlocks(groupBy, size, read)
+    return Layout.Blocks(groupBy, size, read("sortBy"), read("classOrder"))
 end
 
--- The blocks a slot takes at a size, of its grouping, in the main
--- panel's order.
-local function chosenBlocks(slot, size)
-    local scope = Raid.Scope(size)
-    return Layout.Chosen(groupingBlocks(setting(slot, "GroupBy", scope), size), keptTokens(slot, scope))
+local function chosenBlocks(slot, size, read)
+    local all = groupingBlocks(read(slot.id .. "GroupBy"), size, read)
+    return Layout.Chosen(all, keptTokens(slot, read))
 end
 
 -- A panel's word: its title, else "Panel N".
@@ -83,26 +98,21 @@ end
 -- The panel's blocks at a size; none while it is not shown there.
 local function blocks(slot, size)
     if not shown(slot, Raid.Scope(size)) then return {} end
-    return chosenBlocks(slot, size)
+    return chosenBlocks(slot, size, sizeReader(size))
 end
 
 -- The tokens of the blocks of a grouping the own panels shown at a size
 -- take (a set): the main panel leaves them out when it groups the same
 -- way.
 function Own.Taken(size, groupBy)
-    local scope, taken = Raid.Scope(size), {}
-    for _, slot in ipairs(Raid.OWN_PANELS) do
-        if setting(slot, "Show", scope) and setting(slot, "GroupBy", scope) == groupBy then
-            for _, token in ipairs(tokensOf(slot, scope)) do taken[token] = true end
-        end
-    end
-    return taken
+    return takenBefore(groupBy, nil, sizeReader(size))
 end
 
 -- The main panel's blocks at a size: its grouping's, but those moved out.
-function Own.MainBlocks(size)
-    local groupBy = RaidConfig.Get(Raid.Scope(size), "groupBy")
-    return Layout.Without(groupingBlocks(groupBy, size), Own.Taken(size, groupBy))
+function Own.MainBlocks(size, read)
+    read = read or sizeReader(size)
+    local groupBy = read("groupBy")
+    return Layout.Without(groupingBlocks(groupBy, size, read), takenBefore(groupBy, nil, read))
 end
 
 -- "panel2" -> "ForeverUnitFramesRaidPanel2".
@@ -111,11 +121,7 @@ local function frameName(slot)
 end
 
 local function new(slot)
-    local function read(key)
-        local part = PART_LIKE[key]
-        if part then return setting(slot, part) end
-        return get(key)
-    end
+    local read = Own.Reader(slot, get)
     local P = Panel.New({
         id = slot.id, name = frameName(slot), xKey = slot.id .. "X", yKey = slot.id .. "Y",
         blocks = function(size) return blocks(slot, size) end,
@@ -143,13 +149,13 @@ for _, slot in ipairs(Raid.OWN_PANELS) do new(slot) end
 
 -- The panels of a size as columns: the main panel ("main"), then each
 -- shown own panel; each { id, slot (own panels), groupBy, blocks }.
-function Own.Columns(size)
-    local scope = Raid.Scope(size)
-    local columns = { { id = "main", groupBy = RaidConfig.Get(scope, "groupBy"), blocks = Own.MainBlocks(size) } }
+function Own.Columns(size, read)
+    read = read or sizeReader(size)
+    local columns = { { id = "main", groupBy = read("groupBy"), blocks = Own.MainBlocks(size, read) } }
     for _, slot in ipairs(Raid.OWN_PANELS) do
-        if setting(slot, "Show", scope) then
-            columns[#columns + 1] = { id = slot.id, slot = slot, groupBy = setting(slot, "GroupBy", scope),
-                blocks = chosenBlocks(slot, size) }
+        if read(slot.id .. "Show") then
+            columns[#columns + 1] = { id = slot.id, slot = slot, groupBy = read(slot.id .. "GroupBy"),
+                blocks = chosenBlocks(slot, size, read) }
         end
     end
     return columns
@@ -159,9 +165,9 @@ end
 -- a lower-numbered panel keeps (named in both by an import) it offers, as
 -- its column (Own.Columns) does not show it.
 function Own.Addable(size, slot)
-    local taken = {}
-    for _, token in ipairs(keptTokens(slot, Raid.Scope(size))) do taken[token] = true end
-    return Layout.Without(groupingBlocks(setting(slot, "GroupBy", Raid.Scope(size)), size), taken)
+    local taken, read = {}, sizeReader(size)
+    for _, token in ipairs(keptTokens(slot, read)) do taken[token] = true end
+    return Layout.Without(groupingBlocks(read(slot.id .. "GroupBy"), size, read), taken)
 end
 
 -- A slot's new block list as a { key, value } pair (RaidConfig.SetKeys).

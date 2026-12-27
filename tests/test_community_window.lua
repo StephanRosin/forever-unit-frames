@@ -1,4 +1,5 @@
 local ns = H.LoadShipped()
+dofile("community_fixture.lua")(ns)
 local M, G, UI = H.M, ns.Community, ns.Gallery
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()

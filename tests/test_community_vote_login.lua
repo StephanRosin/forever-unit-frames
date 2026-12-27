@@ -3,6 +3,7 @@
 local M = H.M
 local oldRealmID, oldName, oldRaw = GetRealmID, GetNormalizedRealmName, GetRealmName
 local ns = H.LoadShipped()
+dofile("community_fixture.lua")(ns)
 local realm = nil
 GetRealmID = function() return 0 end
 GetNormalizedRealmName = function() return realm end
@@ -38,6 +39,7 @@ H.checkTrue("stored by scope", ForeverUnitFramesDB.communityVotes and next(Forev
 local saved = ForeverUnitFramesDB
 M.FireEvent("PLAYER_LOGOUT")
 ns = H.LoadShipped()
+dofile("community_fixture.lua")(ns)
 GetRealmID = nil
 GetNormalizedRealmName = function() return "TestRealm" end
 ForeverUnitFramesDB = saved
@@ -53,6 +55,7 @@ GetRealmID, GetNormalizedRealmName, GetRealmName = oldRealmID, oldName, oldRaw
 H.check("no errors", #M.errors, 0, M.errors[1])
 
 ns = H.LoadShipped()
+dofile("community_fixture.lua")(ns)
 local native = GetNativeRealmID
 GetNativeRealmID, GetRealmID = function() return 0 end, function() return 0 end
 GetNormalizedRealmName, GetRealmName = function() return "" end, function() return "" end
@@ -66,3 +69,25 @@ H.checkTrue("live login inputs", debugText:find("server=6941 realm=EUPvE faction
 H.check("no GUID in debug", debugText:find("DEAD", 1, true), nil)
 H.check("no errors after real login inputs", #M.errors, 0, M.errors[1])
 GetRealmID, GetNativeRealmID, GetNormalizedRealmName, GetRealmName = oldRealmID, native, oldName, oldRaw
+
+-- The filter can already be open when the first saved book is attached.
+ns = H.LoadShipped()
+dofile("community_fixture.lua")(ns)
+ForeverUnitFramesDB = { communityVotes = { EUPvEA = {
+    id = "1111111111111111", rows = { ["u12.1111111111111111"] = 1 },
+} } }
+GetRealmID, GetNativeRealmID = function() return 0 end, function() return 0 end
+GetNormalizedRealmName, GetRealmName = function() return "" end, function() return "" end
+M.units.player = { faction="Alliance", class="MAGE", name="Example" }
+M.FireEvent("PLAYER_LOGIN")
+M.RunTimers()
+ns.Gallery.Open()
+page = ns.Options.page
+page.sort.opts.set("mine")
+H.checkTrue("no scope yet", page.empty:IsShown())
+M.units.player.guid = "Player-6941-00001234"
+M.Tick(4)
+H.check("late realm refreshes favorites", page.empty:IsShown(), false)
+H.check("saved favorite visible", page.cards[1].vote.text:GetText(), "1")
+GetRealmID, GetNativeRealmID, GetNormalizedRealmName, GetRealmName = oldRealmID, native, oldName, oldRaw
+H.check("no errors in favorites", #M.errors, 0, M.errors[1])

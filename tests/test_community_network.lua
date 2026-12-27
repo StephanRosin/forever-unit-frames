@@ -2,9 +2,9 @@
 -- Use the shipped transport, including its registration, pacing and filters.
 local now, clients, packets = 0, {}, {}
 local entry = { discussion = 18 }
-local function client(realm, faction, db, name, guid)
-    local c = { events = {}, faction = faction, realm = realm, saved = db or {}, calls = 0 }
-    local ns = { Community = { Filter = function(raid) return raid and {} or {entry} end } }
+local function client(realm, faction, db, name, guid, cards)
+    local c = { events = {}, faction = faction, realm = realm, guid = guid, saved = db or {}, calls = 0, data = 0 }
+    local ns = { Community = { Filter = function(raid) return raid and {} or cards or {entry} end } }
     function ns.On(event, fn) c.events[event] = fn end
     ns.Listen = ns.On
     function ns.Fire(event, ...)
@@ -17,7 +17,7 @@ local function client(realm, faction, db, name, guid)
         ForeverUnitFramesDB = c.saved,
         GetRealmID = function() return c.realm end,
         GetNativeRealmID = function() return 0 end,
-        UnitGUID = function() return guid end,
+        UnitGUID = function() return c.guid end,
         GetNormalizedRealmName = function() return name end,
         GetRealmName = function() return name end,
         UnitFactionGroup = function() return c.faction end,
@@ -34,6 +34,11 @@ local function client(realm, faction, db, name, guid)
             c.joined = nil
         end,
         C_Timer = { NewTicker = function(sec, fn)
+            if sec == 2 then
+                assert(not c.lookup)
+                c.lookup = fn
+                return { Cancel = function() c.lookup = nil end }
+            end
             assert(sec == 1 and not c.tick)
             c.tick = fn
             return { Cancel = function() c.tick = nil end }
@@ -47,6 +52,7 @@ local function client(realm, faction, db, name, guid)
                 assert((kind == "CHANNEL" and id == 4 and c.joined) or (kind == "GUILD" and c.guild))
                 c.calls, c.last = c.calls + 1, now
                 if c.throttle then return 3 end
+                if text:find(";D", 1, true) then c.data = c.data + 1 end
                 packets[#packets + 1] = { text = text, sender = c, kind = kind }
                 return 0
             end,
@@ -65,7 +71,10 @@ end
 local function advance(seconds)
     for i = 1, seconds do
         now = now + 1
-        for _, c in ipairs(clients) do if c.tick then c.tick() end end
+        for _, c in ipairs(clients) do
+            if c.lookup and now % 2 == 0 then c.lookup() end
+            if c.tick then c.tick() end
+        end
         for _, p in ipairs(packets) do
             for _, c in ipairs(clients) do
                 if c.tick and ((p.kind == "CHANNEL" and c.joined == p.sender.joined)
@@ -157,3 +166,96 @@ H.check("separate rulesets", pvp.votes.Read(entry), 0)
 H.check("separate factions", horde.votes.Read(entry), 0)
 H.check("no unsafe access to GUID", hidden.joined, nil)
 H.checkTrue("world saved", eu.saved.communityVotes and eu.saved.communityVotes.EUPvEA)
+
+-- A late server lookup can select an existing book. Preserve the explicit
+-- choice (including a withdrawal) under its own identity, not the temporary ID.
+clients = {}
+local function bookWith(rows)
+    return { communityVotes = { EUPvEA = { id = "1111111111111111", rows = rows } } }
+end
+local ownKey = "u18.1111111111111111"
+for _, rev in ipairs({ 1, 2 }) do
+    local saved = bookWith({ [ownKey] = rev })
+    local user = client(0, "Alliance", saved, "Test")
+    user.votes.Toggle(entry)
+    if rev == 1 then user.votes.Toggle(entry) end
+    user.guid = "Player-6941-00001234"
+    user.events.PLAYER_ENTERING_WORLD()
+    H.check("late server preserves explicit choice", saved.communityVotes.EUPvEA.rows[ownKey], rev + 1)
+    H.check("no duplicate from temporary ID", user.votes.Read(entry), (rev + 1) % 2)
+    user.faction = "Horde"
+    user.events.PLAYER_ENTERING_WORLD()
+    H.check("do not carry a choice across factions", user.votes.Read(entry), 0)
+end
+
+-- Both players voted/synced by name before their server IDs arrived.
+-- The second player must not carry a temporary peer ID across the move.
+clients = {}
+local voter = client(0, "Alliance", bookWith({ [ownKey] = 2 }), "Test")
+local otherUser = client(0, "Alliance", {}, "Test")
+voter.votes.Toggle(entry)
+advance(10)
+H.check("provisional vote arrived", otherUser.votes.Read(entry), 1)
+voter.guid, otherUser.guid = "Player-6941-00001234", "Player-6947-00001235"
+advance(20)
+H.check("no further event required", voter.joined, "FUFHeartsAEUPvE")
+H.check("new identity continues saved revision", voter.saved.communityVotes.EUPvEA.rows[ownKey], 3)
+H.check("no duplicate after both migrate", otherUser.votes.Read(entry), 1)
+voter.votes.Toggle(entry)
+advance(20)
+H.check("withdrawal clears the only vote", otherUser.votes.Read(entry), 0)
+
+-- Turning off sharing should leave local realm lookup running.
+clients = {}
+local offline = client(0, "Alliance", bookWith({ [ownKey] = 2 }), "Test")
+offline.votes.Toggle(entry)
+offline.sync.Toggle()
+offline.guid = "Player-6941-00001234"
+advance(10)
+H.check("lookup continues when sync off", offline.saved.communityVotes.EUPvEA.rows[ownKey], 3)
+H.check("lookup stopped once confirmed", offline.lookup, nil)
+H.check("no transmission while looking up", offline.calls, 0)
+offline.events.PLAYER_LOGOUT()
+local again = client(0, "Alliance", offline.saved, "Test", offline.guid)
+H.checkTrue("offline vote survives reload", select(2, again.votes.Read(entry)))
+
+-- A missing card may return after a change of addon version.
+clients = {}
+local user, observer = client(7, "Alliance"), client(7, "Alliance")
+user.votes.Toggle(entry)
+advance(10)
+user.votes.Toggle(entry)
+advance(10)
+user.events.PLAYER_LOGOUT()
+local older = client(7, "Alliance", user.saved, nil, nil, {})
+advance(10)
+older.events.PLAYER_LOGOUT()
+local back = client(7, "Alliance", user.saved)
+back.votes.Toggle(entry)
+advance(10)
+H.check("returning card continues at revision three", observer.votes.Read(entry), 1)
+
+local function history(card, n)
+    local rows = {}
+    for i = 1, n do rows[("%s.%x%015x"):format(card, i % 16, i)] = 1 end
+    return { communityVotes = { ["7A"] = { rows = rows } } }
+end
+clients = {}
+local newer = client(7, "Alliance", history("u19", 1600), nil, nil, {entry, {discussion=19}})
+local older = client(7, "Alliance")
+advance(1800)
+H.check("no replay for unknown cards", newer.data + older.data, 0)
+older.votes.Toggle(entry)
+advance(10)
+H.check("shared card still works", newer.votes.Read(entry), 1)
+
+-- Requests from new clients must not keep resetting the first buckets.
+clients = {}
+local source = client(7, "Alliance", history("u18", 3200))
+local receiver = client(7, "Alliance")
+for minute = 1, 30 do
+    local visitor = client(7, "Alliance")
+    advance(60)
+    visitor.events.PLAYER_LOGOUT()
+end
+H.check("all buckets delivered despite churn", receiver.votes.Read(entry), 3200)

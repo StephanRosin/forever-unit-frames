@@ -65,8 +65,8 @@ local function unit(view, def, scale)
     end
 end
 
-local function raidPanel(view, size, get, scale, id)
-    local panel = id ~= nil
+local function raidPanel(view, size, get, scale, id, blocks)
+    local panel = not blocks
     local inset = get("cellBorder") and get("cellBorderSize") or 0
     local shape = {
         cellWidth = get("cellWidth"), cellHeight = id == "pets" and get("petsCellHeight") or get("cellHeight"),
@@ -81,15 +81,19 @@ local function raidPanel(view, size, get, scale, id)
     if panel then
         counts[1] = #ns.RaidTestMode.PanelMembers(id, size, get("mainTanksRole"))
     else
-        local blocks = Layout.Blocks(get("groupBy"), size, get("sortBy"), get("classOrder"))
         local lists = ns.RaidTestMode.Distribute(blocks, ns.RaidTestMode.Members(size), size, get("sortBy"))
         for i, list in ipairs(lists) do counts[i] = Layout.Room(blocks[i], #list, get("hideEmpty")) or 0 end
     end
     local sizes = {}
     for i, n in ipairs(counts) do sizes[i] = n > 0 and { Layout.BlockSize(shape, n) } or false end
     local positions, width, height = Layout.Arrange(shape, sizes)
-    if width == 0 then return end
-    local xKey, yKey = panel and id .. "X" or "x", panel and id .. "Y" or "y"
+    -- A class may be absent from the sample roster. Keep its anchor
+    -- reachable just like Panel.Size, without painting a fake member.
+    if width == 0 then width, height = Layout.BlockSize(shape, 1) end
+    if blocks and id and get(id .. "Title") ~= "" then
+        height = height + ns.RaidPanel.OffsetTitle(positions)
+    end
+    local xKey, yKey = id and id .. "X" or "x", id and id .. "Y" or "y"
     local x, y = fit(view, view.profile[ns.Raid.Scope(size)], xKey, yKey, get(xKey), get(yKey),
         width * scale, height * scale, true)
     if size ~= view.size then return end
@@ -111,10 +115,20 @@ function Catalog.View(entry, size, width, height)
     local view = { profile = profile, frames = {}, size = size or 20, sizes = sizes,
         width = width or UIParent:GetWidth(), height = height or UIParent:GetHeight() }
     if entry.raid then
+        local own = ns.RaidOwnPanels
         local scale = ns.RaidConfig.FrameScale()
+        -- Legacy codes can cover a single size or omit the party size.
+        local preferred = view.size
+        view.size = sizes[1]
+        for _, n in ipairs(sizes) do
+            if n == preferred then view.size = n end
+        end
         for _, n in ipairs(sizes) do
             local function read(key) return ns.RaidConfig.ValueIn(profile, ns.Raid.Scope(n), key) end
-            raidPanel(view, n, read, scale)
+            for _, column in ipairs(own.Columns(n, read)) do
+                local get = column.slot and own.Reader(column.slot, read) or read
+                raidPanel(view, n, get, scale, column.slot and column.id, column.blocks)
+            end
             for _, panel in ipairs(ns.Raid.PANELS) do
                 if read(panel.id .. "Show") then raidPanel(view, n, read, scale, panel.id) end
             end

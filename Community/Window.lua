@@ -199,10 +199,10 @@ end)
 
 -- Leave the card under the pointer and any open copy field in place
 -- when a remote vote arrives. Re-sort on navigation or reopening.
-ns.Listen("COMMUNITY_VOTES", function(key)
+ns.Listen("COMMUNITY_VOTES", function(key, attached)
     local page = visible()
     if not page then return end
-    if key and page.order == "mine" then page.onShow(); return end
+    if (key or attached) and page.order == "mine" then page.onShow(); return end
     for _, card in ipairs(page.cards) do if card.entry then showVote(card) end end
 end)
 
@@ -251,7 +251,8 @@ local function showCard(page, card, entry, large)
     end
     local view = G.View(entry, page.size)
     showVote(card)
-    card.title:SetText(entry.name)
+    local size = entry.raid and view and view.size
+    card.title:SetText(size and size ~= page.size and (entry.name .. " · " .. size) or entry.name)
     card.source.text:SetText("GitHub  #" .. entry.discussion)
     local names = LOCALIZED_CLASS_NAMES_MALE or {}
     local label = entry.class and (names[entry.class] or entry.class) or L.COMMUNITY_ALL

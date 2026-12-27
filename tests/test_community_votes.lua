@@ -1,5 +1,6 @@
 local M = H.M
 local ns = H.LoadShipped()
+dofile("community_fixture.lua")(ns)
 local G = ns.Community
 local Votes = G.Votes
 local units, raids = G.Filter(false), G.Filter(true)
@@ -14,7 +15,7 @@ H.check("separate raid card", Votes.Read(raid), 0)
 local key = Votes.Key(unit) .. "." .. a.id
 local up = "D" .. key .. ":1"
 local down = "D" .. key .. ":2"
-local function route() return { cursor = {}, heard = {} } end
+local function route() return { queue = {}, queued = {}, heard = {} } end
 local r = route()
 Votes.Receive(a, r, down, 1)
 H.check("a peer cannot change own heart", Votes.Read(unit), 1)
@@ -28,12 +29,12 @@ H.check("independent votes add up", Votes.Read(unit), 2)
 Votes.Receive(b, r, down, 2)
 Votes.Receive(b, r, up, 3)
 H.check("late message cannot undo withdrawal", Votes.Read(unit), 1)
-local before = Votes.Summary(b)
+local before = Votes.Summary(b, Votes.Key(unit))
 for _, msg in ipairs({ "Dwrong", "D", "Q", "D" .. string.rep("x", 250),
     "Du999999999.0123456789abcdef:1", "D" .. key .. ":9999999999", "D" .. key .. ":03" }) do
     Votes.Receive(b, r, msg, 4)
 end
-H.check("malformed and unknown rows ignored", Votes.Summary(b), before)
+H.check("malformed and unknown rows ignored", Votes.Summary(b, Votes.Key(unit)), before)
 H.check("filtered down to own votes", #Votes.Sort(units, "mine"), 1)
 Votes.Attach(Votes.Open(db, "1A"))
 H.check("saved heart", select(2, Votes.Read(unit)), true)
@@ -53,7 +54,7 @@ local reply = route()
 for i = 1, 132 do
     Votes.Receive(b, r, ("D%s.%016x:%d"):format(Votes.Key(unit), i, i % 2 + 1), 10)
 end
-Votes.Receive(b, reply, Votes.Summary(c), 20)
+Votes.Receive(b, reply, Votes.Summary(c, Votes.Key(unit)), 20)
 local packets = 0
 for now = 30, 600, 6 do
     local data = Votes.Reply(b, reply, now)
@@ -63,9 +64,9 @@ for now = 30, 600, 6 do
     Votes.Receive(c, route(), data, now)
 end
 H.checkTrue("repair was paginated", packets > 1)
-H.check("versions converge", Votes.Summary(c), Votes.Summary(b))
+H.check("versions converge", Votes.Summary(c, Votes.Key(unit)), Votes.Summary(b, Votes.Key(unit)))
 H.check("count excludes withdrawals", c.count[Votes.Key(unit)], 67)
-Votes.Receive(b, reply, Votes.Summary(c), 610)
+Votes.Receive(b, reply, Votes.Summary(c, Votes.Key(unit)), 610)
 H.check("matching summaries need no data", Votes.Reply(b, reply, 620), nil)
 
 -- Two peers saw different withdrawals, but the same number of hearts.
@@ -74,15 +75,15 @@ local first = Votes.Key(unit) .. ".0123456789abcdef:"
 local other = Votes.Key(unit) .. ".0123456789abcdee:"
 Votes.Receive(left, route(), "D" .. first .. "1," .. other .. "2", 5)
 Votes.Receive(right, route(), "D" .. first .. "2," .. other .. "1", 5)
-H.checkTrue("simultaneous changes distinguished", Votes.Summary(left) ~= Votes.Summary(right))
+H.checkTrue("simultaneous changes distinguished", Votes.Summary(left, Votes.Key(unit)) ~= Votes.Summary(right, Votes.Key(unit)))
 local leftRoute, rightRoute = route(), route()
-Votes.Receive(left, leftRoute, Votes.Summary(right), 10)
-Votes.Receive(right, rightRoute, Votes.Summary(left), 10)
+Votes.Receive(left, leftRoute, Votes.Summary(right, Votes.Key(unit)), 10)
+Votes.Receive(right, rightRoute, Votes.Summary(left, Votes.Key(unit)), 10)
 local l, rmsg = Votes.Reply(left, leftRoute, 20), Votes.Reply(right, rightRoute, 20)
 Votes.Receive(left, leftRoute, rmsg, 21)
 Votes.Receive(right, rightRoute, l, 21)
 H.check("both withdrawals learned", left.count[Votes.Key(unit)], 0)
-H.check("peers agree", Votes.Summary(left), Votes.Summary(right))
+H.check("peers agree", Votes.Summary(left, Votes.Key(unit)), Votes.Summary(right, Votes.Key(unit)))
 
 -- Real options, with a realm and faction, including incoming votes while
 -- the original contribution URL is selected for copying.

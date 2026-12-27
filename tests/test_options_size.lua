@@ -1,5 +1,6 @@
 -- UIParent measures the usable area after the client's UI scale.
 local M, ns = H.M, H.LoadShipped()
+dofile("community_fixture.lua")(ns)
 local O, R = ns.Options, ns.RaidOptions
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()

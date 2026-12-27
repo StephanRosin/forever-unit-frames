@@ -20,7 +20,9 @@ for line in io.lines() do
         entry.code = ns.Codec.Encode(profile)
     end
     assert(entry.code:find(";"))
-    local view = assert(ns.Community.View(entry, 20, 1600, 900))
-    assert(#view.frames > 0 and #H.M.errors == 0)
+    for _, size in ipairs(sizes or { 20 }) do
+        local view = assert(ns.Community.View(entry, size, 1600, 900))
+        assert(view.size == size and #view.frames > 0 and #H.M.errors == 0)
+    end
     io.write(entry.code, "\n")
 end
