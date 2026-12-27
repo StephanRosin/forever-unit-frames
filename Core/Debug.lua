@@ -252,6 +252,10 @@ end
 -- without touching the command code.
 local handler = SlashCmdList.FOREVERUNITFRAMES
 SlashCmdList.FOREVERUNITFRAMES = function(msg)
+    if type(msg) == "string" and msg:lower():match("^%s*votedebug%s*$") then
+        ns.Community.VoteSync.Debug()
+        return
+    end
     if type(msg) == "string" and msg:lower():match("^%s*raiddebug%s*$") then
         Debug.Raid()
         return

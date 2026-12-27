@@ -2,7 +2,7 @@
 -- Use the shipped transport, including its registration, pacing and filters.
 local now, clients, packets = 0, {}, {}
 local entry = { discussion = 18 }
-local function client(realm, faction, db, name)
+local function client(realm, faction, db, name, guid)
     local c = { events = {}, faction = faction, realm = realm, saved = db or {}, calls = 0 }
     local ns = { Community = { Filter = function(raid) return raid and {} or {entry} end } }
     function ns.On(event, fn) c.events[event] = fn end
@@ -16,6 +16,8 @@ local function client(realm, faction, db, name)
     local env = setmetatable({
         ForeverUnitFramesDB = c.saved,
         GetRealmID = function() return c.realm end,
+        GetNativeRealmID = function() return 0 end,
+        UnitGUID = function() return guid end,
         GetNormalizedRealmName = function() return name end,
         GetRealmName = function() return name end,
         UnitFactionGroup = function() return c.faction end,
@@ -139,3 +141,19 @@ advance(12)
 H.check("same channel with or without realm ID", named.joined, numbered.joined)
 H.check("name-only player can vote", numbered.votes.Read(entry), 1)
 H.check("separate name-only realms", other.votes.Read(entry), 0)
+
+-- Forever can leave both names blank and return zero for both numeric
+-- APIs. Characters of the same world can have different internal IDs.
+local eu = client(0, "Alliance", {}, "", "Player-6941-0000ABCD")
+local peer = client(0, "Alliance", {}, "", "Player-6947-0000FFFF")
+local pvp = client(0, "Alliance", {}, "", "Player-6942-0000ABCD")
+local horde = client(0, "Horde", {}, "", "Player-6941-0000FFFF")
+local hidden = client(0, "Alliance", {}, "", H.M.Secret("Player-6941-0000FFFF"))
+eu.votes.Toggle(entry)
+advance(15)
+H.check("realm from server number", eu.joined, "FUFHeartsAEUPvE")
+H.check("same world reaches peers", peer.votes.Read(entry), 1)
+H.check("separate rulesets", pvp.votes.Read(entry), 0)
+H.check("separate factions", horde.votes.Read(entry), 0)
+H.check("no unsafe access to GUID", hidden.joined, nil)
+H.checkTrue("world saved", eu.saved.communityVotes and eu.saved.communityVotes.EUPvEA)

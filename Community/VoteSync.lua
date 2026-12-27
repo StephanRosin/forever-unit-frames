@@ -7,6 +7,7 @@ local PREFIX = "FUFHearts1"
 local JOIN_RETRY, QUERY_INTERVAL, BACKOFF = 120, 120, 15
 local book, scope, channel, ticker, registered, joined, nextJoin
 local routes, status = {}, "waiting"
+local sent, received, resultCode = 0, 0, nil
 
 local function state(value)
     if status == value then return end
@@ -60,6 +61,10 @@ end
 local function send(kind, r, msg, now)
     local target = kind == "CHANNEL" and r.target or nil
     local result = Safe.Call(C_ChatInfo.SendAddonMessage, PREFIX, scope .. msg, kind, target)
+    if kind == "CHANNEL" then
+        resultCode = tostring(result)
+        if result == 0 or result == true then sent = sent + 1 end
+    end
     if result == 0 or result == true then return true end
     r.retry = now + BACKOFF
     return false
@@ -153,32 +158,75 @@ local function namedRealm()
     return ("n%08x"):format(n)
 end
 
--- Prefer the same realm name on all peers, including clients which have
--- a numeric ID. A loading screen may temporarily hide that name again.
-local realmName
+-- Realm groups reported for Forever, December 2026. Only use confirmed
+-- assignments. Unknown internal servers stay separate when no name exists.
+-- Source: WuberAddon/wuber, 093468ea, Wuber/Core/Base.lua (server census).
+local worlds = {}
+local function servers(world, ...)
+    for _, id in ipairs({ ... }) do worlds[id] = world end
+end
+servers("EUPvE", 6841, 6855, 6937, 6939, 6941, 6945, 6947, 6949)
+servers("EUPvP", 6842, 6856, 6938, 6940, 6942, 6946, 6948, 6950)
+servers("EURPPvP", 6943, 6951)
+servers("USPvE", 6794, 6796, 6797, 6921, 6923, 6925, 6929, 6931, 6933)
+servers("USPvP", 6798, 6800, 6801, 6922, 6924, 6926, 6930, 6932, 6934)
+servers("USRP", 6928, 7055)
+servers("USRPPvP", 6927, 6935)
+
+-- Some builds return blank realm names and zero for both realm APIs.
+-- Extract only the server number. Never persist or send a character GUID.
+local function serverID()
+    local guid = Safe.Call(UnitGUID, "player")
+    if type(guid) == "string" then
+        local server = guid:match("^Player%-(%d+)%-")
+        if server and tonumber(server) > 0 then return tonumber(server) end
+    end
+    local native = tonumber(Safe.Call(GetNativeRealmID))
+    if native and native > 0 then return native end
+end
+
+local realmName, server, world, side
 local function attach()
     local id = tonumber(Safe.Call(GetRealmID))
     local faction = Safe.Call(UnitFactionGroup, "player")
     if faction ~= "Alliance" and faction ~= "Horde" then return end
     realmName = realmName or namedRealm()
-    local realm = realmName or (id and id > 0 and id)
+    server = server or serverID()
+    local realm = worlds[server] or worlds[id] or realmName or server or (id and id > 0 and id)
     if not realm then return end
-    local key = realm .. faction:sub(1, 1)
+    world, side = realm, faction
+    local suffix = faction:sub(1, 1)
+    local key = realm .. suffix
     if scope ~= key .. ";" then
         stop()
-        scope, channel = key .. ";", "FUFHearts" .. faction:sub(1, 1) .. realm
+        sent, received, resultCode = 0, 0, nil
+        scope, channel = key .. ";", "FUFHearts" .. suffix .. realm
         local db = ForeverUnitFramesDB
         if type(db.communityVotes) ~= "table" then db.communityVotes = {} end
-        if realmName and id and id > 0 then
-            local prior = id .. faction:sub(1, 1)
-            if not db.communityVotes[key] and db.communityVotes[prior] then
+        local function migrate(previous)
+            if not previous or db.communityVotes[key] then return end
+            local prior = previous .. suffix
+            if db.communityVotes[prior] then
                 db.communityVotes[key], db.communityVotes[prior] = db.communityVotes[prior], nil
             end
         end
+        migrate(realmName)
+        migrate(server)
+        if id and id > 0 then migrate(id) end
         book = Votes.Open(db.communityVotes, key)
         Votes.Attach(book)
     end
     start()
+end
+
+-- Local diagnostics only. A successful send means enqueued by WoW.
+-- The channel can also echo our own messages.
+function Sync.Debug()
+    ns.Print(("votes: server=%s realm=%s faction=%s ready=%s sync=%s"):format(
+        server or "-", world or "-", side or "-", tostring(Votes.Ready()), status))
+    ns.Print(("channel=%s slot=%s prefix=%s sent=%d received=%d result=%s"):format(
+        channel or "-", channel and channelID() or "-", tostring(registered == true),
+        sent, received, resultCode or "-"))
 end
 
 -- Retry only when a player has actually opened the gallery. The button
@@ -214,6 +262,7 @@ ns.On("CHAT_MSG_ADDON", function(_, prefix, msg, kind, sender, _, _, localID, na
     if kind == "CHANNEL" and Safe.Number(localID) ~= r.target
         and (Safe.Plain(name, "string") or ""):lower() ~= channel:lower() then return end
     local now = GetTime()
+    if kind == "CHANNEL" then received = received + 1 end
     local changed, identical = Votes.Receive(book, r, msg:sub(#scope + 1), now)
     -- One summary per group of peers in agreement is enough.
     if identical then r.query = nextQuery(now) end

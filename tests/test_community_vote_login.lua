@@ -51,3 +51,18 @@ click(after)
 H.check("withdraw after reload", after.text:GetText(), "0")
 GetRealmID, GetNormalizedRealmName, GetRealmName = oldRealmID, oldName, oldRaw
 H.check("no errors", #M.errors, 0, M.errors[1])
+
+ns = H.LoadShipped()
+local native = GetNativeRealmID
+GetNativeRealmID, GetRealmID = function() return 0 end, function() return 0 end
+GetNormalizedRealmName, GetRealmName = function() return "" end, function() return "" end
+M.units.player = { faction="Alliance", class="MAGE", name="Example", guid="Player-6941-0000DEAD" }
+M.FireEvent("PLAYER_LOGIN")
+M.RunTimers()
+M.chat = {}
+SlashCmdList.FOREVERUNITFRAMES("votedebug")
+local debugText = table.concat(M.chat, " ")
+H.checkTrue("live login inputs", debugText:find("server=6941 realm=EUPvE faction=Alliance ready=true", 1, true))
+H.check("no GUID in debug", debugText:find("DEAD", 1, true), nil)
+H.check("no errors after real login inputs", #M.errors, 0, M.errors[1])
+GetRealmID, GetNativeRealmID, GetNormalizedRealmName, GetRealmName = oldRealmID, native, oldName, oldRaw
