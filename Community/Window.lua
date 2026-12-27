@@ -180,7 +180,8 @@ local function showCard(page, card, entry, large)
     local names = LOCALIZED_CLASS_NAMES_MALE or {}
     local label = entry.class and (names[entry.class] or entry.class) or L.COMMUNITY_ALL
     card.by:SetText(label .. "  /  " .. entry.author)
-    card.description:SetText(L["COMMUNITY_" .. entry.key])
+    local desc = entry.description
+    card.description:SetText(desc and (desc[ns.Locale.Current()] or desc.enUS) or L["COMMUNITY_" .. entry.key])
     card.canvas:SetShown(view ~= nil)
     card.try:SetEnabled(view ~= nil and not InCombatLockdown())
     if not view then card.note:SetText(L.COMMUNITY_INVALID); return end

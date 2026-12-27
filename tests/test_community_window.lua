@@ -6,6 +6,9 @@ local function click(b) b:GetScript("OnClick")(b) end
 for key in H.ReadFile("Community/Window.lua"):gmatch("L%.(COMMUNITY_[%w_]+)") do
     H.checkTrue("label exists " .. key, ns.Locales.enUS[key])
 end
+G.imports = {}
+G.Import(18, "unit", "Example", "Demo", "", "Gruppe", "Party", "1;pW250")
+G.Import(18, "raid", "Example", "Demo Raid", "", "Schlachtzug", "Raid", "3;aCW120")
 ns.Options.Open("profiles")
 click(ns.Options.community.button)
 local O = ns.Options
@@ -24,11 +27,15 @@ H.checkTrue("three units", w.cards[3]:IsShown())
 w.classes:GetScript("OnEnter")(w.classes)
 w.classes:GetScript("OnLeave")(w.classes)
 local repo = "https://github.com/StephanRosin/forever-unit-frames/discussions/"
-for i, id in ipairs({ 12, 13, 17 }) do
+for i, id in ipairs({ 18, 12, 13 }) do
     click(w.cards[i].source)
     H.checkTrue("link shown", w.link:IsShown())
     H.check("link to original unit setup", w.link:GetText(), repo .. id)
 end
+H.check("imported description", w.cards[1].description:GetText(), "Party")
+click(w.next)
+H.check("second page", w.cards[1].entry.discussion, 17)
+click(w.prev)
 click(O.tabButtons[2])
 w = O.page
 H.check("raid tab", O.currentTab, "communityRaid")
@@ -36,9 +43,10 @@ w.sizes:GetScript("OnEnter")(w.sizes)
 w.sizes:GetScript("OnLeave")(w.sizes)
 H.check("previous URL hidden", w.link:IsShown(), false)
 click(w.cards[1].source)
-H.check("raid shares the original post", w.link:GetText(), repo .. "12")
+H.check("raid shares the original post", w.link:GetText(), repo .. "18")
 w.classes.opts.set("MAGE")
-H.checkTrue("empty filter", w.empty:IsShown())
+H.check("universal raid in class filter", w.cards[1].entry.discussion, 18)
+H.check("class-specific raid hidden", w.cards[2]:IsShown(), false)
 w.classes.opts.set("PRIEST")
 w.sizes.opts.set(10)
 H.check("raid selected", w.cards[1].entry.raid, true)
@@ -104,6 +112,7 @@ ns.Config.Set("general", "language", "deDE")
 H.check("community survives language change", O.currentScope, "community")
 H.check("current tab in German", O.tabButtons[1].text:GetText(), ns.Locales.deDE.COMMUNITY_UNITS)
 H.checkTrue("cards rebuilt in the options window", O.page.cards[1]:IsVisible())
+H.check("localised description", O.page.cards[1].description:GetText(), "Gruppe")
 click(O.navButtons.player)
 H.checkTrue("frame controls restored", O.resetFrameButton:IsShown() and O.copyRow:IsShown())
 H.check("no share errors", #M.errors, 0, M.errors[1])

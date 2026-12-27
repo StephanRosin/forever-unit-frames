@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- Only curated, non-executable layout data. Never import other people's
 -- actions or personal fields, even if a future entry still contains them.
-local Catalog = {}
+local Catalog = { imports = {} }
 ns.Community = Catalog
 local private = {
     clickCast = true, cancelBuffs = true, manaWarnClick = true, manaWarnClickKey = true, manaWarnClickWhat = true,
@@ -50,11 +50,26 @@ function Catalog.Decode(entry)
     return layout(p, entry.raid), sizes
 end
 
+-- Tracker rows are in import order. A newer review of the same discussion
+-- replaces just that tab's card, including older hand-curated versions.
+function Catalog.Import(id, kind, author, name, class, de, en, code)
+    table.insert(Catalog.imports, 1, {
+        discussion = id, raid = kind == "raid", author = author, name = name,
+        class = class ~= "" and class or nil, description = { deDE = de, enUS = en },
+        code = code, localOnly = true,
+    })
+end
+
 function Catalog.Filter(raid, class)
-    local entries = {}
-    for _, entry in ipairs(Catalog.entries) do
-        if (not not entry.raid) == raid and (not class or not entry.class or entry.class == class) then
-            entries[#entries + 1] = entry
+    local entries, seen = {}, {}
+    for _, group in ipairs({ Catalog.imports, Catalog.entries }) do
+        for _, entry in ipairs(group) do
+            if (not not entry.raid) == raid and not seen[entry.discussion] then
+                seen[entry.discussion] = true
+                if not class or not entry.class or entry.class == class then
+                    entries[#entries + 1] = entry
+                end
+            end
         end
     end
     return entries

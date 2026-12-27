@@ -3,6 +3,20 @@ local ns = H.LoadShipped()
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 local G, C, RC, T = ns.Community, ns.Config, ns.RaidConfig, ns.RaidTemplates
+for _, entry in ipairs(G.imports) do
+    local view = G.View(entry, 20, 1600, 900)
+    H.checkTrue("import has a preview " .. entry.name, view and #view.frames > 0)
+    H.checkTrue("import stays local", entry.localOnly)
+    H.checkTrue("import has a description", entry.description.enUS and entry.description.deDE)
+end
+-- Exercise replacement and class filtering independently of the local catalogue.
+G.imports = {}
+G.Import(12, "unit", "Example", "Demo", "MAGE", "Beispiel", "Example", "1;pW200")
+H.check("new unit replaces existing", #G.Filter(false), 3)
+H.check("new class", G.Filter(false, "MAGE")[1].name, "Demo")
+H.check("no stale duplicate for original class", #G.Filter(false, "PRIEST"), 2)
+H.check("same discussion keeps raid card", #G.Filter(true), 1)
+G.imports = {}
 local units, raids = G.Filter(false), G.Filter(true)
 H.check("priest and universal setups", #G.Filter(false, "PRIEST"), #units)
 H.check("warrior sees universal layouts", #G.Filter(false, "WARRIOR"), 2)

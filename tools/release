@@ -11,7 +11,7 @@ PROJECT_ID=1708698
 # CurseForge game version "WoW Forever 1.60.1" (Interface 16001).
 GAME_VERSION_ID=17053
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-if grep -Eq 'localOnly[[:space:]]*=[[:space:]]*true' "$HERE/Community/Entries.lua"; then
+if grep -Eq 'localOnly[[:space:]]*=[[:space:]]*true|Community[.]Import[(]' "$HERE/Community/Entries.lua"; then
     echo "Community layouts for local testing only: obtain consent or remove them before release." >&2
     exit 1
 fi
