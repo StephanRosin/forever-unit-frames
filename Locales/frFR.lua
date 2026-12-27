@@ -2196,3 +2196,4 @@ L.NEWS_0_103_0_COMBO = "Joueur > État > Points de combo. Activez la rangée ind
 L.NEWS_0_103_0_MANA = "Joueur > Barres > Mana du druide. Activez Mana à côté de la ressource et réglez sa largeur."
 L.NEWS_0_104_0_LOOK = "Fenêtre Smart Buffs : choisissez la police, sa taille et la largeur dans /fuf raid. Sans réglage, l'aspect reste le même."
 L.NEWS_0_104_0_LINES = "Fenêtre Smart Buffs : les noms sur deux lignes ne se chevauchent plus."
+L.NEWS_0_104_1_BUFF_TOOLTIP = "Sur les cadres du joueur et de la cible, les infobulles des améliorations s’affichent désormais au-dessus de l’icône pour que le curseur ne masque pas le texte."
