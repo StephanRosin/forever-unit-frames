@@ -149,6 +149,7 @@ Raid\BuffWatchNames.lua
 Raid\BuffWatchWindow.lua
 Community\Catalog.lua
 Community\Entries.lua
+Community\Votes.lua
 Community\Layout.lua
 Community\Trial.lua
 Community\Preview.lua
@@ -157,5 +158,6 @@ Core\News.lua
 Options\News.lua
 Core\Debug.lua
 Core\Boot.lua
+Community\VoteSync.lua
 Core\BlizzardFonts.lua
 Core\PlatynatorFonts.lua

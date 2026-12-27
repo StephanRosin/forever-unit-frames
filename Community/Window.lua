@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local G, L, W, S, Chrome = ns.Community, ns.L, ns.Widgets, ns.Style, ns.Chrome
+local Votes = G.Votes
 local Gallery = {}
 ns.Gallery = Gallery
 
@@ -132,10 +133,79 @@ local function source(page, entry)
     page.notice:SetText(L.COMMUNITY_SOURCE:format(entry.name))
     S.Paint(page.notice, "accent")
     page.link:SetText(DISCUSSIONS .. entry.discussion)
+    page.sync:Hide()
     page.link:Show()
     page.link.edit:SetFocus()
     page.link.edit:HighlightText()
 end
+
+local function tooltip(b, tip)
+    b:HookScript("OnEnter", function()
+        GameTooltip:SetOwner(b, "ANCHOR_LEFT")
+        GameTooltip:SetText(tip(), 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:HookScript("OnLeave", function() if GameTooltip:IsOwned(b) then GameTooltip:Hide() end end)
+end
+
+-- Draw the icon independently of the font (some locales lack a heart).
+local function heart(b)
+    b.text:ClearAllPoints()
+    b.text:SetPoint("CENTER", b, "CENTER", 10, 0)
+    local strips = {}
+    local function strip(x, y, w)
+        local t = b:CreateTexture(nil, "OVERLAY")
+        t:SetPoint("TOPLEFT", b, "CENTER", x - 24, 6 - y)
+        t:SetSize(w, 1)
+        strips[#strips + 1] = t
+    end
+    strip(2, 0, 3)
+    strip(8, 0, 3)
+    strip(1, 1, 5)
+    strip(7, 1, 5)
+    for y = 2, 10 do
+        local start = math.max(0, y - 4)
+        strip(start, y, 13 - 2 * start)
+    end
+    return function(mine)
+        for _, t in ipairs(strips) do
+            if mine then t:SetColorTexture(1, 0.23, 0.36, 1)
+            else t:SetColorTexture(0.63, 0.62, 0.60, 1) end
+        end
+    end
+end
+
+local function showVote(card)
+    local count, mine = Votes.Read(card.entry)
+    card.vote:SetEnabled(Votes.Ready())
+    card.vote.text:SetText(tostring(count))
+    card.paintHeart(mine)
+end
+
+local function showSync(page)
+    local status = G.VoteSync.Status()
+    page.sync.text:SetText(status == "on" and L.COMMUNITY_SYNC_ON
+        or status == "off" and L.COMMUNITY_SYNC_OFF or L.COMMUNITY_SYNC_WAIT)
+end
+
+local function visible()
+    local page = ns.Options.page
+    if page and page.sync and page:IsVisible() then return page end
+end
+
+ns.Listen("COMMUNITY_SYNC", function()
+    local page = visible()
+    if page then showSync(page) end
+end)
+
+-- Leave the card under the pointer and any open copy field in place
+-- when a remote vote arrives. Re-sort on navigation or reopening.
+ns.Listen("COMMUNITY_VOTES", function(key)
+    local page = visible()
+    if not page then return end
+    if key and page.order == "mine" then page.onShow(); return end
+    for _, card in ipairs(page.cards) do if card.entry then showVote(card) end end
+end)
 
 local function createCard(page, i)
     local row = CreateFrame("Frame", nil, page)
@@ -155,6 +225,12 @@ local function createCard(page, i)
     local x = row:GetWidth() - 146
     row.try = button(row, L.COMMUNITY_TRY, 136, x, inset + 15, function() try(row, page.size) end)
     row.source = button(row, "", 136, x, inset + 48, function() source(page, row.entry) end)
+    row.vote = button(row, "", 136, x, inset + 80, function() Votes.Toggle(row.entry) end)
+    row.paintHeart = heart(row.vote)
+    tooltip(row.vote, function()
+        local _, mine = Votes.Read(row.entry)
+        return (mine and L.COMMUNITY_UNVOTE or L.COMMUNITY_VOTE) .. "\n" .. L.COMMUNITY_VOTE_HINT
+    end)
     return row
 end
 
@@ -172,9 +248,10 @@ local function showCard(page, card, entry, large)
         local _, _, _, _, y = fs:GetPoint(1)
         fs:ClearAllPoints()
         fs:SetPoint("TOPLEFT", card, "TOPLEFT", x, y)
-        fs:SetWidth(card:GetWidth() - x - (fs == card.note and 10 or 152))
+        fs:SetWidth(card:GetWidth() - x - 152)
     end
     local view = G.View(entry, page.size)
+    showVote(card)
     card.title:SetText(entry.name)
     card.source.text:SetText("GitHub  #" .. entry.discussion)
     local names = LOCALIZED_CLASS_NAMES_MALE or {}
@@ -238,13 +315,17 @@ local function sharingPane(page)
 end
 
 local function refresh(page)
-    local entries = G.Filter(page.isRaid, page.class)
+    local entries = Votes.Sort(G.Filter(page.isRaid, page.class), page.order)
     local last = math.max(1, math.ceil(#entries / PER_PAGE))
     page.index = math.max(1, math.min(page.index, last))
     for i, row in ipairs(page.cards) do
         showCard(page, row, entries[(page.index - 1) * PER_PAGE + i], page.isRaid and #entries == 1)
     end
+    page.empty:SetText(page.order == "mine" and L.COMMUNITY_NO_HEARTS or L.COMMUNITY_EMPTY)
     page.empty:SetShown(#entries == 0)
+    page.sort:Refresh()
+    page.sync:Show()
+    showSync(page)
     page.classes:Refresh()
     if page.sizes then page.sizes:Refresh() end
     page.prev:SetShown(last > 1)
@@ -265,6 +346,12 @@ local function browsingPane(page, raid)
         page.sizes = picker(page, 80, 206, sizes, function() return page.size end,
             function(v) page.size = v; refresh(page) end)
     end
+    page.order = "popular"
+    page.sort = picker(page, 154, raid and 296 or 206, function()
+        return { { value = "popular", text = L.COMMUNITY_POPULAR }, { value = "new", text = L.COMMUNITY_NEW },
+            { value = "mine", text = L.COMMUNITY_MINE } }
+    end, function() return page.order end,
+        function(v) page.order = v; page.index = 1; refresh(page) end)
     page.prev = button(page, "<", 38, page.width - 138, 7, function() page.index = page.index - 1; refresh(page) end)
     page.next = button(page, ">", 38, page.width - 48, 7, function() page.index = page.index + 1; refresh(page) end)
     page.counter = text(page, page.width - 100, 12, 52, 12, "text")
@@ -272,7 +359,9 @@ local function browsingPane(page, raid)
     page.rowHeight = math.floor((page.height - 92) / PER_PAGE)
     page.cards = {}
     for i = 1, PER_PAGE do page.cards[i] = createCard(page, i) end
-    page.notice = text(page, INSET, page.height - 52, page.width - 2 * INSET, 12, "muted")
+    page.sync = button(page, "", 144, page.width - 154, page.height - 36, G.VoteSync.Toggle)
+    tooltip(page.sync, function() return L.COMMUNITY_SYNC_HINT end)
+    page.notice = text(page, INSET, page.height - 52, page.width - 174, 12, "muted")
     page.link = W.TextArea(page, { width = page.width - 2 * INSET, height = 30, readOnly = true })
     page.link:SetPoint("TOPLEFT", page, "TOPLEFT", INSET, 35 - page.height)
     page.empty = text(page, INSET, 138, page.width - 2 * INSET, 15, "text")

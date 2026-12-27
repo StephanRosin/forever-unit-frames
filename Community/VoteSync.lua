@@ -1,0 +1,194 @@
+local _, ns = ...
+
+local Votes, Safe = ns.Community.Votes, ns.Secrets
+local Sync = {}
+ns.Community.VoteSync = Sync
+local PREFIX = "FUFHearts1"
+local JOIN_RETRY, QUERY_INTERVAL, BACKOFF = 120, 120, 15
+local book, scope, channel, ticker, registered, joined, nextJoin
+local routes, status = {}, "waiting"
+
+local function state(value)
+    if status == value then return end
+    status = value
+    ns.Fire("COMMUNITY_SYNC")
+end
+
+function Sync.Status() return status end
+
+local function blocked()
+    return InCombatLockdown() or (C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown())
+end
+
+local function channelID()
+    local id = Safe.Call(GetChannelName, channel)
+    if type(id) == "number" and id > 0 then return id end
+end
+
+local function join(now)
+    local id = channelID()
+    if id or now < nextJoin then return id end
+    nextJoin = now + JOIN_RETRY
+    -- Never leave another channel or take the last slot. No permanent
+    -- membership, no ordinary chat messages, even on a refused join.
+    if not JoinTemporaryChannel or not GetChannelList or select("#", GetChannelList()) >= 19 * 3 then return end
+    joined = true
+    local ok, result = pcall(JoinTemporaryChannel, channel)
+    if not ok or result == false then joined = nil end
+    return channelID()
+end
+
+local function nextQuery(now)
+    return now + QUERY_INTERVAL + math.random(0, 60)
+end
+
+local function route(kind, target, now)
+    if not target then routes[kind] = nil; return end
+    local r = routes[kind]
+    if not r or r.target ~= target then
+        -- A vote may predate the join, or have been made while offline.
+        local dirty = {}
+        for card in pairs(book.known) do
+            local key = card .. "." .. book.id
+            if book.rows[key] then dirty[key] = true end
+        end
+        routes[kind] = { target = target, cursor = {}, heard = {}, dirty = dirty,
+            query = now + math.random(1, 6), retry = 0 }
+    end
+end
+
+local function send(kind, r, msg, now)
+    local target = kind == "CHANNEL" and r.target or nil
+    local result = Safe.Call(C_ChatInfo.SendAddonMessage, PREFIX, scope .. msg, kind, target)
+    if result == 0 or result == true then return true end
+    r.retry = now + BACKOFF
+    return false
+end
+
+-- One packet per tick across all routes. Local clicks have priority and
+-- multiple changes to one heart coalesce into the latest revision.
+local function transmit(now)
+    for kind, r in pairs(routes) do
+        local key = next(r.dirty)
+        if key and now >= r.retry then
+            if send(kind, r, "D" .. key .. ":" .. book.rows[key], now) then r.dirty[key] = nil end
+            return
+        end
+    end
+    for kind, r in pairs(routes) do
+        if now >= r.retry and now >= r.query then
+            if send(kind, r, Votes.Summary(book), now) then
+                r.query = nextQuery(now)
+            end
+            return
+        end
+    end
+    for kind, r in pairs(routes) do
+        if now >= r.retry then
+            local msg = r.unsent or Votes.Reply(book, r, now)
+            if msg then
+                if send(kind, r, msg, now) then r.unsent = nil else r.unsent = msg end
+                return
+            end
+        end
+    end
+end
+
+local function tick()
+    if blocked() then return end
+    local now = GetTime()
+    route("CHANNEL", join(now), now)
+    route("GUILD", IsInGuild and IsInGuild(), now)
+    local raid = IsInRaid()
+    route("RAID", raid, now)
+    route("PARTY", not raid and IsInGroup(), now)
+    transmit(now)
+    local main = routes.CHANNEL
+    state(main and main.retry <= now and "on" or "waiting")
+end
+
+local function stop()
+    if ticker then ticker:Cancel(); ticker = nil end
+    routes = {}
+    if joined and channel and LeaveChannelByName then Safe.Call(LeaveChannelByName, channel) end
+    joined = nil
+end
+
+local function start()
+    if ForeverUnitFramesDB.communitySyncOff then state("off"); return end
+    if ticker or not book or not C_ChatInfo or not C_ChatInfo.SendAddonMessage then return end
+    if not registered then
+        local result = Safe.Call(C_ChatInfo.RegisterAddonMessagePrefix, PREFIX)
+        -- Success and DuplicatePrefix both mean that we can receive.
+        registered = result == 0 or result == 1 or result == true
+        if not registered then return end
+    end
+    nextJoin = GetTime() + 4
+    ticker = C_Timer.NewTicker(1, tick)
+end
+
+function Sync.Toggle()
+    local db = ForeverUnitFramesDB
+    if db.communitySyncOff then
+        db.communitySyncOff = nil
+        state("waiting")
+        start()
+    else
+        db.communitySyncOff = true
+        stop()
+        state("off")
+    end
+end
+
+local function attach()
+    local realm = Safe.Call(GetRealmID)
+    local faction = Safe.Call(UnitFactionGroup, "player")
+    if type(realm) ~= "number" or realm <= 0 or (faction ~= "Alliance" and faction ~= "Horde") then return end
+    local key = realm .. faction:sub(1, 1)
+    if scope ~= key .. ";" then
+        stop()
+        scope, channel = key .. ";", "FUFHearts" .. faction:sub(1, 1) .. realm
+        local db = ForeverUnitFramesDB
+        if type(db.communityVotes) ~= "table" then db.communityVotes = {} end
+        book = Votes.Open(db.communityVotes, key)
+        Votes.Attach(book)
+    end
+    start()
+end
+
+ns.On("PLAYER_LOGIN", attach)
+ns.On("PLAYER_ENTERING_WORLD", attach)
+ns.On("PLAYER_LOGOUT", function()
+    if ticker then ticker:Cancel(); ticker = nil end
+end)
+
+ns.Listen("COMMUNITY_VOTES", function(key)
+    if key then
+        for _, r in pairs(routes) do r.dirty[key] = true end
+    end
+end)
+
+ns.On("CHAT_MSG_ADDON", function(_, prefix, msg, kind, sender, _, _, localID, name)
+    if not ticker or Safe.Plain(prefix, "string") ~= PREFIX or blocked() then return end
+    local r = routes[Safe.Plain(kind, "string")]
+    if not r or not Safe.Plain(msg, "string") or #msg > 240 or msg:sub(1, #scope) ~= scope then return end
+    if kind == "CHANNEL" and Safe.Number(localID) ~= r.target
+        and (Safe.Plain(name, "string") or ""):lower() ~= channel:lower() then return end
+    local now = GetTime()
+    local changed, identical = Votes.Receive(book, r, msg:sub(#scope + 1), now)
+    -- One summary per group of peers in agreement is enough.
+    if identical then r.query = nextQuery(now) end
+    if changed then ns.Fire("COMMUNITY_VOTES") end
+end)
+
+-- Limit chat filtering to the temporary channel we joined ourselves.
+local function hide(_, _, _, _, _, _, _, _, _, _, name)
+    return joined and (Safe.Plain(name, "string") or ""):lower() == channel:lower() or false
+end
+local filter = ChatFrame_AddMessageEventFilter or (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter)
+if filter then
+    for _, event in ipairs({ "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER",
+        "CHAT_MSG_CHANNEL_JOIN", "CHAT_MSG_CHANNEL_LEAVE", "CHAT_MSG_CHANNEL" }) do
+        filter(event, hide)
+    end
+end
