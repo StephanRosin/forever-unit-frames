@@ -341,7 +341,14 @@ local function applicable(tab, scope)
     return false
 end
 
+Schema.COMMUNITY = {
+    { id = "communityUnits", custom = "community", label = "COMMUNITY_UNITS" },
+    { id = "communityRaid", custom = "community", label = "COMMUNITY_RAIDS" },
+    { id = "communityShare", custom = "community", label = "COMMUNITY_SHARE" },
+}
+
 function Schema.Tabs(scope)
+    if scope == "community" then return Schema.COMMUNITY end
     local source = scope == "general" and Schema.GENERAL or scope == "profiles" and Schema.PROFILES or Schema.FRAME
     local tabs = {}
     for _, tab in ipairs(source) do

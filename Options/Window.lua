@@ -50,7 +50,7 @@ local function forEachRow(fn)
     for _, row in ipairs(Options.rows or {}) do fn(row) end
 end
 
-local function isFrameScope(scope) return scope ~= "general" and scope ~= "profiles" end
+local function isFrameScope(scope) return scope ~= "general" and scope ~= "profiles" and scope ~= "community" end
 
 -- Position --------------------------------------------------------------------
 
@@ -1021,7 +1021,9 @@ local function pageFor(scope, tab)
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
     page:SetWidth(CONTENT_W)
     page.icon = NAV_ICONS[scope] or "IconGeneral"
-    if tab.custom == "profiles" then
+    if tab.custom == "community" then
+        ns.Gallery.Build(page, tab.id, CONTENT_W)
+    elseif tab.custom == "profiles" then
         buildProfilePage(page)
     elseif tab.custom == "clickCast" then
         -- The unit frames' switch (the tab's section) above the editor.
@@ -1405,6 +1407,7 @@ end
 
 -- A tab's name; a page may name a tab its own way (TAB_<id>_<scope>).
 local function tabLabel(tab, scope)
+    if tab.label then return L[tab.label] end
     local own = "TAB_" .. tab.id .. "_" .. tostring(scope)
     local text = L[own]
     if text ~= nil and text ~= own then return text end
@@ -1581,6 +1584,7 @@ end
 local function scopeText(scope)
     if scope == "general" then return L.GENERAL end
     if scope == "profiles" then return L.NAV_PROFILES end
+    if scope == "community" then return L.COMMUNITY_TITLE end
     return L["FRAME_" .. scope]
 end
 
@@ -1615,6 +1619,7 @@ local function searchEntries()
         if def.key ~= current and (not def.available or def.available()) then add(def.key) end
     end
     add("profiles")
+    add("community")
     return list
 end
 
@@ -1701,13 +1706,12 @@ function Options.SelectTab(id)
     end
 end
 
-function Options.Select(scope)
-    if scope == "community" then ns.Gallery.Open(); return end
+function Options.Select(scope, preferredTab)
     ensureWindow()
     local tabs = Schema.Tabs(scope)
     local tabId = tabs[1].id
     for _, tab in ipairs(tabs) do
-        if tab.id == Options.currentTab then tabId = tab.id end
+        if tab.id == (preferredTab or Options.currentTab) then tabId = tab.id end
     end
     Options.currentScope = scope
     Options.resetFrameButton.Disarm()
@@ -1722,7 +1726,7 @@ end
 
 function Options.Open(scope, tabId)
     if ns.Community.Active() then ns.Gallery.Open(); return end
-    ns.Gallery.Close()
+    ns.Gallery.DismissAnnouncement()
     if not Config.Profile() then return end
     ensureWindow()
     if InCombatLockdown() then inCombat = true end
@@ -1730,8 +1734,7 @@ function Options.Open(scope, tabId)
         restorePosition()
         frame:Show()
     end
-    Options.Select(scope or Options.currentScope or "general")
-    if tabId then Options.SelectTab(tabId) end
+    Options.Select(scope or Options.currentScope or "general", tabId)
 end
 
 function Options.Close()

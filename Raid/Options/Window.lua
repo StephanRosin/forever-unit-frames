@@ -942,7 +942,7 @@ end
 -- last tab; the first time the size's first tab.
 function RaidOptions.Open(size, tabId)
     if ns.Community.Active() then ns.Gallery.Open(); return end
-    ns.Gallery.Close()
+    ns.Gallery.DismissAnnouncement()
     if not RaidConfig.Profile() then return end
     ensureWindow()
     if InCombatLockdown() then inCombat = true end
