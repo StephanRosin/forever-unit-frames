@@ -22,7 +22,7 @@ local CONTENT_W = WIDTH - 2 * FRAME_IN - NAV_W - SCROLLBAR_W
 local DIVIDER_TOP, DIVIDER_LINE, DIVIDER_GEM, DIVIDER_BOTTOM = { 0, 16 }, { 30, 60 }, { 90, 125 }, { 199, 215 }
 local ORNAMENT_ALPHA, ORNAMENT_W = 0.55, 130
 -- The navigation's icons (GoldArt names) by scope.
-local NAV_ICONS = { general = "IconGeneral", profiles = "IconProfiles", player = "IconPlayer",
+local NAV_ICONS = { community = "IconLayout", general = "IconGeneral", profiles = "IconProfiles", player = "IconPlayer",
     target = "IconTarget", targettarget = "IconTargetTarget", targettargettarget = "IconTargetTarget",
     pet = "IconPet", pettarget = "IconTarget", focus = "IconFocus", focustarget = "IconTarget",
     party = "IconParty", boss = "IconDungeon" }
@@ -1330,6 +1330,9 @@ local function createNav(parent)
     Options.navButtons = {}
     local y = NAV_TOP
     navButton(nav, "general", L.GENERAL, y)
+    y = y + NAV_ROW_H
+    local community = navButton(nav, "community", L.COMMUNITY_NAV, y)
+    ns.Gallery.Highlight(community)
     y = y + NAV_ROW_H + 6
     local separator = line(nav, "border")
     separator:SetHeight(1)
@@ -1699,6 +1702,7 @@ function Options.SelectTab(id)
 end
 
 function Options.Select(scope)
+    if scope == "community" then ns.Gallery.Open(); return end
     ensureWindow()
     local tabs = Schema.Tabs(scope)
     local tabId = tabs[1].id
@@ -1718,6 +1722,7 @@ end
 
 function Options.Open(scope, tabId)
     if ns.Community.Active() then ns.Gallery.Open(); return end
+    ns.Gallery.Close()
     if not Config.Profile() then return end
     ensureWindow()
     if InCombatLockdown() then inCombat = true end

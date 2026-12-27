@@ -464,8 +464,15 @@ end
 -- records the version once the window is visible. With UIParent hidden
 -- it would not be (and its OnShow would close it): it waits for it.
 function News.AtLogin()
-    if not News.Due() then return end
+    local due = News.Due()
+    -- Share the safe login point. Version news takes precedence so
+    -- the player never gets two prompts on top of one another.
+    if not due and (db.communitySeen or db.communityAnnounced) then return end
     if not UIParent:IsShown() then return afterUIParentShows() end
+    if not due then
+        if ns.Gallery.Announce() then db.communityAnnounced = true end
+        return
+    end
     local current = News.Current()
     -- Opened but not visible with UIParent shown (not expected): nothing
     -- is recorded and nothing waits; the news shows at the next login.

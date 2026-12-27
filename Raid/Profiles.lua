@@ -298,11 +298,15 @@ end
 -- Version 2 (up to 0.78) is every size but the party's, which it leaves.
 Profiles.ALL_VERSION = 3
 local ALL_SIZES = { ["2"] = { 10, 20, 40 }, ["3"] = Raid.SIZES }
-function Profiles.ExportAll()
+function Profiles.EncodeAll(profile)
     local scopes = {}
     for i, size in ipairs(Raid.SIZES) do scopes[i] = Raid.Scope(size) end
-    local str = RaidCodec.Encode(RaidConfig.Profile(), scopes)
+    local str = RaidCodec.Encode(profile, scopes)
     return (str:gsub("^%d+", tostring(Profiles.ALL_VERSION), 1))
+end
+
+function Profiles.ExportAll()
+    return Profiles.EncodeAll(RaidConfig.Profile())
 end
 
 -- A string as the codec reads it, and the sizes it holds when it is one of

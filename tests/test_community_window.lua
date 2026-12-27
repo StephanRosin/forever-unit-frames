@@ -3,6 +3,9 @@ local M, G, UI = H.M, ns.Community, ns.Gallery
 M.FireEvent("PLAYER_LOGIN")
 M.RunTimers()
 local function click(b) b:GetScript("OnClick")(b) end
+for key in H.ReadFile("Community/Window.lua"):gmatch("L%.(COMMUNITY_[%w_]+)") do
+    H.checkTrue("label exists " .. key, ns.Locales.enUS[key])
+end
 ns.Options.Open("profiles")
 click(ns.Options.community.button)
 local w = UI.window
@@ -13,7 +16,16 @@ for _, b in ipairs({ w.classes, w.sizes }) do
     b:GetScript("OnEnter")(b)
     b:GetScript("OnLeave")(b)
 end
+local repo = "https://github.com/StephanRosin/forever-unit-frames/discussions/"
+for i, id in ipairs({ 12, 13, 17 }) do
+    click(w.cards[i].source)
+    H.checkTrue("link shown", w.link:IsShown())
+    H.check("link to original unit setup", w.link:GetText(), repo .. id)
+end
 click(w.raids)
+H.check("previous URL hidden", w.link:IsShown(), false)
+click(w.cards[1].source)
+H.check("raid shares the original post", w.link:GetText(), repo .. "12")
 w.classes.opts.set("MAGE")
 H.checkTrue("empty filter", w.empty:IsShown())
 w.classes.opts.set("ALL")
@@ -45,3 +57,29 @@ click(t.save)
 H.check("backup and new", #ns.RaidTemplates.Own(), 2)
 w:Hide()
 H.check("no errors", #M.errors, 0, M.errors[1])
+
+ns.Config.Set("player", "width", 261)
+ns.Config.Set("player", "manaWarnClickWhat", "private action")
+ns.Config.Set("player", "textTemplate", "private text")
+ns.RaidConfig.Set("r20", "cellWidth", 146)
+UI.Open()
+click(w.share)
+local pane = w.sharing
+H.checkTrue("share shown", pane:IsShown() and not w.browse:IsShown())
+H.checkTrue("link to contribution form", pane.link:GetText():find("discussions/new?category=show-and-tell", 1, true))
+for _, field in ipairs({ pane.link, pane.unit, pane.raid }) do click(field.select) end
+local unit = ns.Codec.Decode(pane.unit:GetText())
+H.check("shared width", unit.player.width, 261)
+H.check("private field removed", unit.player.manaWarnClickWhat, nil)
+H.check("private text removed", unit.player.textTemplate, nil)
+H.check("private field on character", ns.Config.Get("player", "manaWarnClickWhat"), "private action")
+local sizes, _, raid, rejected = ns.RaidProfiles.ImportSizes(pane.raid:GetText())
+H.check("all sizes", #sizes, 4)
+H.check("no raid bindings", next(raid.general), nil)
+H.check("readable", rejected, 0)
+H.check("shared raid width", raid.r20.cellWidth, 146)
+M.FireEvent("PLAYER_REGEN_ENABLED")
+H.checkTrue("still sharing", pane:IsShown())
+click(w.units)
+H.checkTrue("return to units", w.browse:IsShown() and not pane:IsShown())
+H.check("no share errors", #M.errors, 0, M.errors[1])

@@ -13,25 +13,41 @@ function Catalog.Private(def)
     return def.personal or def.names or private[def.key] or def.key:match("^click")
 end
 
+-- Decode and share use the same boundary. Only size scopes belong in
+-- raid codes. General holds bindings, names and other character data.
+local function layout(p, raid)
+    local registry = raid and ns.RaidSettings or ns.Settings
+    local clean = {}
+    for _, scope in ipairs(registry.SCOPES) do
+        clean[scope] = {}
+        if not raid or scope ~= "general" then
+            for key, value in pairs(p[scope] or {}) do
+                local def = registry.Get(key)
+                if def and not Catalog.Private(def) then clean[scope][key] = value end
+            end
+        end
+    end
+    return clean
+end
+
+function Catalog.ShareCode(raid)
+    if Catalog.Active() then return nil end
+    if raid then return ns.RaidProfiles.EncodeAll(layout(ns.RaidConfig.Profile(), true)) end
+    return ns.Codec.Encode(layout(ns.Config.Profile(), false))
+end
+
 function Catalog.Decode(entry)
     local p, rejected, sizes
     if entry.raid then
         local err
         sizes, err, p, rejected = ns.RaidProfiles.ImportSizes(entry.code)
         if not sizes or #sizes == 0 then return nil end
-        p.general = {}
     else
         local err
         p, err, rejected = ns.Codec.Decode(entry.code)
     end
     if not p or rejected ~= 0 then return nil end
-    local registry = entry.raid and ns.RaidSettings or ns.Settings
-    for _, values in pairs(p) do
-        for key in pairs(values) do
-            if Catalog.Private(registry.Get(key)) then values[key] = nil end
-        end
-    end
-    return p, sizes
+    return layout(p, entry.raid), sizes
 end
 
 function Catalog.Filter(raid, class)

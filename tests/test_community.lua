@@ -109,4 +109,11 @@ H.checkTrue("try with one slot left", G.Try(raids[1]))
 H.check("must have two free slots", G.Save(), nil)
 H.check("no partial write", #T.Own(), T.OWN_MAX - 1)
 H.checkTrue("can still go back", G.Back())
+local follows = ns.Themes.FollowsHub
+ns.Themes.FollowsHub = function() return true end
+C.Set("general", "theme", "WOOD")
+H.checkTrue("try while following hub", G.Try(units[2]))
+H.check("hub theme stays in control", ns.Themes.Current(), "WOOD")
+G.Back()
+ns.Themes.FollowsHub = follows
 H.check("no script errors", #M.errors, 0, M.errors[1])

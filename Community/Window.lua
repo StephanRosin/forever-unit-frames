@@ -4,9 +4,10 @@ local G, L, W, S, Chrome = ns.Community, ns.L, ns.Widgets, ns.Style, ns.Chrome
 local Gallery = {}
 ns.Gallery = Gallery
 
-local URL = "https://github.com/StephanRosin/forever-unit-frames/discussions/categories/show-and-tell"
+local DISCUSSIONS = "https://github.com/StephanRosin/forever-unit-frames/discussions/"
+local URL = DISCUSSIONS .. "new?category=show-and-tell"
 local WIDTH, HEIGHT, ROW, PER_PAGE = 820, 584, 138, 3
-local window, trialBar
+local window, trialBar, announcement
 local raid, class, size, page = false, nil, 20, 1
 local refresh
 
@@ -55,10 +56,8 @@ local function edit(parent, x, y, width, limit, read)
     e:ClearAllPoints()
     e:SetPoint("LEFT")
     -- Keep exactly what the player typed until the Save click.
-    if limit then
-        e:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
-        e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    end
+    e:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     e.ShowValue()
     return e
 end
@@ -126,9 +125,23 @@ local function try(card)
     trialBar:Show()
 end
 
+-- LaunchURL is restricted. Only offer links to the curated discussion
+-- numbers, preselected for copying into the player's own browser.
+local function source(entry)
+    W.CloseList()
+    window.notice:ClearAllPoints()
+    window.notice:SetPoint("TOPLEFT", window.browse, "TOPLEFT", 30, -510)
+    window.notice:SetText(L.COMMUNITY_SOURCE:format(entry.name))
+    S.Paint(window.notice, "accent")
+    window.link:SetText(DISCUSSIONS .. entry.discussion)
+    window.link:Show()
+    window.link.edit:SetFocus()
+    window.link.edit:HighlightText()
+end
+
 local function createCard(i)
-    local row = CreateFrame("Frame", nil, window)
-    row:SetPoint("TOPLEFT", window, "TOPLEFT", 28, -92 - (i - 1) * ROW)
+    local row = CreateFrame("Frame", nil, window.browse)
+    row:SetPoint("TOPLEFT", window.browse, "TOPLEFT", 28, -92 - (i - 1) * ROW)
     row:SetSize(WIDTH - 56, ROW - 8)
     S.Fill(row, "panel")
     S.Border(row)
@@ -141,7 +154,8 @@ local function createCard(i)
     row.by = text(row, 276, 34, 316, 12, "muted")
     row.description = text(row, 276, 55, 316, 12, "text")
     row.note = text(row, 276, 94, 470, 11, "accent")
-    row.try = button(row, L.COMMUNITY_TRY, 148, 602, 46, function() try(row) end)
+    row.try = button(row, L.COMMUNITY_TRY, 148, 602, 24, function() try(row) end)
+    row.source = button(row, "", 148, 602, 58, function() source(row.entry) end)
     return row
 end
 
@@ -162,9 +176,10 @@ local function showCard(card, entry)
     end
     local view = G.View(entry, size)
     card.title:SetText(entry.name)
+    card.source.text:SetText("GitHub  #" .. entry.discussion)
     local names = LOCALIZED_CLASS_NAMES_MALE or {}
     local label = entry.class and (names[entry.class] or entry.class) or L.COMMUNITY_ALL
-    card.by:SetText(label .. "  /  " .. entry.author .. "  #" .. entry.discussion)
+    card.by:SetText(label .. "  /  " .. entry.author)
     card.description:SetText(L["COMMUNITY_" .. entry.key])
     card.canvas:SetShown(view ~= nil)
     card.try:SetEnabled(view ~= nil and not InCombatLockdown())
@@ -176,12 +191,15 @@ local function showCard(card, entry)
 end
 
 local function selectTab(isRaid)
+    W.CloseList()
+    window.sharing:Hide()
+    window.browse:Show()
     raid, page = isRaid, 1
     refresh()
 end
 
 local function picker(width, x, items, get, set)
-    local b = W.DropdownButton(field(window, x, 56, width), { width = width, items = items, get = get, set = set })
+    local b = W.DropdownButton(field(window.browse, x, 56, width), { width = width, items = items, get = get, set = set })
     b:ClearAllPoints()
     b:SetPoint("LEFT")
     return b
@@ -201,33 +219,75 @@ local function sizes()
     return list
 end
 
+local function markTab(tab)
+    window.selected:ClearAllPoints()
+    window.selected:SetPoint("TOP", tab, "BOTTOM", 0, -2)
+    window.selected:SetSize(tab:GetWidth() - 8, 2)
+    for _, b in ipairs({ window.units, window.raids, window.share }) do
+        S.SetBorderColor(b, b == tab and "accent" or "border")
+    end
+end
+
+local function copyField(parent, label, y, height)
+    local area = W.TextArea(parent, { width = WIDTH - 64, height = height, readOnly = true })
+    area:SetPoint("TOPLEFT", parent, "TOPLEFT", 32, -y - 30)
+    text(parent, 32, y + 4, 540, 15, "accent"):SetText(label)
+    area.select = button(parent, L.COMMUNITY_SELECT, 184, WIDTH - 216, y, function()
+        area.edit:SetFocus()
+        area.edit:HighlightText()
+    end)
+    return area
+end
+
+local function sharingPane()
+    local pane = CreateFrame("Frame", nil, window)
+    pane:SetAllPoints()
+    text(pane, 32, 104, 756, 13, "text"):SetText(L.COMMUNITY_COPY)
+    pane.link = copyField(pane, "GitHub  /  Show and tell", 148, 40)
+    pane.link:SetText(URL)
+    pane.unit = copyField(pane, L.COMMUNITY_UNITS, 236, 82)
+    pane.raid = copyField(pane, L.COMMUNITY_RAIDS .. "  /  5 · 10 · 20 · 40", 368, 82)
+    text(pane, 32, 506, 756, 13, "muted"):SetText(L.COMMUNITY_SCREENSHOT)
+    return pane
+end
+
+local function share()
+    W.CloseList()
+    window.browse:Hide()
+    local pane = window.sharing
+    pane.unit:SetText(G.ShareCode(false))
+    pane.raid:SetText(G.ShareCode(true))
+    pane:Show()
+    markTab(window.share)
+end
+
 local function create()
     window = shell("ForeverUnitFramesCommunity", L.COMMUNITY_TITLE, WIDTH, HEIGHT, function() window:Hide() end)
     Gallery.window = window
     window:SetPoint("CENTER")
-    window.units = button(window, L.COMMUNITY_UNITS, 142, 28, 56, function() selectTab(false) end)
-    window.raids = button(window, L.COMMUNITY_RAIDS, 142, 178, 56, function() selectTab(true) end)
+    window.units = button(window, L.COMMUNITY_UNITS, 134, 28, 56, function() selectTab(false) end)
+    window.raids = button(window, L.COMMUNITY_RAIDS, 134, 170, 56, function() selectTab(true) end)
+    window.share = button(window, L.COMMUNITY_SHARE, 186, 312, 56, share)
     window.selected = Chrome.Line(window, "accent")
-    window.selected:SetSize(134, 2)
-    window.classes = picker(182, 330, classes, function() return class or "ALL" end,
+    window.sharing = sharingPane()
+    local browse = CreateFrame("Frame", nil, window)
+    window.browse = browse
+    browse:SetAllPoints()
+    window.classes = picker(184, 520, classes, function() return class or "ALL" end,
         function(v) class = v ~= "ALL" and v or nil; page = 1; refresh() end)
-    window.sizes = picker(80, 522, sizes, function() return size end, function(v) size = v; refresh() end)
-    window.prev = button(window, "<", 38, 664, 56, function() page = page - 1; refresh() end)
-    window.next = button(window, ">", 38, 754, 56, function() page = page + 1; refresh() end)
-    window.page = text(window, 702, 61, 52, 12, "text")
+    window.sizes = picker(80, 712, sizes, function() return size end, function(v) size = v; refresh() end)
+    window.prev = button(browse, "<", 38, 664, 528, function() page = page - 1; refresh() end)
+    window.next = button(browse, ">", 38, 754, 528, function() page = page + 1; refresh() end)
+    window.page = text(browse, 702, 533, 52, 12, "text")
     window.page:SetJustifyH("CENTER")
     window.cards = {}
     for i = 1, PER_PAGE do window.cards[i] = createCard(i) end
-    window.notice = text(window, 30, 506, 760, 12, "muted")
-    window.empty = text(window, 30, 146, 760, 15, "text")
+    window.notice = text(browse, 30, 522, 616, 13, "muted")
+    window.link = W.TextArea(browse, { width = 616, height = 32, readOnly = true })
+    window.link:SetPoint("TOPLEFT", browse, "TOPLEFT", 28, -530)
+    window.empty = text(browse, 30, 146, 760, 15, "text")
     window.empty:SetText(L.COMMUNITY_EMPTY)
     window.empty:SetJustifyH("CENTER")
-    window.link = edit(window, 204, 532, 586, nil, function() return URL end)
-    button(window, L.COMMUNITY_SHARE, 168, 28, 532, function()
-        window.link.ShowValue()
-        window.link:SetFocus()
-        window.link:HighlightText()
-    end)
     window:SetScript("OnHide", W.CloseList)
 end
 
@@ -245,25 +305,71 @@ function refresh()
     window.prev:SetEnabled(page > 1)
     window.next:SetEnabled(page < last)
     window.page:SetText(last > 1 and page .. "/" .. last or "")
-    window.selected:ClearAllPoints()
-    window.selected:SetPoint("TOP", raid and window.raids or window.units, "BOTTOM", 0, -2)
-    S.SetBorderColor(window.units, raid and "border" or "accent")
-    S.SetBorderColor(window.raids, raid and "accent" or "border")
+    markTab(raid and window.raids or window.units)
+    window.link:Hide()
+    window.notice:ClearAllPoints()
+    window.notice:SetPoint("TOPLEFT", window.browse, "TOPLEFT", 30, -522)
     S.Paint(window.notice, "muted")
     window.notice:SetText(InCombatLockdown() and L.PROFILE_COMBAT or L.COMMUNITY_HINT)
 end
 
+-- Both signals are account-wide. Closing the login notice does not
+-- dismiss the navigation highlight. Visiting the gallery dismisses both.
+function Gallery.Highlight(b)
+    if not ForeverUnitFramesDB or ForeverUnitFramesDB.communitySeen then return end
+    b.glow = S.Fill(b, "accent")
+    b.glow:SetAlpha(0.32)
+    b.marker = Chrome.Line(b, "accent")
+    b.marker:SetWidth(3)
+    b.marker:SetPoint("TOPLEFT")
+    b.marker:SetPoint("BOTTOMLEFT")
+    local elapsed = 0
+    b:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + dt
+        b.glow:SetAlpha(0.25 + 0.16 * math.cos(elapsed * 3))
+    end)
+end
+
+function Gallery.Announce()
+    if ns.NewsWindow.IsOpen() or G.Active() then return false end
+    if not announcement then
+        announcement = shell("ForeverUnitFramesCommunityNews", L.COMMUNITY_TITLE, 508, 202,
+            function() announcement:Hide() end)
+        Gallery.announcement = announcement
+        announcement:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
+        text(announcement, 30, 60, 448, 14, "text"):SetText(L.COMMUNITY_ANNOUNCE)
+        announcement.open = button(announcement, L.COMMUNITY_OPEN, 290, 30, 144, function() Gallery.Open() end)
+        button(announcement, L.NEWS_CLOSE, 146, 332, 144, function() announcement:Hide() end)
+    end
+    announcement:Show()
+    return announcement:IsVisible()
+end
+
+function Gallery.Close()
+    if window then window:Hide() end
+    if announcement then announcement:Hide() end
+end
+
 function Gallery.Open(isRaid)
+    if not ForeverUnitFramesDB or not ns.Config.Profile() or not ns.RaidConfig.Profile() then return end
     if G.Active() then
         if trialBar then minimize(false); trialBar:Show() end
         return
     end
+    if announcement then announcement:Hide() end
     ns.Options.Close()
     ns.RaidOptions.Close()
     if not window then create() end
     class = nil
     selectTab(isRaid == true)
     window:Show()
+    ForeverUnitFramesDB.communitySeen = true
+    local b = ns.Options.navButtons and ns.Options.navButtons.community
+    if b and b.glow then
+        b:SetScript("OnUpdate", nil)
+        b.glow:Hide()
+        b.marker:Hide()
+    end
 end
 
 function Gallery.Link(parent, isRaid)
@@ -284,7 +390,7 @@ ns.Listen("COMMUNITY_TRIAL", function()
     end
 end)
 local function update()
-    if window and window:IsShown() then refresh() end
+    if window and window:IsShown() and window.browse:IsShown() then refresh() end
 end
 ns.On("PLAYER_REGEN_DISABLED", update)
 ns.On("PLAYER_REGEN_ENABLED", update)
