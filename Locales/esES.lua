@@ -2240,3 +2240,7 @@ L.COMMUNITY_SCREENSHOT = "Añade una captura sin chat ni nombres de jugadores. L
 L.COMMUNITY_ANNOUNCE = "En /fuf > Comunidad puedes probar diseños para unidades y bandas y compartir el tuyo. Conservarás tu diseño actual."
 L.COMMUNITY_OPEN = "Ver diseños de la comunidad"
 L.COMMUNITY_SOURCE = "%s · Copia el enlace con Ctrl+C y ábrelo en el navegador."
+L.COMMUNITY_CONSOLE = "Cuatro marcos de grupo entre el jugador y el objetivo."
+L.COMMUNITY_CONSOLE_RAID = "Los cuatro tamaños con indicadores de sacerdote. Usa el tema activo."
+L.NEWS_0_105_0_HEARTS = "Marca tus favoritos con un corazón. La sincronización experimental de votos para tu reino y facción está activada por defecto. Puedes desactivarla en Comunidad."
+L.NEWS_0_105_0_MENU = "En pantallas grandes, el menú muestra más ajustes y vistas previas más grandes."

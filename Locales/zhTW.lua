@@ -2179,3 +2179,7 @@ L.COMMUNITY_SCREENSHOT = "請附上不含聊天和玩家名稱的截圖。代碼
 L.COMMUNITY_ANNOUNCE = "在 /fuf > 社群中試用單位和團隊框架配置，也可以分享自己的配置。原來的配置會保留。"
 L.COMMUNITY_OPEN = "開啟社群配置"
 L.COMMUNITY_SOURCE = "%s · 按 Ctrl+C 複製連結並在瀏覽器開啟。"
+L.COMMUNITY_CONSOLE = "玩家和目標之間排列四個隊友框架。"
+L.COMMUNITY_CONSOLE_RAID = "四種團隊規模皆有牧師指示器，使用目前的主題。"
+L.NEWS_0_105_0_HEARTS = "點擊愛心收藏喜歡的配置。同一伺服器和陣營的投票同步為實驗功能，預設開啟，可在社群中關閉。"
+L.NEWS_0_105_0_MENU = "在大螢幕上，設定視窗會顯示更多選項和更大的預覽。"

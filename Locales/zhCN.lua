@@ -2179,3 +2179,7 @@ L.COMMUNITY_SCREENSHOT = "请附上不含聊天和玩家姓名的截图。代码
 L.COMMUNITY_ANNOUNCE = "在 /fuf > 社区中试用单位和团队框体布局，也可以分享自己的布局。原来的布局会保留。"
 L.COMMUNITY_OPEN = "打开社区布局"
 L.COMMUNITY_SOURCE = "%s · 按 Ctrl+C 复制链接并在浏览器中打开。"
+L.COMMUNITY_CONSOLE = "玩家和目标之间排列四个小队成员框体。"
+L.COMMUNITY_CONSOLE_RAID = "四种团队规模均带牧师指示器，使用当前主题。"
+L.NEWS_0_105_0_HEARTS = "点击爱心收藏喜欢的配置。同一服务器和阵营的投票同步为实验功能，默认开启，可在社区中关闭。"
+L.NEWS_0_105_0_MENU = "在大屏幕上，设置窗口会显示更多选项和更大的预览。"

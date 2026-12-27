@@ -95,7 +95,7 @@ For experience and reputation tracking, see [Forever Data Bar](https://www.curse
 
 ## Profiles
 
-The **Profiles** page (last entry of the list on the left in `/fuf`) keeps your unit frame settings under
+The **Profiles** page in `/fuf` keeps your unit frame settings under
 names. Every character uses one profile; **Default** always exists. **Default** cannot be renamed or deleted. Pick the **Active profile** to switch,
 type a name and press *Save as* to copy the active profile under it, *Rename* to rename it and *Delete
 profile* (a second click confirms) to remove it. Deleting a profile sends every character that used it back to **Default**. Profiles are shared by the whole account, so you can give
@@ -103,16 +103,34 @@ each class its own layout and pick it on that class. *Export* gives a text you c
 the active profile, *Import* takes such a text, *Reset all settings* sets it back to the defaults. The raid
 frames keep their own profiles per character (see below), and click-casting stays per character.
 
-**Share your setup:** browse other players' setups, copy their import strings or post your own under
-[Show and tell](https://github.com/StephanRosin/forever-unit-frames/discussions/categories/show-and-tell)
-on GitHub. Reading needs no account, posting needs a free GitHub account. Before you import, use *Save as* to
-keep your current setup under its own name.
+## Community setups
+
+Open **Community** in `/fuf` to browse **Unit frames** and **Raid frames**. Filter by class or
+choose a raid size. The previews show the layout without auras or cast bars. Use the **GitHub**
+button to copy the link to the original post with screenshots.
+
+- **Try now** shows the layout on your frames outside combat. **Back**, reloading or logging out
+  restores your original layout. If combat starts, the trial ends when combat is over.
+- **Save as new profile** switches to the new unit profile and keeps your old one.
+  **Save as raid template** keeps the new layout and saves both raid layouts as templates.
+  This takes two free slots. Your raid frames stay enabled or disabled as before.
+- Click the **heart** to add or remove a favorite. Unit and raid layouts count separately.
+  Experimental vote sync is on by default. The counts reflect votes learned from other addon
+  users on your realm and faction and may be incomplete or delayed. Sync uses a temporary
+  channel and guild or group addon messages. WoW identifies the sender to recipients.
+  Click **Sync on** to turn sharing off. Local changes are shared when you turn it back on.
+- **Share my setup** gives you the codes and a link to
+  [Show and tell](https://github.com/StephanRosin/forever-unit-frames/discussions/categories/show-and-tell).
+  Copy with Ctrl+C, then post on GitHub with a screenshot cropped to exclude chat and player names.
+  The gallery updates with addon releases.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `/fuf` | Opens the options |
+| `/fuf community`, `/fuf community raid` | Opens the unit or raid setup gallery |
+| `/fuf votedebug` | Shows the local vote sync status and channel counters |
 | `/fuf raid` | Opens the raid frames' options |
 | `/fuf raid off`, `/fuf raid on` | Switches the raid frames off (then `/reload`) or on, without the window |
 | `/fuf news` | Shows what's new in this version (shown once by itself after an update with bigger changes) |

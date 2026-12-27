@@ -2268,3 +2268,7 @@ L.COMMUNITY_SCREENSHOT = "Add a screenshot without chat or player names. Codes e
 L.COMMUNITY_ANNOUNCE = "Visit /fuf > Community to try unit and raid layouts and share your own setup. Your current layout is kept safe."
 L.COMMUNITY_OPEN = "Open community setups"
 L.COMMUNITY_SOURCE = "%s · Copy the link with Ctrl+C and open it in your browser."
+L.COMMUNITY_CONSOLE = "Four party frames between player and target."
+L.COMMUNITY_CONSOLE_RAID = "All four sizes with priest indicators. Uses the active theme."
+L.NEWS_0_105_0_HEARTS = "Give your favorites a heart. Experimental vote sync is on by default for your realm and faction. You can turn it off in Community."
+L.NEWS_0_105_0_MENU = "On larger screens the options window shows more settings and larger previews."

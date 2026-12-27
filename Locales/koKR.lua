@@ -2177,3 +2177,7 @@ L.COMMUNITY_SCREENSHOT = "대화창과 플레이어 이름을 가린 스크린�
 L.COMMUNITY_ANNOUNCE = "/fuf > 커뮤니티에서 유닛 및 공격대 배치를 체험하고 내 설정을 공유하세요. 기존 배치는 유지됩니다."
 L.COMMUNITY_OPEN = "커뮤니티 설정 열기"
 L.COMMUNITY_SOURCE = "%s · Ctrl+C로 링크를 복사하여 브라우저에서 여세요."
+L.COMMUNITY_CONSOLE = "플레이어와 대상 사이에 파티원 프레임 네 개를 배치합니다."
+L.COMMUNITY_CONSOLE_RAID = "네 가지 크기 모두 사제 표시기와 현재 테마를 사용합니다."
+L.NEWS_0_105_0_HEARTS = "마음에 드는 설정에 하트를 주세요. 같은 서버와 진영의 투표를 동기화하는 실험 기능은 기본으로 켜져 있으며 커뮤니티에서 끌 수 있습니다."
+L.NEWS_0_105_0_MENU = "큰 화면에서는 설정 창에 더 많은 항목이 표시되고 미리보기가 커집니다."

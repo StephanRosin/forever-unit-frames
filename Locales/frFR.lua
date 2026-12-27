@@ -2239,3 +2239,7 @@ L.COMMUNITY_SCREENSHOT = "Ajoutez une capture sans discussion ni noms de joueurs
 L.COMMUNITY_ANNOUNCE = "Dans /fuf > Communauté, essayez des configurations d’unité et de raid et partagez la vôtre. Votre disposition actuelle est conservée."
 L.COMMUNITY_OPEN = "Voir les configurations partagées"
 L.COMMUNITY_SOURCE = "%s · Copiez le lien avec Ctrl+C et ouvrez-le dans votre navigateur."
+L.COMMUNITY_CONSOLE = "Quatre cadres de groupe entre le joueur et sa cible."
+L.COMMUNITY_CONSOLE_RAID = "Les quatre tailles avec indicateurs de prêtre. Utilise le thème actif."
+L.NEWS_0_105_0_HEARTS = "Marquez vos favoris avec un cœur. La synchronisation expérimentale des votes de votre royaume et de votre faction est activée par défaut. Vous pouvez la désactiver dans Communauté."
+L.NEWS_0_105_0_MENU = "Sur les grands écrans, le menu affiche plus de réglages et des aperçus plus grands."

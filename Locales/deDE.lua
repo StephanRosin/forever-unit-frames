@@ -2239,3 +2239,7 @@ L.COMMUNITY_SCREENSHOT = "Füge einen Screenshot ohne Chat und Spielernamen hinz
 L.COMMUNITY_ANNOUNCE = "Unter /fuf > Community kannst du neue Layouts für Unit Frames und Raid Frames ausprobieren und dein eigenes Setup teilen. Dein bisheriges Layout bleibt erhalten."
 L.COMMUNITY_OPEN = "Community-Setups öffnen"
 L.COMMUNITY_SOURCE = "%s · Link mit Strg+C kopieren und im Browser öffnen."
+L.COMMUNITY_CONSOLE = "Vier Gruppenrahmen zwischen Spieler und Ziel."
+L.COMMUNITY_CONSOLE_RAID = "Alle vier Größen mit Priesteranzeigen. Nutzt das aktive Theme."
+L.NEWS_0_105_0_HEARTS = "Markiere Favoriten mit einem Herz. Der experimentelle Stimmenabgleich für deinen Realm und deine Fraktion ist standardmäßig aktiv. Du kannst ihn unter Community ausschalten."
+L.NEWS_0_105_0_MENU = "Auf größeren Bildschirmen zeigt das Menü mehr Einstellungen und größere Vorschauen."
