@@ -151,6 +151,8 @@ Community\Catalog.lua
 Community\Entries.lua
 Community\Layout.lua
 Community\Trial.lua
+Community\Preview.lua
+Community\Window.lua
 Core\News.lua
 Options\News.lua
 Core\Debug.lua

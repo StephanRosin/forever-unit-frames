@@ -941,6 +941,7 @@ end
 -- the top bar picked last this session (a size given: the sizes), on its
 -- last tab; the first time the size's first tab.
 function RaidOptions.Open(size, tabId)
+    if ns.Community.Active() then ns.Gallery.Open(); return end
     if not RaidConfig.Profile() then return end
     ensureWindow()
     if InCombatLockdown() then inCombat = true end

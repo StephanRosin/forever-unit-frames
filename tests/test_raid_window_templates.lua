@@ -39,8 +39,9 @@ RO.Open(20, "profiles")
 list = ns.Widgets.list
 H.check("section title", ns.RaidSchema.SectionTitle("templates"), "Templates")
 H.checkTrue("its rows on the Profiles page", P.picker:IsShown() and P.picker:GetParent() == RO.page)
-H.check("at the top of the page", RO.page.rows[1].label and RO.page.rows[1].label:GetText(), "Templates")
-H.check("then the picker", RO.page.rows[2], P.picker)
+H.check("community link at the top", RO.page.rows[1], ns.RaidProfilesPage.community)
+H.check("then templates", RO.page.rows[2].label and RO.page.rows[2].label:GetText(), "Templates")
+H.check("then the picker", RO.page.rows[3], P.picker)
 H.check("picker label", P.picker.label:GetText(), "Template")
 H.check("the suggested role first picked", P.picker.button.text:GetText(), "Role: Healer")
 H.check("templates offered", items(P.picker), "Role: Healer,Role: Tank,Role: DPS,Role: Dispel only,"

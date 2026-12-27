@@ -507,6 +507,8 @@ RaidOptions.DISARM[#RaidOptions.DISARM + 1] = disarm
 
 RaidOptions.CUSTOM_PAGES.profiles = function(page)
     local stack = RaidOptions.NewStack(page)
+    Page.community = ns.Gallery.Link(page, true)
+    stack.add(Page.community, 34)
     -- The role templates, the looks and the setup wizard first
     -- (Raid/Options/Templates.lua).
     RaidOptions.EXTRA_SECTIONS.templates(page, stack)

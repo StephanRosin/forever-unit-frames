@@ -96,6 +96,8 @@ SlashCmdList.FOREVERUNITFRAMES = function(msg)
     cmd = cmd:lower()
     if cmd == "" then
         ns.Options.Toggle()
+    elseif cmd == "community" then
+        ns.Gallery.Open(rest:lower() == "raid")
     elseif cmd == "help" then
         ns.Print(L.HELP)
     elseif cmd == "raid" then

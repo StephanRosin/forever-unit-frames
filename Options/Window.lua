@@ -995,6 +995,8 @@ local function buildProfilePage(page)
     local header = Widgets.Header(page, L.PROFILES_SECTION, headerIcon(page, "PROFILE"))
     header.isSection = true
     stack.add(header)
+    Options.community = ns.Gallery.Link(page, false)
+    stack.add(Options.community, 34)
     stack.add(noteBlock(page, L.PROFILES_NOTE))
     profileRows(page, stack)
     for _, entry in ipairs(CUSTOM_BLOCKS) do
@@ -1715,6 +1717,7 @@ function Options.Select(scope)
 end
 
 function Options.Open(scope, tabId)
+    if ns.Community.Active() then ns.Gallery.Open(); return end
     if not Config.Profile() then return end
     ensureWindow()
     if InCombatLockdown() then inCombat = true end
