@@ -31,7 +31,7 @@ local SCROLLBAR_W, WHEEL_STEP = 10, 40
 local contentWidth = innerWidth - SCROLLBAR_W
 local PAGE_TOP, PAGE_BOTTOM, SECTION_GAP, INSET, NOTE_H = 4, 16, 8, 16, 34
 local BUTTON_H, DROPDOWN_W, GAP = 24, 160, 8
-local DEFAULT_POSITION = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 90, y = -150 }
+local DEFAULT_POSITION = { x = 90, y = -150 }
 
 local frame
 local pages = {}
@@ -62,28 +62,8 @@ local function sizeText(size) return Schema.EnumText(ns.RaidSettings.Get("sizeMo
 
 -- Position (SavedVariables only, like the unit frames' window) -------------------
 
-local function savedPosition()
-    local pos = ForeverUnitFramesDB and ForeverUnitFramesDB.raidWindow
-    if type(pos) == "table" and type(pos.point) == "string"
-        and type(pos.x) == "number" and type(pos.y) == "number" then
-        return pos
-    end
-    return DEFAULT_POSITION
-end
-
-local function restorePosition()
-    local pos = savedPosition()
-    frame:ClearAllPoints()
-    local y = pos.y
-    if pos == DEFAULT_POSITION then y = math.max(y, math.floor((height - UIParent:GetHeight()) / 2)) end
-    frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x, y)
-end
-
 local function savePosition()
-    local point, _, relativePoint, x, y = frame:GetPoint(1)
-    if not point then return end
-    ForeverUnitFramesDB = ForeverUnitFramesDB or {}
-    ForeverUnitFramesDB.raidWindow = { point = point, relativePoint = relativePoint or point, x = x, y = y }
+    ns.MenuWindow.SavePosition(frame, "raidWindow")
 end
 
 -- Setting rows ------------------------------------------------------------------
@@ -265,7 +245,12 @@ RaidOptions.CUSTOM_PAGES = {}
 
 -- One page per tab: the rows read the edited size when they refresh.
 local function pageFor(tab)
-    if pages[tab.id] then return pages[tab.id] end
+    local id = tab.id
+    if not tab.custom or tab.custom == "arrangement" then id = id .. ":" .. width end
+    if pages[id] then
+        pages[id]:SetWidth(contentWidth)
+        return pages[id]
+    end
     local page = CreateFrame("Frame", nil, frame.scrollChild)
     page.icon = "IconRaid"
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
@@ -275,7 +260,7 @@ local function pageFor(tab)
     build(page, tab)
     page:SetHeight(page.height)
     page:Hide()
-    pages[tab.id] = page
+    pages[id] = page
     return page
 end
 
@@ -818,18 +803,21 @@ function RaidOptions.Reveal(entry)
     updateScrollbar()
 end
 
-local function createWindow()
-    width, height = Chrome.MenuSize(true)
+local function layoutSize(w, h)
+    width, height = w, h
     innerWidth = width - 2 * FRAME_IN
     contentWidth = innerWidth - SCROLLBAR_W
     RaidOptions.PAGE.width = contentWidth
+end
+
+local function createWindow()
+    layoutSize(ns.MenuWindow.Size(true))
     frame = CreateFrame("Frame", WINDOW_NAME, UIParent)
     RaidOptions.frame = frame
     frame:SetSize(width, height)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetMovable(true)
-    frame:SetClampedToScreen(true)
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
     ns.Chrome.Window(frame)
@@ -851,6 +839,7 @@ local function createWindow()
         ns.RaidTestMode.Set(false)
         ns.RaidTestMode.Preview(nil)
     end)
+    ns.MenuWindow.Attach(RaidOptions, true, frame.sizeBar, footer, updateScrollbar)
     frame:Hide()
     ns.Chrome.RegisterForEscape(frame)
 end
@@ -951,10 +940,11 @@ function RaidOptions.Open(size, tabId)
     ns.Gallery.DismissAnnouncement()
     if not RaidConfig.Profile() then return end
     ensureWindow()
+    ns.MenuWindow.Fold(frame, false)
     if InCombatLockdown() then inCombat = true end
     local given = size ~= nil
     if not frame:IsShown() then
-        restorePosition()
+        ns.MenuWindow.RestorePosition(frame, "raidWindow", DEFAULT_POSITION)
         frame:Show()
         size = size or ns.RaidSize.Current()
     end
@@ -974,6 +964,16 @@ end
 
 function RaidOptions.Toggle()
     if RaidOptions.IsOpen() then RaidOptions.Close() else RaidOptions.Open() end
+end
+
+function RaidOptions.ResizePages(w, h)
+    layoutSize(w, h)
+    frame.scrollChild:SetWidth(contentWidth)
+    RaidOptions.combatNotice.text:SetWidth(contentWidth - 2 * INSET)
+    RaidOptions.sizeNotice.text:SetWidth(contentWidth - 2 * INSET)
+    local tab = RaidOptions.view == "profiles" and "profiles" or RaidOptions.currentTab
+    RaidOptions.view = nil  -- Refit the tab rows at the new width.
+    if frame:IsShown() then RaidOptions.SelectTab(tab) end
 end
 
 -- Live updates ----------------------------------------------------------------------
@@ -1015,7 +1015,7 @@ function RaidOptions.Rebuild()
 end
 
 ns.Listen("LANGUAGE_CHANGED", function() RaidOptions.Rebuild() end)
-Chrome.WatchMenuSize(RaidOptions, true)
+ns.MenuWindow.Watch(RaidOptions, true)
 
 -- Tracked from the events rather than InCombatLockdown(): lockdown only
 -- starts after PLAYER_REGEN_DISABLED has fired.

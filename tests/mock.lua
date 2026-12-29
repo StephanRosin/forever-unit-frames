@@ -1088,6 +1088,7 @@ function methods:SetAlpha(a)
     self._alphaSecret = M.IsSecret(a) or nil
     self._alpha = M.Reveal(a)
 end
+function methods:SetIgnoreParentAlpha(v) self._ignoreAlpha = v end
 function methods:GetAlpha() return self._alpha or 1 end
 -- SimpleFrameAPI / SimpleRegionAPI: takes a secret boolean
 -- (AllowedWhenTainted); the alpha then carries the secret aspect.
@@ -1331,6 +1332,7 @@ function methods:GetNormalTexture() return self._normalTex end
 -- No layout here: edges are unknown, as in the client before the first frame.
 function methods:GetBottom() return nil end
 function methods:GetTop() return nil end
+function methods:GetLeft() return nil end
 -- EditBox
 function methods:SetAutoFocus(v) self._autoFocus = v end
 function methods:SetFocus() if self._enabled ~= false then self._focus = true end end

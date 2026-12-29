@@ -112,6 +112,18 @@ What's New window, `/fuf news`), comment on CurseForge or open an issue on GitHu
 better: which frame, which tab and setting, what you expected, the Lua error's text, and other addons
 involved.
 
+### How can I see my frames while changing their size?
+
+In `/fuf` and `/fuf raid`, drag a settings slider. The window fades while the active row and
+title bar stay readable. The slider beside the search box sets the opacity during a drag
+(30% by default, 100% to turn fading off). Each window remembers its own setting.
+
+Use the square button to switch between compact and automatic sizing. The text stays the
+same size. On a small screen the two sizes may already match. Click **−** to keep just
+the title bar, then **+** to return to the same page. Minimizing keeps the raid preview
+running. You can also drag the window partway off either side or the bottom of the screen.
+Grab the gold rim at the top to bring it back.
+
 ### Finding a setting
 
 Both options windows (`/fuf` and `/fuf raid`) have a search box in their title bar. Type part of a setting's name or hint: a click on a result (Enter: the first) opens its page with the setting in view. In `/fuf` it looks through the page you are on, General and the other frames; in `/fuf raid` through General and the size you are editing.

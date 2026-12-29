@@ -123,6 +123,7 @@ Options\GoldArt.lua
 Options\Style.lua
 Options\Widgets.lua
 Options\Chrome.lua
+Options\MenuWindow.lua
 Options\Search.lua
 Options\AuraBlockEditor.lua
 Options\Schema.lua

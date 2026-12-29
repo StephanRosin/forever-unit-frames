@@ -152,14 +152,7 @@ end
 
 local function round(v, step) return math.floor(v / step + 0.5) * step end
 
-local function newSliderControl(row, opts, step)
-    local s = CreateFrame("Slider", nil, row)
-    s:SetOrientation("HORIZONTAL")
-    s:SetSize(row.controlWidth - 70, SLIDER_H)
-    s:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
-    s:SetMinMaxValues(opts.min, opts.max)
-    s:SetValueStep(step)
-    s:SetObeyStepOnDrag(true)
+function Widgets.SliderTrack(s)
     local track = CreateFrame("Frame", nil, s)
     track:SetPoint("LEFT"); track:SetPoint("RIGHT"); track:SetHeight(TRACK_H)
     track:SetFrameLevel(s:GetFrameLevel())
@@ -178,6 +171,17 @@ local function newSliderControl(row, opts, step)
         fill:SetHeight(FILL_H)
         Style.Slice(fill, "SliderFill", "ARTWORK")
     end
+end
+
+local function newSliderControl(row, opts, step)
+    local s = CreateFrame("Slider", nil, row)
+    s:SetOrientation("HORIZONTAL")
+    s:SetSize(row.controlWidth - 70, SLIDER_H)
+    s:SetPoint("LEFT", row, "LEFT", row.controlX or Widgets.CONTROL_X, 0)
+    s:SetMinMaxValues(opts.min, opts.max)
+    s:SetValueStep(step)
+    s:SetObeyStepOnDrag(true)
+    Widgets.SliderTrack(s)
     s:EnableMouseWheel(true)
     trackHover(row, s)
     return s
@@ -255,6 +259,7 @@ function Widgets.Slider(parent, opts)
     local s = newSliderControl(row, opts, step)
     local e = newNumberBox(row, s)
     row.slider, row.edit = s, e
+    ns.MenuWindow.BindSlider(s, row)
 
     local zeroText = opts.zeroText
     local function display(v)
@@ -1197,6 +1202,9 @@ function Widgets.TextArea(parent, opts)
     local scroll = newAreaScroll(area)
     local edit = newAreaEdit(area, scroll, opts.width)
     area.scroll, area.edit = scroll, edit
+    area:SetScript("OnSizeChanged", function(_, width)
+        edit:SetWidth(math.max(1, width - 2 * AREA_PADDING))
+    end)
     area:EnableMouse(true)
     area:SetScript("OnMouseDown", function() edit:SetFocus() end)
     if opts.readOnly then makeReadOnly(area, edit) end

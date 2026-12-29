@@ -33,7 +33,7 @@ local TEXT_AREA_H, MESSAGE_H, NOTE_H = 70, 20, 34
 Options.NOTE_W = contentWidth - 2 * INSET
 local BUTTON_H, BUTTON_W, WIDE_BUTTON_W, FOOTER_GAP, FOOTER_INSET = 24, 120, 160, 8, 12
 local HIGHLIGHT_HOLD, HIGHLIGHT_STEPS, HIGHLIGHT_STEP_SECONDS, HIGHLIGHT_W = 0.9, 6, 0.1, 2
-local DEFAULT_POSITION = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 60, y = -120 }
+local DEFAULT_POSITION = { x = 60, y = -120 }
 
 local frame
 local pages = {}
@@ -55,29 +55,8 @@ local function isFrameScope(scope) return scope ~= "general" and scope ~= "profi
 
 -- Position --------------------------------------------------------------------
 
-local function savedPosition()
-    local pos = ForeverUnitFramesDB and ForeverUnitFramesDB.window
-    if type(pos) == "table" and type(pos.point) == "string"
-        and type(pos.x) == "number" and type(pos.y) == "number" then
-        return pos
-    end
-    return DEFAULT_POSITION
-end
-
-local function restorePosition()
-    local pos = savedPosition()
-    frame:ClearAllPoints()
-    local y = pos.y
-    if pos == DEFAULT_POSITION then y = math.max(y, math.floor((height - UIParent:GetHeight()) / 2)) end
-    frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x, y)
-end
-
--- Only in SavedVariables: the window position is not part of a profile.
 local function savePosition()
-    local point, _, relativePoint, x, y = frame:GetPoint(1)
-    if not point then return end
-    ForeverUnitFramesDB = ForeverUnitFramesDB or {}
-    ForeverUnitFramesDB.window = { point = point, relativePoint = relativePoint or point, x = x, y = y }
+    ns.MenuWindow.SavePosition(frame, "window")
 end
 
 -- Unit frame highlight ----------------------------------------------------------
@@ -580,6 +559,7 @@ end
 local function textArea(block, readOnly, y)
     local area = Widgets.TextArea(block, { width = contentWidth - 2 * INSET, height = TEXT_AREA_H, readOnly = readOnly })
     area:SetPoint("TOPLEFT", block, "TOPLEFT", INSET, -y)
+    area:SetPoint("TOPRIGHT", block, "TOPRIGHT", -INSET, -y)
     return area
 end
 
@@ -628,6 +608,7 @@ function actionBlock(page, id)
     hint:SetPoint("LEFT", button, "RIGHT", FOOTER_GAP, 0)
     hint:SetText(L["ACTION_HINT_" .. id])
     Options.actionButtons[id] = button
+    block:HookScript("OnHide", button.Disarm)
     block.visible = ACTION_SHOWN[id]
     function block:SetEnabled(on) button:SetEnabled(on) end
     block:SetHeight(BUTTON_H + 12)
@@ -1019,7 +1000,14 @@ local CLICK_CAST_LAYOUT = { top = PAGE_TOP, bottom = PAGE_BOTTOM, sectionGap = S
 
 local function pageFor(scope, tab)
     local id = scope .. ":" .. tab.id
-    if pages[id] then return pages[id] end
+    -- Standard controls and gallery cards have fixed measurements. Cache
+    -- each size once. Editors with unsaved text keep the same widgets.
+    if tab.custom == "community" then id = id .. ":" .. width .. "x" .. height
+    elseif not tab.custom then id = id .. ":" .. width end
+    if pages[id] then
+        pages[id]:SetWidth(contentWidth)
+        return pages[id]
+    end
     local page = CreateFrame("Frame", nil, frame.scrollChild)
     page:SetPoint("TOPLEFT", frame.scrollChild, "TOPLEFT", 0, 0)
     page:SetWidth(contentWidth)
@@ -1635,17 +1623,20 @@ function Options.Reveal(entry)
     updateScrollbar()
 end
 
-local function createWindow()
-    width, height = Chrome.MenuSize(false)
+local function layoutSize(w, h)
+    width, height = w, h
     contentWidth = width - 2 * FRAME_IN - NAV_W - SCROLLBAR_W
     Options.NOTE_W = contentWidth - 2 * INSET
+end
+
+local function createWindow()
+    layoutSize(ns.MenuWindow.Size(false))
     frame = CreateFrame("Frame", WINDOW_NAME, UIParent)
     Options.frame = frame
     frame:SetSize(width, height)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetMovable(true)
-    frame:SetClampedToScreen(true)
     frame:SetDontSavePosition(true)
     frame:EnableMouse(true)
     ns.Chrome.Window(frame)
@@ -1669,6 +1660,7 @@ local function createWindow()
         local clickPage = pages["general:clickCast"]
         if clickPage then clickPage.clickClearButton.Disarm() end
     end)
+    ns.MenuWindow.Attach(Options, false, nav, footer, updateScrollbar)
     frame:Hide()
     ns.Chrome.RegisterForEscape(frame)
 end
@@ -1737,9 +1729,10 @@ function Options.Open(scope, tabId)
     ns.Gallery.DismissAnnouncement()
     if not Config.Profile() then return end
     ensureWindow()
+    ns.MenuWindow.Fold(frame, false)
     if InCombatLockdown() then inCombat = true end
     if not frame:IsShown() then
-        restorePosition()
+        ns.MenuWindow.RestorePosition(frame, "window", DEFAULT_POSITION)
         frame:Show()
     end
     Options.Select(scope or Options.currentScope or "general", tabId)
@@ -1751,6 +1744,15 @@ end
 
 function Options.Toggle()
     if Options.IsOpen() then Options.Close() else Options.Open() end
+end
+
+function Options.ResizePages(w, h)
+    layoutSize(w, h)
+    frame.scrollChild:SetWidth(contentWidth)
+    if frame:IsShown() then
+        renderNav()
+        Options.SelectTab(Options.currentTab)
+    end
 end
 
 -- Live updates ----------------------------------------------------------------------
@@ -1801,7 +1803,7 @@ function Options.Rebuild()
 end
 
 ns.Listen("LANGUAGE_CHANGED", function() Options.Rebuild() end)
-Chrome.WatchMenuSize(Options, false)
+ns.MenuWindow.Watch(Options, false)
 
 ns.Listen("TEST_MODE", function()
     if frame then refreshFooter() end

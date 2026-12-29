@@ -380,6 +380,7 @@ local function hintAndArea(block, readOnly)
     local area = Widgets.TextArea(block, { width = RaidOptions.PAGE.width - 2 * inset, height = TEXT_AREA_H,
         readOnly = readOnly })
     area:SetPoint("TOPLEFT", block, "TOPLEFT", inset, -(MESSAGE_H + 2))
+    area:SetPoint("TOPRIGHT", block, "TOPRIGHT", -inset, -(MESSAGE_H + 2))
     return hint, area
 end
 
