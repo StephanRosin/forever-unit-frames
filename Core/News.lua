@@ -286,6 +286,9 @@ News.ENTRIES = {
             ns.Themes.Switch("CLASSIC2")
         end },
     },
+    ["0.106.0"] = {
+        lines = { "NEWS_0_106_0_FADE", "NEWS_0_106_0_SIZE", "NEWS_0_106_0_MOVE" },
+    },
     ["0.105.0"] = {
         lines = { "COMMUNITY_ANNOUNCE", "NEWS_0_105_0_HEARTS", "NEWS_0_105_0_MENU" },
         action = { text = "COMMUNITY_OPEN", run = function() ns.Gallery.Open() end },
