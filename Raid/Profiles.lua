@@ -188,6 +188,30 @@ function Profiles.Attach(db)
     syncTheme(true)
 end
 
+-- This character's raid settings and theme sets from outside
+-- (Core/Suite.lua). The click-casting bindings and the smart buff key the
+-- player presses now stay, whatever theme comes next: in the settings in
+-- use, and in each theme's set as that theme has them now. live, current:
+-- copies of both as they were before the unit frames took their settings,
+-- which may already have moved the raid to another theme's set.
+function Profiles.Put(profile, sets, live, current)
+    local function keepKeys(target, source)
+        target.general = type(target.general) == "table" and target.general or {}
+        local general = type(source.general) == "table" and source.general or {}
+        for _, key in ipairs(Profiles.ClickKeys()) do target.general[key] = general[key] end
+        target.general.buffKey = general.buffKey
+    end
+    profile, sets = CopyTable(profile), CopyTable(sets)
+    keepKeys(profile, live)
+    for id, set in pairs(sets) do
+        if type(set) == "table" then keepKeys(set, type(current[id]) == "table" and current[id] or live) end
+    end
+    -- The table itself is the saved one: refilled, not replaced.
+    wipe(themeSets)
+    for id, set in pairs(sets) do themeSets[id] = set end
+    RaidConfig.Import(RaidSettings.Sanitise(profile))
+end
+
 -- The other characters that have a raid profile, sorted.
 function Profiles.Characters()
     local keys = {}

@@ -2,7 +2,7 @@
 ## Title: Forever Unit Frames
 ## Notes: Clean, flat and fully configurable unit frames for WoW: Forever.
 ## Author: StephanRosin
-## Version: 0.106.0
+## Version: 0.107.0
 ## IconTexture: Interface\AddOns\ForeverUnitFrames\Media\MinimapIcon.tga
 ## AddonCompartmentFunc: ForeverUnitFrames_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: ForeverUnitFrames_OnAddonCompartmentEnter
@@ -158,6 +158,7 @@ Community\Window.lua
 Core\News.lua
 Options\News.lua
 Core\Debug.lua
+Core\Suite.lua
 Core\Boot.lua
 Community\VoteSync.lua
 Core\BlizzardFonts.lua

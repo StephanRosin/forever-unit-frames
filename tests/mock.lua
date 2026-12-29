@@ -1821,6 +1821,15 @@ function M.Reset()
         return M.playerName, M.fullNameRealm and M.realm or nil
     end
     _G.GetNormalizedRealmName = function() return M.realm end
+    _G.CopyTable = function(t)
+        local c = {}
+        for k, v in pairs(t) do c[k] = type(v) == "table" and _G.CopyTable(v) or v end
+        return c
+    end
+    _G.wipe = function(t)
+        for k in pairs(t) do t[k] = nil end
+        return t
+    end
     _G.geterrorhandler = function()
         return function(err) table.insert(M.errors, err) end
     end

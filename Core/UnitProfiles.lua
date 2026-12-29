@@ -102,9 +102,8 @@ local function setActive(name)
 end
 
 -- Loads a stored profile into the frames (Config.Import keeps the
--- personal settings, the language).
-local function load(name)
-    ns.Storage.Save()   -- the current one, before it is left
+-- personal settings, the language). The current one is saved before.
+local function activate(name)
     setActive(name)
     -- A profile not loaded since the HD themes became colours: its sets made
     -- one; one on a theme that is gone: its Classic set.
@@ -113,6 +112,11 @@ local function load(name)
     ns.Config.Import(ns.Themes.MergeHD(p))
     ns.Storage.Save()
     LibForeverThemes.HubSync()   -- a following addon gets the hub's theme back
+end
+
+local function load(name)
+    ns.Storage.Save()   -- the current one, before it is left
+    activate(name)
 end
 
 local function changed() ns.Fire("UNIT_PROFILES_CHANGED") return true end
@@ -167,6 +171,34 @@ function UnitProfiles.Rename(name)
         if chosen == old then db.active[key] = name end
     end
     active = name
+    return changed()
+end
+
+-- Whether another character's frames come from this profile. Default is
+-- everyone's: a character without a choice of its own uses it.
+local function shared(name)
+    if name == UnitProfiles.DEFAULT then return true end
+    for key, chosen in pairs(db.active) do
+        if chosen == name and key ~= charKey() then return true end
+    end
+    return false
+end
+
+-- Settings from outside (Core/Suite.lua) under `name`, which this character
+-- moves onto. A new name, or with `replace` an existing profile only this
+-- character uses.
+function UnitProfiles.Put(name, profile, themeSets, replace)
+    name = trimmed(name)
+    if not (replace and db.profiles[name]) then
+        local why = refuse(name)
+        if why then return nil, why end
+    elseif shared(name) then
+        return nil, "SHARED"
+    end
+    ns.Storage.Save()   -- the current one, before it is left
+    db.profiles[name] = copy(profile)
+    db.themeSets[name] = copy(themeSets)
+    activate(name)
     return changed()
 end
 
