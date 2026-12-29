@@ -887,6 +887,14 @@ Settings.Define({ key = "auraAllow", code = "BW", scope = "frame", type = "text"
 Settings.Define({ key = "debuffsHighlightAllowed", code = "DL", scope = "frame", only = { target = true },
     type = "bool", default = false })
 
+-- Listed buffs first in the row, whoever cast them, at a size of their own
+-- (tracking, food, elixirs: a mail wish).
+local HIGHLIGHT_BUFFS = { player = true, target = true }
+Settings.Define({ key = "buffsHighlightAllowed", code = "JI", scope = "frame", only = HIGHLIGHT_BUFFS,
+    type = "bool", default = false })
+Settings.Define({ key = "buffsHighlightSize", code = "JV", scope = "frame", only = HIGHLIGHT_BUFFS,
+    type = "int", min = 10, max = 64, default = 30 })
+
 -- Totems (player only, Elements/Totems.lua): one icon per totem slot in a
 -- row that hangs from the player's block (the frame and a docked castbar)
 -- like an aura group. Right of the block by default: the shipped buffs

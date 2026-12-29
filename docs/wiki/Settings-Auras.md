@@ -6,7 +6,7 @@ Buffs and debuffs, each with a block for your own, the party's dispellable debuf
 
 The **Auras** tab on each frame's page in `/fuf`. The last column says which frames have the option; a default that differs per frame is listed per frame.
 
-**On this page:** [Aura icons](#aura-icons) · [Buffs](#buffs) · [Your own buffs](#your-own-buffs) · [Debuffs](#debuffs) · [Your own debuffs](#your-own-debuffs) · [Dispellable debuffs](#dispellable-debuffs) · [Portrait aura](#portrait-aura) · [Hidden auras](#hidden-auras) · [Also from others](#also-from-others) · [Totems](#totems)
+**On this page:** [Aura icons](#aura-icons) · [Buffs](#buffs) · [Your own buffs](#your-own-buffs) · [Debuffs](#debuffs) · [Your own debuffs](#your-own-debuffs) · [Dispellable debuffs](#dispellable-debuffs) · [Portrait aura](#portrait-aura) · [Hidden auras](#hidden-auras) · [Important spells](#important-spells) · [Totems](#totems)
 
 ## Aura icons
 
@@ -167,13 +167,15 @@ Auras hidden by spell, such as a campfire or a food buff: the list under General
 </tbody>
 </table>
 
-## Also from others
+## Important spells
 
 <table>
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
+<tr><td><b>Highlight buffs</b></td><td>Listed buffs first, even if tracking is hidden</td><td>On, Off</td><td>Off</td><td>Player, Target</td></tr>
+<tr><td><b>Highlighted size</b></td><td></td><td>10 – 64</td><td>30</td><td>Player, Target</td></tr>
 <tr><td><b>Highlight target debuffs</b></td><td>With “Mine first”, listed debuffs on enemies appear alongside yours at the same size, even with “Only mine” off.</td><td>On, Off</td><td>Off</td><td>Target</td></tr>
-<tr><td><b>Also from others</b></td><td>Spell IDs or names; Enter adds</td><td>Spell IDs or names, up to 100 spells</td><td>(none)</td><td>all</td></tr>
+<tr><td><b>Important spells</b></td><td>Spell IDs or names; Enter adds</td><td>Spell IDs or names, up to 100 spells</td><td>(none)</td><td>all</td></tr>
 </tbody>
 </table>
 

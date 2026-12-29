@@ -30,16 +30,19 @@ end
 
 -- How many of the unit's auras through filter a row shows: readable ones
 -- not on the group's list, at most max (0 when the client refuses).
-local function shown(frame, group, filter, max)
+-- listed: true counts only the highlighted buffs, false only the others.
+local function shown(frame, group, filter, max, listed)
     if not filter or max <= 0 then return 0 end
-    local ok, list = pcall(C_UnitAuras.GetUnitAuras, frame.unit, filter, max)
+    local ok, list = pcall(C_UnitAuras.GetUnitAuras, frame.unit, filter, listed == nil and max or nil)
     if not ok or Secrets.IsSecret(list) or type(list) ~= "table" then return 0 end
     local n = 0
+    local rowApplies = listed ~= nil and Blocklist.RowApplies(frame.unit, not group.isDebuff)
     for _, aura in ipairs(list) do
         local id = not Secrets.IsSecret(aura) and type(aura) == "table" and Secrets.Plain(aura.spellId, "number")
-        if not (id and group.blockSet and group.blockSet[id]) then n = n + 1 end
+        local big = listed ~= nil and id and group.allowSet[id] and (rowApplies or Blocklist.NeverSecret(id)) or false
+        if not (id and group.blockSet and group.blockSet[id]) and (listed == nil or listed == big) then n = n + 1 end
     end
-    return n
+    return math.min(n, max)
 end
 
 -- A container answers where it is and IsMouseOver only as secrets, so a
@@ -64,16 +67,18 @@ local function put(p, point, region, relative, x, y, w, h)
     return p
 end
 
--- The stand-in of the container's row: icons of the group's size, yours
--- first at theirs.
+-- The stand-in of the container's row: icons of the group's size,
+-- highlighted ones and yours first at theirs.
 local function rowProbe(frame, key)
     local Config, scope = ns.Config, frame.key
     local group, entry = frame.auras[key], frame.auraContainers[key]
     local split, apart = group.split, entry.apart
-    local own = split and not apart and shown(frame, group, group.ownFilter, group.max) or 0
+    local big, unlisted = 0, nil
+    if group.bigOn then big, unlisted = shown(frame, group, group.allowFilter, group.max, true), false end
+    local own = split and not apart and shown(frame, group, group.ownFilter, group.max, unlisted) or 0
     local rest = split and group.otherFilter or (not split and group.filter)
-    local n = own + shown(frame, group, rest, group.max - own)
-    local w, h = ns.Layout.AuraBlock(group, own, n)
+    local n = big + own + shown(frame, group, rest, group.max - own, unlisted)
+    local w, h = ns.Layout.AuraBlock(group, own, n, big)
     local region = ns.Auras.AnchorRegion(frame, key, true)
     for other, e in pairs(frame.auraContainers) do
         if other ~= key and region == e.container then region = rowProbe(frame, other) end
@@ -92,7 +97,9 @@ end
 -- Yours placed freely, in their own container.
 local function overOwn(frame, key, group)
     local Config, scope = ns.Config, frame.key
-    local n = shown(frame, group, group.ownFilter, group.max)
+    local unlisted
+    if group.bigOn then unlisted = false end
+    local n = shown(frame, group, group.ownFilter, group.max, unlisted)
     local w, h = ns.Layout.AuraBlock(group.free, 0, n)
     local region = frame.unitBox or frame
     local x, y = ns.Auras.AnchorOffset(frame, key, region, "Own")

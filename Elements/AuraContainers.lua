@@ -52,6 +52,8 @@ end
 -- Plain values in, plain tables out; no widget is touched.
 AuraContainers.PARTS = { "own", "other", "allowed" }
 local TARGET_DEBUFFS = { "own", "shared", "other", "allowed" }
+-- Listed buffs lead the player's and the target's (buffsHighlightAllowed).
+local HIGHLIGHT_BUFFS = { "big", "own", "other", "allowed" }
 -- Ten years in seconds: longer than any timed aura.
 AuraContainers.ANY_DURATION = 10 * 365 * 86400
 
@@ -70,6 +72,8 @@ for _, id in ipairs(ns.Settings.TRACKING_SPELLS) do AuraContainers.TRACKING_SET[
 -- full duration exceeds it, and auras without one.
 function AuraContainers.CandidateFilters(group)
     local exclude = ns.AuraBlocklist.Merge(group.hideTracking and AuraContainers.TRACKING_SET or nil, group.blockSet)
+    -- Highlighted buffs have their own group: not again here.
+    if group.bigOn then exclude = ns.AuraBlocklist.Merge(exclude, group.allowSet) end
     if not (group.hidePermanent or exclude or group.hideLonger or group.priority) then return nil end
     local filters = {}
     -- Boss debuffs lead in their own group (Priority): not again here.
@@ -170,6 +174,16 @@ local function listedPart(group, active, newLine)
     return p
 end
 
+-- Listed buffs, from anyone and first in the row. Listed by hand, so only
+-- the hidden auras leave one out, not the tracking and duration switches.
+-- On a unit whose buffs the client does not pick by spell (an enemy) it
+-- shows none here and the rest keep them.
+local function bigPart(group)
+    local p = describe(group, group.enabled and group.bigOn, group.allowFilter or group.filter, false)
+    p.candidateFilters = { includeSpellIDs = group.allowSet, excludeSpellIDs = group.blockSet }
+    return p
+end
+
 -- One container group: shown or not, filter, maximum and layout. Split
 -- (yours first, or borders by caster): "own" takes the PLAYER filter,
 -- "other" the rest (nothing when only yours are shown); with "mine first"
@@ -182,8 +196,10 @@ function AuraContainers.Part(group, part, apart)
     if apart == nil then apart = group.ownFree end
     -- Out of sight the client knows no casters: "PLAYER" and "!PLAYER" both take every aura.
     local split = (group.highlightOwn or group.casterBorder) and not group.far
-    if part == "allowed" then
-        return listedPart(group, not group.shared,
+    if part == "big" then
+        return bigPart(group)
+    elseif part == "allowed" then
+        return listedPart(group, not group.shared and not group.bigOn,
             split and group.highlightOwn and not group.ownSameRow and not apart)
     elseif part == "shared" then
         return listedPart(group, group.shared and not apart, false)
@@ -216,13 +232,20 @@ function AuraContainers.LeadPart(frame)
     local group, n = frame.auras.buffs, frame.enchantLead or 0
     local length = math.max(n * (group.size + group.spacing) - group.spacing, 0)
     local horizontal = HORIZONTAL[group.primary]
+    -- With highlighted buffs any buff may be the first one shown.
+    local filter, candidates = group.filter, nil
+    if group.bigOn then
+        filter, candidates = group.allowFilter, { excludeSpellIDs = group.blockSet }
+    else
+        candidates = AuraContainers.CandidateFilters(group)
+    end
     return {
         enabled = group.enabled and n > 0 and ns.Config.Get(frame.key, "weaponEnchantsSameRow") == true,
-        filter = group.filter,
+        filter = filter,
         max = 1,
         layout = { elementWidth = horizontal and length or 0, elementHeight = horizontal and 0 or length,
             elementSpacing = 0, lineSpacing = 0, groupSpacing = 0, groupLineSpacing = 0, forceNewLine = false },
-        candidateFilters = AuraContainers.CandidateFilters(group),
+        candidateFilters = candidates,
     }
 end
 
@@ -285,14 +308,23 @@ end
 -- border holds instead of the dispel type's colour (as Raid/CellAuras.lua).
 local function borderOf(group, record)
     if record.boss then return AuraContainers.PRIORITY.bossBorder end
+    -- shortcut: highlighted buffs keep the plain border (one group for all
+    -- casters); split it by caster if the caster colours are missed there.
+    if record.big then return nil end
     return AuraContainers.CasterBorder(group, record.own)
 end
 
-function AuraContainers.InitButton(entry, own, button, boss)
+local function sizeOf(group, record)
+    if record.big then return group.bigSize end
+    return record.own and group.ownSize or group.size
+end
+
+-- big: a highlighted buff, at the size set for those.
+function AuraContainers.InitButton(entry, own, button, boss, big)
     local AuraButton = ns.AuraButton
     local group = entry.frame.auras[entry.key]
-    local size = own and group.ownSize or group.size
-    local record = { button = button, own = own, boss = boss }
+    local record = { button = button, own = own, boss = boss, big = big }
+    local size = sizeOf(group, record)
     local debuffLook = entry.isDebuff and not boss
     AuraButton.Decorate(button, debuffLook)
     button.casterBorder = borderOf(group, record)
@@ -343,7 +375,7 @@ local function addPart(container, entry, part, p)
     local ownSize = part == "own" or part == "shared"
     container:AddAuraGroup(part, p.filter, { maxFrameCount = p.max, layout = p.layout,
         candidateFilters = p.candidateFilters,
-        initializeFrame = function(button) AuraContainers.InitButton(entry, ownSize, button) end })
+        initializeFrame = function(button) AuraContainers.InitButton(entry, ownSize, button, nil, part == "big") end })
     container:SetAuraGroupEnabled(part, p.enabled)
 end
 
@@ -377,6 +409,9 @@ local function create(frame, key, made)
     end
     entry.targetDebuffs = frame.key == "target" and key == "debuffs"
     entry.parts = entry.targetDebuffs and TARGET_DEBUFFS or AuraContainers.PARTS
+    if key == "buffs" and ns.Settings.AppliesTo(ns.Settings.Get("buffsHighlightAllowed"), frame.key) then
+        entry.parts = HIGHLIGHT_BUFFS
+    end
     for _, part in ipairs(entry.parts) do
         addPart(container, entry, part, AuraContainers.Part(group, part))
     end
@@ -428,7 +463,7 @@ end
 local function restyle(entry, group)
     local refused = false
     for _, record in ipairs(entry.buttons) do
-        local size = record.own and group.ownSize or group.size
+        local size = sizeOf(group, record)
         record.button.casterBorder = borderOf(group, record)
         if not pcall(ns.AuraButton.Style, record.button, entry.frame.key, size, group.showTime)
             or not pcall(AuraContainers.Clicks, record.button, entry.frame, entry.isDebuff) then

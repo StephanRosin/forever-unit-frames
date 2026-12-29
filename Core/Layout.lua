@@ -159,15 +159,19 @@ end
 -- icons of two sizes. A row ends after perRowSetting icons, or (Auto) when
 -- the next icon would pass shape.length; a row is as deep as its biggest
 -- icon. Returns along, across and size of icon i (counting from 1).
-function Layout.AuraFlow(shape, i, own)
+-- big: this many listed icons lead the flow at shape.bigSize; yours in rows
+-- of their own (shape.ownRows) then share the first row with them, and the
+-- rest start a new one, as the container's groups do.
+function Layout.AuraFlow(shape, i, own, big)
+    big = big or 0
     local along, across, depth, inRow = 0, 0, 0, 0
     local limit = (shape.perRowSetting or 0) > 0 and shape.perRowSetting or nil
     -- Half a pixel of slack, as the container needs (rows wrap too early
     -- otherwise).
     local length = (shape.length or math.huge) + 0.5
     for n = 1, i do
-        local size = n <= own and shape.ownSize or shape.size
-        if inRow > 0 and ((limit and inRow >= limit) or (not limit and along + size > length)) then
+        local size = n <= big and shape.bigSize or n <= big + own and shape.ownSize or shape.size
+        if inRow > 0 and ((shape.ownRows and n == big + own + 1) or (limit and inRow >= limit) or (not limit and along + size > length)) then
             across, along, depth, inRow = across + depth + rowSpacing(shape), 0, 0, 0
         end
         if n == i then return along, across, size end
@@ -177,11 +181,11 @@ function Layout.AuraFlow(shape, i, own)
     return 0, 0, shape.size
 end
 
-function Layout.AuraPlace(shape, i, own)
+function Layout.AuraPlace(shape, i, own, big)
     local row = Layout.AuraRowDirection(shape.primary, shape.row)
     local p, r = VECTOR[shape.primary], VECTOR[row]
-    if shape.ownSameRow then
-        local along, across, size = Layout.AuraFlow(shape, i, own)
+    if shape.ownSameRow or (big or 0) > 0 then
+        local along, across, size = Layout.AuraFlow(shape, i, own, big)
         return p[1] * along + r[1] * across + 0, p[2] * along + r[2] * across + 0, size
     end
     local index, perRow, size, shift = i, shape.ownPerRow, shape.ownSize, 0
@@ -194,13 +198,13 @@ function Layout.AuraPlace(shape, i, own)
     return p[1] * along + r[1] * across + 0, p[2] * along + r[2] * across + 0, size
 end
 
--- Width and height of count icons, the first `own` of them yours.
-function Layout.AuraBlock(shape, own, count)
+-- Width and height of count icons: big listed ones, then `own` of yours.
+function Layout.AuraBlock(shape, own, count, big)
     own = math.min(own, count)
-    if shape.ownSameRow then
+    if shape.ownSameRow or (big or 0) > 0 then
         local along, across = 0, 0
         for i = 1, count do
-            local a, c, size = Layout.AuraFlow(shape, i, own)
+            local a, c, size = Layout.AuraFlow(shape, i, own, big)
             along, across = math.max(along, a + size), math.max(across, c + size)
         end
         if HORIZONTAL[shape.primary] then return along, across end

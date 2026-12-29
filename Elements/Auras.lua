@@ -19,6 +19,8 @@ Auras.LEVELS = 12
 Auras.POLL_SECONDS = 0.5
 -- In test mode this many samples of a group count as yours.
 Auras.OWN_SAMPLES = 2
+-- And this many as highlighted buffs, before yours.
+Auras.BIG_SAMPLES = 2
 -- The client sorts: auras you cast first (UnitAuraSortRule.Default).
 local SORT_RULE = Enum and Enum.UnitAuraSortRule and Enum.UnitAuraSortRule.Default
 
@@ -30,7 +32,7 @@ local GROUPS = {
 }
 -- What a group has no setting for (the dispels group has only some).
 local FIXED = { OnlyMine = false, Dispellable = false, HidePermanent = false, HighlightOwn = false,
-    CasterBorder = false, OwnSameRow = false }
+    CasterBorder = false, OwnSameRow = false, HighlightAllowed = false }
 local ORDER = ns.Settings.AURA_GROUPS
 
 -- Test mode samples, repeated up to each group's maximum. Icons Blizzard's
@@ -87,7 +89,7 @@ end
 -- size, laid out like a group without own icons (Layout.AuraPlace).
 local function block(frame, key)
     return { key = key, frame = frame, isDebuff = GROUPS[key].isDebuff, holder = CreateFrame("Frame", nil, frame),
-        buttons = {}, count = 0, own = 0 }
+        buttons = {}, count = 0, own = 0, big = 0 }
 end
 
 function Auras.Build(frame)
@@ -206,11 +208,11 @@ function Auras.AnchorOffset(frame, key, region, part)
 end
 
 -- Where icon i goes depends on how many of the shown icons are yours
--- (group.own): those come first, at their own size. An icon is styled
--- again only when its size changes.
+-- (group.own): those come first, at their own size, after the highlighted
+-- ones (group.big). An icon is styled again only when its size changes.
 local function place(group, i)
     local button = group.buttons[i]
-    local x, y, size = Layout.AuraPlace(group, i, group.own)
+    local x, y, size = Layout.AuraPlace(group, i, group.own, group.big)
     if button.styledSize ~= size then
         AuraButton.Style(button, group.frame.key, size, group.showTime)
         button.styledSize = size
@@ -219,10 +221,10 @@ local function place(group, i)
     button:SetPoint(group.corner, group.holder, group.corner, x, y)
 end
 
--- A different number of own icons moves every icon after them.
-local function arrange(group, own)
-    if own == group.own then return end
-    group.own = own
+-- A different number of own or highlighted icons moves every icon after them.
+local function arrange(group, own, big)
+    if own == group.own and big == group.big then return end
+    group.own, group.big = own, big
     for i = 1, #group.buttons do place(group, i) end
 end
 
@@ -239,15 +241,15 @@ end
 
 -- As big as the shown icons; one pixel when there are none.
 local function fit(group)
-    local w, h = Layout.AuraBlock(group, group.own, group.count)
+    local w, h = Layout.AuraBlock(group, group.own, group.count, group.big)
     local one = Pixel.One()
     group.holder:SetSize(math.max(w, one), math.max(h, one))
 end
 
 -- Shows the first `count` icons of the group, hides the rest; the first
--- `own` of them are yours.
-local function settle(group, count, own)
-    arrange(group, own or 0)
+-- `big` of them are highlighted, the next `own` yours.
+local function settle(group, count, own, big)
+    arrange(group, own or 0, big or 0)
     group.count = count
     if count == 0 then group.hasUnknownIDs = false end
     for i = count + 1, #group.buttons do AuraButton.Clear(group.buttons[i]) end
@@ -319,9 +321,13 @@ local function readSettings(frame, group)
     -- Keep !PLAYER even when all debuffs show: yours already have a place.
     local share = frame.key == "target" and group.key == "debuffs" and group.highlightOwn
         and Config.Get(frame.key, "debuffsHighlightAllowed")
-    group.allowSet = (onlyMine or share) and ns.AuraBlocklist.Set(Config.Get(frame.key, "auraAllow")) or nil
+    local highlight = not group.isDebuff and get(frame, group, "HighlightAllowed")
+    group.allowSet = (onlyMine or share or highlight) and ns.AuraBlocklist.Set(Config.Get(frame.key, "auraAllow")) or nil
     group.shared = share and group.allowSet ~= nil
     group.allowFilter = group.allowSet and (group.otherFilter or filter:gsub("|PLAYER", "|!PLAYER", 1)) or nil
+    -- Listed buffs first at their own size, from anyone, yours included.
+    group.bigOn = highlight and group.allowSet ~= nil
+    if group.bigOn then group.allowFilter = GROUPS[group.key].filter end
     group.hidePermanent = get(frame, group, "HidePermanent")
     -- Seconds; nil when off (debuffs have no such setting).
     local longer = not group.isDebuff and get(frame, group, "HideLonger") or 0
@@ -346,6 +352,7 @@ local function readSettings(frame, group)
     group.size = Pixel.Snap(get(frame, group, "Size"), nil, 1)
     local ownSize = group.highlightOwn and get(frame, group, "OwnSize") or get(frame, group, "Size")
     group.ownSize = Pixel.Snap(ownSize, nil, 1)
+    group.bigSize = group.bigOn and Pixel.Snap(get(frame, group, "HighlightSize"), nil, 1) or group.size
     group.spacing = Pixel.Snap(get(frame, group, "Spacing"))
     group.rowGap = Pixel.Snap(get(frame, group, "RowGap"))
     group.primary = get(frame, group, "Growth")
@@ -357,6 +364,7 @@ local function readSettings(frame, group)
     group.ownPerRow = Layout.AuraPerRow(perRow, length, group.ownSize, group.spacing)
     group.showTime = get(frame, group, "ShowTime")
     readFree(frame, group)
+    group.ownRows = group.highlightOwn and not group.ownSameRow and not group.ownFree
 end
 
 -- The block for yours placed freely: its icons restyled and placed, or
@@ -385,7 +393,8 @@ function Auras.Style(frame)
             place(group, i)
         end
         local count = group.enabled and math.min(group.count, group.max) or 0
-        settle(group, count, group.highlightOwn and not group.ownFree and math.min(group.own, count) or 0)
+        local big = group.bigOn and math.min(group.big, count) or 0
+        settle(group, count, group.highlightOwn and not group.ownFree and math.min(group.own, count - big) or 0, big)
         styleFree(frame, group)
     end
     -- Anchors last: a group may hang from the other one.
@@ -421,19 +430,25 @@ local function showSamples(frame)
         local count = group.enabled and group.max or 0
         -- The first samples pass for yours, so "mine first" and borders by
         -- caster can be seen.
-        local mine = group.split and math.min(Auras.OWN_SAMPLES, count) or 0
+        local big = group.bigOn and math.min(Auras.BIG_SAMPLES, count) or 0
+        local mine = group.split and math.min(Auras.OWN_SAMPLES, count - big) or 0
         -- Placed freely: yours in their block, the rest from the first row.
         local free = group.ownFree and group.free
         local skip = free and mine or 0
         local own = group.highlightOwn and not free and mine or 0
-        arrange(group, own)
+        arrange(group, own, big)
         for i = 1, count do
             local sample = samples[(i - 1) % #samples + 1]
-            local button = i <= skip and acquire(frame, free, i) or acquire(frame, group, i - skip)
+            local button
+            if i > big and i <= big + skip then
+                button = acquire(frame, free, i - big)
+            else
+                button = acquire(frame, group, i <= big and i or i - skip)
+            end
             AuraButton.ShowSample(button, sample, sampleStart)
-            AuraButton.SetCasterBorder(button, AuraContainers.CasterBorder(group, i <= mine))
+            AuraButton.SetCasterBorder(button, i > big and AuraContainers.CasterBorder(group, i <= big + mine) or nil)
         end
-        settle(group, count - skip, own)
+        settle(group, count - skip, own, big)
         if free then
             settle(free, skip, 0)
         elseif group.free.count > 0 then
@@ -487,6 +502,9 @@ end
 -- allow: true takes listed auras, false takes the rest, nil ignores the list.
 local function fill(frame, group, list, count, mine, into, max, allow)
     into, max = into or group, max or group.max
+    -- Highlighted buffs: only the hidden auras leave one out (the container's
+    -- "big" group).
+    local big = allow and group.bigOn
     local rowApplies = (allow ~= nil or group.blockSet ~= nil and next(group.blockSet) ~= nil)
         and ns.AuraBlocklist.RowApplies(frame.unit, not group.isDebuff)
     for i = 1, #list do
@@ -494,17 +512,17 @@ local function fill(frame, group, list, count, mine, into, max, allow)
         local aura = list[i]
         -- Hide permanent: a readable duration of 0 is skipped (a secret one
         -- cannot be told apart and stays).
-        if group.hidePermanent and not Secrets.IsSecret(aura) and type(aura) == "table"
+        if group.hidePermanent and not big and not Secrets.IsSecret(aura) and type(aura) == "table"
             and Secrets.Number(aura.duration) == 0 then
             aura = nil
         end
         -- Hide longer: a readable full duration past the limit is skipped,
         -- and one of 0 too (the container's maxDuration does the same).
-        if aura and group.hideLonger and not Secrets.IsSecret(aura) and type(aura) == "table" then
+        if aura and group.hideLonger and not big and not Secrets.IsSecret(aura) and type(aura) == "table" then
             local duration = Secrets.Number(aura.duration)
             if duration and (duration == 0 or duration > group.hideLonger) then aura = nil end
         end
-        if aura and group.hideTracking and not Secrets.IsSecret(aura) and type(aura) == "table"
+        if aura and group.hideTracking and not big and not Secrets.IsSecret(aura) and type(aura) == "table"
             and Auras.IS_TRACKING[Secrets.Number(aura.spellId) or false] then
             aura = nil
         end
@@ -516,7 +534,7 @@ local function fill(frame, group, list, count, mine, into, max, allow)
         local button = aura ~= nil and not Secrets.IsSecret(aura) and type(aura) == "table"
             and acquire(frame, into, count + 1)
         if button and AuraButton.Show(button, frame.unit, aura, allow and group.allowFilter or group.filter) then
-            AuraButton.SetCasterBorder(button, AuraContainers.CasterBorder(group, mine))
+            AuraButton.SetCasterBorder(button, not big and AuraContainers.CasterBorder(group, mine) or nil)
             count = count + 1
             -- Shown from a secret instance ID: later events cannot name it.
             if not button.auraID then into.hasUnknownIDs = true end
@@ -530,42 +548,50 @@ end
 -- and both are asked for before anything is shown.
 local function readGroup(frame, group)
     local own, other
+    -- Listed buffs leave the other lists: those are capped after that.
+    local most = not group.bigOn and group.max or nil
     if group.split then
-        own = query(frame, group.ownFilter, group.max)
+        own = query(frame, group.ownFilter, most)
         if not own then return false end
-        if group.otherFilter and not group.shared and #own < group.max then
-            other = query(frame, group.otherFilter, group.max)
+        if group.otherFilter and not group.shared and (group.bigOn or #own < group.max) then
+            other = query(frame, group.otherFilter, most)
             if not other then return false end
         end
     else
-        other = query(frame, group.filter, group.max)
+        other = query(frame, group.filter, most)
         if not other then return false end
     end
     -- Filter by spell before capping: a shared debuff may be far down
     -- the list. Both passes must see the same snapshot of others' auras.
     local listed
     if group.allowFilter then
-        local max = group.max
+        local max = most
         if group.shared then max = nil end
         listed = query(frame, group.allowFilter, max)
         if not listed then return false end
     end
     group.hasUnknownIDs, group.free.hasUnknownIDs = false, false
     local first = group.ownFree and group.free or group
-    local mine = own and fill(frame, group, own, 0, true, first) or 0
+    local big, unlisted = 0, nil
+    if group.bigOn then
+        big, unlisted = fill(frame, group, listed, 0, false, group, nil, true), false
+    end
+    -- Placed freely, yours count from 1 in their own block.
+    local before = group.ownFree and 0 or big
+    local mine = own and fill(frame, group, own, before, true, first, group.max - big + before, unlisted) - before or 0
     if group.shared then
         mine = fill(frame, group, listed, mine, false, first, nil, true)
     end
     -- The fallback reader shares one maximum between both places.
-    local count = group.ownFree and 0 or mine
+    local count = big + (group.ownFree and 0 or mine)
     local limit = group.ownFree and group.max - mine or group.max
-    if other then count = fill(frame, group, other, count, false, group, limit) end
-    if listed and not group.shared then
+    if other then count = fill(frame, group, other, count, false, group, limit, unlisted) end
+    if listed and not group.shared and not group.bigOn then
         count = fill(frame, group, listed, count, false, group, limit, true)
     elseif group.shared and group.otherFilter then
         count = fill(frame, group, listed, count, false, group, limit, false)
     end
-    settle(group, count, group.highlightOwn and not group.ownFree and mine or 0)
+    settle(group, count, group.highlightOwn and not group.ownFree and mine or 0, big)
     if group.ownFree or group.free.count > 0 then settle(group.free, group.ownFree and mine or 0, 0) end
     return true
 end

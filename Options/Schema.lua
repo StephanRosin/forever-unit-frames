@@ -228,8 +228,8 @@ Schema.FRAME = {
         { id = "portraitAura", keys = { "portraitAura", "portraitAuraDefensive" } },
         -- The spells this frame hides (with the account's list).
         { id = "auraBlock", keys = { "auraBlock" } },
-        -- Exceptions to Only mine and shared target debuffs.
-        { id = "auraAllow", keys = { "debuffsHighlightAllowed", "auraAllow" } },
+        -- Important spells: exceptions to Only mine, highlighted buffs, shared target debuffs.
+        { id = "auraAllow", keys = { "buffsHighlightAllowed", "buffsHighlightSize", "debuffsHighlightAllowed", "auraAllow" } },
         { id = "totems", keys = { "totemsEnabled", "totemsSize", "totemsSpacing", "totemsDirection", "totemsFramePoint", "totemsPoint",
             "totemsX", "totemsY" }, placement = { "totemsDirection", "totemsFramePoint", "totemsPoint", "totemsX", "totemsY" } },
     } },

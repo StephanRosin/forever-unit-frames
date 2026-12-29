@@ -60,7 +60,8 @@ end
 
 local onlyMine = anyOn({ "buffsOnlyMine", "debuffsOnlyMine" })
 local function usesAllowList(scope)
-    return onlyMine(scope) or (scope == "target" and Config.Get(scope, "debuffsEnabled")
+    return onlyMine(scope) or (applies(scope, "buffsHighlightAllowed") and Config.Get(scope, "buffsEnabled")
+        and Config.Get(scope, "buffsHighlightAllowed")) or (scope == "target" and Config.Get(scope, "debuffsEnabled")
         and Config.Get(scope, "debuffsHighlightOwn") and Config.Get(scope, "debuffsHighlightAllowed"))
 end
 
@@ -251,6 +252,7 @@ local RULES = {
     { placedFreely("debuffs", false), { "debuffsOwnSameRow" } },
     { placedFreely("buffs", true), ownRows("buffs") },
     { placedFreely("debuffs", true), ownRows("debuffs") },
+    { on("buffsHighlightAllowed"), { "buffsHighlightSize" } },
     { on("debuffsHighlightOwn"), { "debuffsHighlightAllowed" } },
     { usesAllowList, { "auraAllow" } },
     -- Elements/AuraButton.lua: without a border its colours are not seen;
