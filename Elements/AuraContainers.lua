@@ -48,9 +48,10 @@ end
 -- put first). Yours placed freely (group.ownFree) need a second container:
 -- a container's groups share its one flow, and the container has one
 -- anchor (Blizzard_CustomAuraContainer.lua, Blizzard_AuraContainerFlowLayout
--- .lua); it holds one group, "own", and the first one's "own" is off.
+-- .lua). Listed target debuffs can follow "own" into either container.
 -- Plain values in, plain tables out; no widget is touched.
 AuraContainers.PARTS = { "own", "other", "allowed" }
+local TARGET_DEBUFFS = { "own", "shared", "other", "allowed" }
 -- Ten years in seconds: longer than any timed aura.
 AuraContainers.ANY_DURATION = 10 * 365 * 86400
 
@@ -158,6 +159,17 @@ function AuraContainers.PriorityPart(group, part)
     return p
 end
 
+-- Only the client can separate casters and spells during combat. The same
+-- list either follows yours at their size or appears as normal exceptions.
+local function listedPart(group, active, newLine)
+    local p = describe(group, group.enabled and group.allowSet ~= nil and not group.far and active,
+        rest(group, group.allowFilter or group.filter), newLine)
+    local filters = p.candidateFilters or {}
+    filters.includeSpellIDs = group.allowSet
+    p.candidateFilters = filters
+    return p
+end
+
 -- One container group: shown or not, filter, maximum and layout. Split
 -- (yours first, or borders by caster): "own" takes the PLAYER filter,
 -- "other" the rest (nothing when only yours are shown); with "mine first"
@@ -171,29 +183,28 @@ function AuraContainers.Part(group, part, apart)
     -- Out of sight the client knows no casters: "PLAYER" and "!PLAYER" both take every aura.
     local split = (group.highlightOwn or group.casterBorder) and not group.far
     if part == "allowed" then
-        -- Others' auras on the frame's list while only yours show (auraAllow),
-        -- where the rest would start; out of sight it would repeat yours.
-        local p = describe(group, group.enabled and group.allowSet ~= nil and not group.far,
-            rest(group, group.allowFilter or group.filter),
+        return listedPart(group, not group.shared,
             split and group.highlightOwn and not group.ownSameRow and not apart)
-        local candidates = {}
-        for k, v in pairs(p.candidateFilters or {}) do candidates[k] = v end
-        candidates.includeSpellIDs = group.allowSet
-        p.candidateFilters = candidates
-        return p
-    end
-    if part == "own" then
+    elseif part == "shared" then
+        return listedPart(group, group.shared and not apart, false)
+    elseif part == "own" then
         return describe(group, group.enabled and split and not apart, rest(group, group.ownFilter), false)
     elseif split then
-        return describe(group, group.enabled and group.otherFilter ~= nil, rest(group, group.otherFilter or group.filter),
+        local p = describe(group, group.enabled and group.otherFilter ~= nil, rest(group, group.otherFilter or group.filter),
             group.highlightOwn and not group.ownSameRow and not apart)
+        if group.shared then
+            local filters = p.candidateFilters or {}
+            filters.excludeSpellIDs = ns.AuraBlocklist.Merge(filters.excludeSpellIDs, group.allowSet)
+            p.candidateFilters = filters
+        end
+        return p
     end
     return describe(group, group.enabled, rest(group, group.filter), false)
 end
 
--- The one group of the container for yours placed freely: yours at the
--- own size; off unless they are placed freely.
-function AuraContainers.FreePart(group)
+-- The separate container is off unless yours are placed freely.
+function AuraContainers.FreePart(group, part)
+    if part == "shared" then return listedPart(group, group.shared and group.ownFree, false) end
     return describe(group, group.enabled and group.ownFree and not group.far, rest(group, group.ownFilter), false)
 end
 
@@ -328,6 +339,14 @@ local function testing(frame)
     return ns.TestMode ~= nil and ns.TestMode.Covers(frame)
 end
 
+local function addPart(container, entry, part, p)
+    local ownSize = part == "own" or part == "shared"
+    container:AddAuraGroup(part, p.filter, { maxFrameCount = p.max, layout = p.layout,
+        candidateFilters = p.candidateFilters,
+        initializeFrame = function(button) AuraContainers.InitButton(entry, ownSize, button) end })
+    container:SetAuraGroupEnabled(part, p.enabled)
+end
+
 -- Adds the container of one group to made (before anything can fail).
 local function create(frame, key, made)
     local group = frame.auras[key]
@@ -356,11 +375,10 @@ local function create(frame, key, made)
         end
         entry.priority = true
     end
-    for _, part in ipairs(AuraContainers.PARTS) do
-        local p, own = AuraContainers.Part(group, part), part == "own"
-        container:AddAuraGroup(part, p.filter, { maxFrameCount = p.max, layout = p.layout,
-            candidateFilters = p.candidateFilters,
-            initializeFrame = function(button) AuraContainers.InitButton(entry, own, button) end })
+    entry.targetDebuffs = frame.key == "target" and key == "debuffs"
+    entry.parts = entry.targetDebuffs and TARGET_DEBUFFS or AuraContainers.PARTS
+    for _, part in ipairs(entry.parts) do
+        addPart(container, entry, part, AuraContainers.Part(group, part))
     end
     container:SetUnit(frame.unit or "none")
 end
@@ -374,10 +392,10 @@ local function ownContainer(frame, entry, group)
     local ok, err = pcall(function()
         container = CreateFrame("AuraContainer", nil, frame, AuraContainers.TEMPLATE)
         container:SetEditModePreviewEnabled(false)
-        local p = AuraContainers.FreePart(group)
-        container:AddAuraGroup("own", p.filter, { maxFrameCount = p.max, layout = p.layout,
-            candidateFilters = p.candidateFilters,
-            initializeFrame = function(button) AuraContainers.InitButton(entry, true, button) end })
+        addPart(container, entry, "own", AuraContainers.FreePart(group))
+        if entry.targetDebuffs then
+            addPart(container, entry, "shared", AuraContainers.FreePart(group, "shared"))
+        end
         container:SetUnit(frame.unit or "none")
     end)
     if not ok then
@@ -484,6 +502,18 @@ local function setPart(container, part, p)
     container:SetAuraGroupEnabled(part, p.enabled)
 end
 
+local function applyParts(entry, group)
+    for _, part in ipairs(entry.parts) do
+        setPart(entry.container, part, AuraContainers.Part(group, part, entry.apart))
+    end
+    if entry.ownContainer then
+        setPart(entry.ownContainer, "own", AuraContainers.FreePart(group))
+        if entry.targetDebuffs then
+            setPart(entry.ownContainer, "shared", AuraContainers.FreePart(group, "shared"))
+        end
+    end
+end
+
 -- The weapon enchants changed in number: the buffs make room, combat
 -- included (the container is a plain frame).
 function AuraContainers.Relead(frame)
@@ -519,7 +549,7 @@ local function apply(frame)
         entry.apart = own ~= nil and group.ownFree or false
         local container, flow = entry.container, AuraContainers.Flow(group)
         setFlow(container, flow, lineSize(frame, key, flow))
-        for _, part in ipairs(AuraContainers.PARTS) do setPart(container, part, AuraContainers.Part(group, part, entry.apart)) end
+        applyParts(entry, group)
         if entry.lead then setPart(container, "lead", AuraContainers.LeadPart(frame)) end
         if entry.priority then
             for _, part in ipairs(AuraContainers.PRIORITY.parts) do
@@ -529,7 +559,6 @@ local function apply(frame)
         if own then
             local ownFlow = AuraContainers.Flow(group.free)
             setFlow(own, ownFlow, ownFlow.lineSize)
-            setPart(own, "own", AuraContainers.FreePart(group))
             own:SetFrameLevel(frame:GetFrameLevel() + ns.Auras.LEVELS)
             own:SetShown(live and group.enabled and entry.apart)
             -- Not refreshed while hidden: the frame's unit again now.
@@ -661,10 +690,7 @@ function AuraContainers.CheckFar(frame)
     for _, key in ipairs(groupKeys(frame)) do
         local group, entry = frame.auras[key], frame.auraContainers[key]
         group.far = far
-        for _, part in ipairs(AuraContainers.PARTS) do
-            setPart(entry.container, part, AuraContainers.Part(group, part, entry.apart))
-        end
-        if entry.ownContainer then setPart(entry.ownContainer, "own", AuraContainers.FreePart(group)) end
+        applyParts(entry, group)
     end
 end
 

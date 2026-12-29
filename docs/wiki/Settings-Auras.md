@@ -172,6 +172,7 @@ Auras hidden by spell, such as a campfire or a food buff: the list under General
 <table>
 <thead><tr><th align="left" width="170">Option</th><th align="left" width="280">What it does</th><th align="left" width="160">Choices</th><th align="left" width="150">Default</th><th align="left" width="130">Frames</th></tr></thead>
 <tbody>
+<tr><td><b>Highlight target debuffs</b></td><td>With “Mine first”, listed debuffs on enemies appear alongside yours at the same size, even with “Only mine” off.</td><td>On, Off</td><td>Off</td><td>Target</td></tr>
 <tr><td><b>Also from others</b></td><td>Spell IDs or names; Enter adds</td><td>Spell IDs or names, up to 100 spells</td><td>(none)</td><td>all</td></tr>
 </tbody>
 </table>

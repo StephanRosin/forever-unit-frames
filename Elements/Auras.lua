@@ -315,10 +315,13 @@ local function readSettings(frame, group)
     end
     group.ownFilter = onlyMine and filter or filter .. "|PLAYER"
     group.otherFilter = not onlyMine and filter .. "|!PLAYER" or nil
-    -- Only yours, but others' of the spells on the frame's list too
-    -- (auraAllow): their own part, by spell ID where the client allows it.
-    group.allowSet = onlyMine and ns.AuraBlocklist.Set(ns.Config.Get(frame.key, "auraAllow")) or nil
-    group.allowFilter = group.allowSet and (filter:gsub("|PLAYER", "|!PLAYER", 1)) or nil
+    -- Shared target debuffs use the same list as exceptions to Only mine.
+    -- Keep !PLAYER even when all debuffs show: yours already have a place.
+    local share = frame.key == "target" and group.key == "debuffs" and group.highlightOwn
+        and Config.Get(frame.key, "debuffsHighlightAllowed")
+    group.allowSet = (onlyMine or share) and ns.AuraBlocklist.Set(Config.Get(frame.key, "auraAllow")) or nil
+    group.shared = share and group.allowSet ~= nil
+    group.allowFilter = group.allowSet and (group.otherFilter or filter:gsub("|PLAYER", "|!PLAYER", 1)) or nil
     group.hidePermanent = get(frame, group, "HidePermanent")
     -- Seconds; nil when off (debuffs have no such setting).
     local longer = not group.isDebuff and get(frame, group, "HideLonger") or 0
@@ -459,8 +462,6 @@ local function query(frame, filter, max)
     if ok and type(list) == "table" then return list end
 end
 
--- Shows the auras of a list from icon count + 1 on, up to the maximum.
--- Returns the new count.
 -- Whether a listed spell is left out on this frame's unit: only where the
 -- client's containers would leave it out too (Core/AuraBlocklist.lua,
 -- Applies), so the query path and the containers show the same auras.
@@ -483,10 +484,10 @@ end
 
 -- into: the icons' block (default the group; group.free for yours placed
 -- freely), max: how many it may show (default the group's maximum).
--- allow: only auras on group.allowSet, read with group.allowFilter.
+-- allow: true takes listed auras, false takes the rest, nil ignores the list.
 local function fill(frame, group, list, count, mine, into, max, allow)
     into, max = into or group, max or group.max
-    local rowApplies = (allow or group.blockSet ~= nil and next(group.blockSet) ~= nil)
+    local rowApplies = (allow ~= nil or group.blockSet ~= nil and next(group.blockSet) ~= nil)
         and ns.AuraBlocklist.RowApplies(frame.unit, not group.isDebuff)
     for i = 1, #list do
         if count >= max then break end
@@ -511,7 +512,7 @@ local function fill(frame, group, list, count, mine, into, max, allow)
         -- the client's containers skip it too; a secret one cannot be
         -- looked up and stays.
         if aura and blocked(group, aura, rowApplies) then aura = nil end
-        if aura and allow and not allowed(group, aura, rowApplies) then aura = nil end
+        if aura and allow ~= nil and allowed(group, aura, rowApplies) ~= allow then aura = nil end
         local button = aura ~= nil and not Secrets.IsSecret(aura) and type(aura) == "table"
             and acquire(frame, into, count + 1)
         if button and AuraButton.Show(button, frame.unit, aura, allow and group.allowFilter or group.filter) then
@@ -532,7 +533,7 @@ local function readGroup(frame, group)
     if group.split then
         own = query(frame, group.ownFilter, group.max)
         if not own then return false end
-        if group.otherFilter and #own < group.max then
+        if group.otherFilter and not group.shared and #own < group.max then
             other = query(frame, group.otherFilter, group.max)
             if not other then return false end
         end
@@ -540,25 +541,32 @@ local function readGroup(frame, group)
         other = query(frame, group.filter, group.max)
         if not other then return false end
     end
-    local others = group.allowFilter and query(frame, group.allowFilter, group.max)
-    if group.allowFilter and not others then return false end
-    group.hasUnknownIDs, group.free.hasUnknownIDs = false, false
-    if group.ownFree then
-        -- Yours in their own block; drawn, the maximum counts both (live each
-        -- container takes it: the hint says per place).
-        local mine = own and fill(frame, group, own, 0, true, group.free) or 0
-        local count = other and fill(frame, group, other, 0, false, group, group.max - mine) or 0
-        if others then count = fill(frame, group, others, count, false, group, group.max - mine, true) end
-        settle(group.free, mine, 0)
-        settle(group, count, 0)
-        return true
+    -- Filter by spell before capping: a shared debuff may be far down
+    -- the list. Both passes must see the same snapshot of others' auras.
+    local listed
+    if group.allowFilter then
+        local max = group.max
+        if group.shared then max = nil end
+        listed = query(frame, group.allowFilter, max)
+        if not listed then return false end
     end
-    local mine = own and fill(frame, group, own, 0, true) or 0
-    local count = other and fill(frame, group, other, mine, false) or mine
-    if others then count = fill(frame, group, others, count, false, nil, nil, true) end
-    -- Only "mine first" lays yours out apart (own size, own rows).
-    settle(group, count, group.highlightOwn and mine or 0)
-    if group.free.count > 0 then settle(group.free, 0, 0) end
+    group.hasUnknownIDs, group.free.hasUnknownIDs = false, false
+    local first = group.ownFree and group.free or group
+    local mine = own and fill(frame, group, own, 0, true, first) or 0
+    if group.shared then
+        mine = fill(frame, group, listed, mine, false, first, nil, true)
+    end
+    -- The fallback reader shares one maximum between both places.
+    local count = group.ownFree and 0 or mine
+    local limit = group.ownFree and group.max - mine or group.max
+    if other then count = fill(frame, group, other, count, false, group, limit) end
+    if listed and not group.shared then
+        count = fill(frame, group, listed, count, false, group, limit, true)
+    elseif group.shared and group.otherFilter then
+        count = fill(frame, group, listed, count, false, group, limit, false)
+    end
+    settle(group, count, group.highlightOwn and not group.ownFree and mine or 0)
+    if group.ownFree or group.free.count > 0 then settle(group.free, group.ownFree and mine or 0, 0) end
     return true
 end
 
@@ -642,7 +650,7 @@ local function refreshShown(frame, id)
         if button then
             local aura = C_UnitAuras.GetAuraDataByAuraInstanceID(frame.unit, id)
             if Secrets.IsSecret(aura) or type(aura) ~= "table"
-                or not AuraButton.Show(button, frame.unit, aura, group.filter) then
+                or not AuraButton.Show(button, frame.unit, aura, button.filter) then
                 group.dirty = true
             end
         end
