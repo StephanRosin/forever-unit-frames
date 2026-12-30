@@ -128,11 +128,20 @@ function Party.SlotOffset(i)
     return line * (w + gap), -(reverse and blockH - h - y or y)
 end
 
+-- The header is shown without anyone in it, and hidden in test mode.
+function Party.AnyoneShown()
+    if testing then return Party.testBlock ~= nil and Party.testBlock:IsVisible() end
+    for _, button in ipairs(Party.buttons) do
+        if button:IsVisible() then return true end
+    end
+    return false
+end
+
 -- No handle while the party frame is switched off. The header hangs from
 -- the mover at its growth corner (place re-anchors on every restyle).
 function Party.MoverSpec()
     return { scope = Party.KEY, point = Party.Corner(), size = Party.BlockSize, label = function() return ns.L.FRAME_party end,
-        active = function() return ns.FrameEnabled(Party.KEY) end }
+        active = function() return ns.FrameEnabled(Party.KEY) end, shown = Party.AnyoneShown }
 end
 
 -- Shows a header (Hide + Show lays its buttons out again, OnShow). In a

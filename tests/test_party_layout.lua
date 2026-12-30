@@ -197,3 +197,18 @@ C.Set("player", "width", 210)   -- any change re-evaluates while unlocked
 H.checkTrue("active mover appears", target.mover:IsShown())
 ns.Movers.Lock()
 H.check("locked: hidden", target.mover:IsShown(), false)
+
+-- For docking (Movers.Find): on screen only with someone in it.
+local function partyShown() return (select(2, ns.Movers.Find("party"))) end
+local function hideEmpty() for _, button in ipairs(P.buttons) do button:Hide() end end   -- as the game does
+hideEmpty()
+H.checkTrue("the empty header itself is shown", header:IsShown())
+H.check("alone: not on screen", partyShown(), false)
+P.SetTest(true)
+H.check("test mode: on screen", partyShown(), true)
+P.SetTest(false)
+hideEmpty()
+H.check("after test mode: not on screen", partyShown(), false)
+P.buttons[1]:Show()
+H.check("with a member: on screen", partyShown(), true)
+P.buttons[1]:Hide()
