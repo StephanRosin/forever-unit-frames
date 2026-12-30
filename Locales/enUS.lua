@@ -2280,8 +2280,11 @@ L.COMMUNITY_OPEN = "Open community setups"
 L.COMMUNITY_SOURCE = "%s · Copy the link with Ctrl+C and open it in your browser."
 L.COMMUNITY_CONSOLE = "Four party frames between player and target."
 L.COMMUNITY_CONSOLE_RAID = "All four sizes with priest indicators. Uses the active theme."
+L.NEWS_0_109_0_BUFFS = "Show chosen buffs first and larger on your player and target frames, e.g. Find Herbs, food or elixirs, whoever cast them."
+L.NEWS_0_109_0_SETUP = "In /fuf > Player or Target > Auras > Important spells, turn on “Highlight buffs”, choose a size and add spells by name or ID. The section used to be called “Also from others”."
+
 L.NEWS_0_108_0_SHARED = "Track debuffs such as Faerie Fire alongside your own, at the same size and position, even when another player casts them."
-L.NEWS_0_108_0_SETUP = "In /fuf > Target > Auras, enable “Mine first” for debuffs. Under “Also from others”, turn on “Highlight target debuffs” and add spells by name or ID."
+L.NEWS_0_108_0_SETUP = "In /fuf > Target > Auras, enable “Mine first” for debuffs. Under “Important spells”, turn on “Highlight target debuffs” and add spells by name or ID."
 
 L.NEWS_0_106_0_FADE = "Drag a slider in /fuf or /fuf raid to see the frames behind the window. Adjust the drag opacity next to the search box."
 L.NEWS_0_106_0_SIZE = "The square button switches between compact and automatic sizing. Click minus to minimize the window and keep the raid preview running."

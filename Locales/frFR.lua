@@ -2251,8 +2251,11 @@ L.COMMUNITY_OPEN = "Voir les configurations partagées"
 L.COMMUNITY_SOURCE = "%s · Copiez le lien avec Ctrl+C et ouvrez-le dans votre navigateur."
 L.COMMUNITY_CONSOLE = "Quatre cadres de groupe entre le joueur et sa cible."
 L.COMMUNITY_CONSOLE_RAID = "Les quatre tailles avec indicateurs de prêtre. Utilise le thème actif."
+L.NEWS_0_109_0_BUFFS = "Affichez en premier et en plus grand les améliorations choisies sur vos cadres joueur et cible, par ex. Découverte d’herbes, nourriture ou élixirs, quel que soit le lanceur."
+L.NEWS_0_109_0_SETUP = "Dans /fuf > Joueur ou Cible > Auras > Sorts importants, activez « Améliorations prioritaires », choisissez une taille et ajoutez les sorts par nom ou identifiant. La section s’appelait « Aussi des autres »."
+
 L.NEWS_0_108_0_SHARED = "Vous pouvez afficher les affaiblissements comme Lucioles à côté des vôtres et à la même taille, même si un autre joueur les applique."
-L.NEWS_0_108_0_SETUP = "Dans /fuf > Cible > Auras, activez « Les miens d’abord » pour les affaiblissements. Sous « Aussi des autres », activez « Affaiblissements prioritaires » et ajoutez les sorts par nom ou identifiant."
+L.NEWS_0_108_0_SETUP = "Dans /fuf > Cible > Auras, activez « Les miens d’abord » pour les affaiblissements. Sous « Sorts importants », activez « Affaiblissements prioritaires » et ajoutez les sorts par nom ou identifiant."
 
 L.NEWS_0_106_0_FADE = "Dans /fuf et /fuf raid, faites glisser un curseur pour voir les cadres derrière la fenêtre. Réglez l’opacité à côté du champ de recherche."
 L.NEWS_0_106_0_SIZE = "Le bouton carré alterne entre la taille compacte et la taille automatique. Cliquez sur le signe moins pour réduire la fenêtre tout en gardant l’aperçu du raid."

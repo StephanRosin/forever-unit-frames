@@ -2252,8 +2252,11 @@ L.COMMUNITY_OPEN = "Ver diseños de la comunidad"
 L.COMMUNITY_SOURCE = "%s · Copia el enlace con Ctrl+C y ábrelo en el navegador."
 L.COMMUNITY_CONSOLE = "Cuatro marcos de grupo entre el jugador y el objetivo."
 L.COMMUNITY_CONSOLE_RAID = "Los cuatro tamaños con indicadores de sacerdote. Usa el tema activo."
+L.NEWS_0_109_0_BUFFS = "Muestra primero y más grandes los beneficios que elijas en los marcos de jugador y objetivo, p. ej., Buscar hierbas, comida o elixires, los lance quien los lance."
+L.NEWS_0_109_0_SETUP = "En /fuf > Jugador u Objetivo > Auras > Hechizos importantes, activa «Destacar beneficios», elige un tamaño y añade hechizos por nombre o ID. La sección se llamaba «También de otros»."
+
 L.NEWS_0_108_0_SHARED = "Ahora puedes ver perjuicios como Fuego feérico junto a los tuyos y del mismo tamaño, aunque los aplique otro jugador."
-L.NEWS_0_108_0_SETUP = "En /fuf > Objetivo > Auras, activa «Los míos primero» para los perjuicios. En «También de otros», activa «Destacar perjuicios del objetivo» y añade hechizos por nombre o ID."
+L.NEWS_0_108_0_SETUP = "En /fuf > Objetivo > Auras, activa «Los míos primero» para los perjuicios. En «Hechizos importantes», activa «Destacar perjuicios del objetivo» y añade hechizos por nombre o ID."
 
 L.NEWS_0_106_0_FADE = "Al mover un deslizador en /fuf o /fuf raid verás los marcos detrás de la ventana. Ajusta la opacidad junto al cuadro de búsqueda."
 L.NEWS_0_106_0_SIZE = "El botón cuadrado alterna entre el tamaño compacto y el automático. Pulsa el signo menos para minimizar la ventana sin cerrar la vista previa de banda."

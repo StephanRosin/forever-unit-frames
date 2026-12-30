@@ -2251,8 +2251,11 @@ L.COMMUNITY_OPEN = "Community-Setups öffnen"
 L.COMMUNITY_SOURCE = "%s · Link mit Strg+C kopieren und im Browser öffnen."
 L.COMMUNITY_CONSOLE = "Vier Gruppenrahmen zwischen Spieler und Ziel."
 L.COMMUNITY_CONSOLE_RAID = "Alle vier Größen mit Priesteranzeigen. Nutzt das aktive Theme."
+L.NEWS_0_109_0_BUFFS = "Ausgewählte Buffs stehen bei Spieler und Ziel auf Wunsch vorne und größer, etwa Kräutersuche, Essen oder Elixiere, egal von wem sie kommen."
+L.NEWS_0_109_0_SETUP = "Schalte in /fuf unter Spieler oder Ziel > Auren > Wichtige Zauber die Option „Buffs hervorheben“ ein, wähle eine Größe und füge Zauber per Name oder ID hinzu. Der Abschnitt hieß bisher „Auch von anderen“."
+
 L.NEWS_0_108_0_SHARED = "Debuffs wie Feenfeuer erscheinen auf Wunsch gleich gross neben deinen eigenen, auch wenn ein anderer Spieler sie wirkt."
-L.NEWS_0_108_0_SETUP = "Aktiviere in /fuf unter Ziel > Auren bei den Debuffs „Eigene zuerst“. Schalte unter „Auch von anderen“ die Option „Ziel-Debuffs hervorheben“ ein und füge Zauber per Name oder ID hinzu."
+L.NEWS_0_108_0_SETUP = "Aktiviere in /fuf unter Ziel > Auren bei den Debuffs „Eigene zuerst“. Schalte unter „Wichtige Zauber“ die Option „Ziel-Debuffs hervorheben“ ein und füge Zauber per Name oder ID hinzu."
 
 L.NEWS_0_106_0_FADE = "Beim Ziehen eines Reglers in /fuf oder /fuf raid siehst du die Rahmen hinter dem Fenster. Die Deckkraft stellst du neben der Suche ein."
 L.NEWS_0_106_0_SIZE = "Das Quadrat wechselt zwischen kompakter und automatischer Grösse. Mit Minus klappst du das Fenster ein. Die Raid-Vorschau läuft weiter."
