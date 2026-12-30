@@ -387,7 +387,7 @@ function Panel.New(spec)
             xKey = spec.xKey, yKey = spec.yKey,
             point = "TOPLEFT", origin = "TOPLEFT", size = P.Size, active = P.Enabled,
             clamp = function(axis, v) return P.Reachable(axis, v, true) end,
-            label = spec.label,
+            label = spec.label, shown = function() return P.panel:IsShown() end,
         }
     end
 

@@ -58,3 +58,22 @@ function api.ApplySettings(data, name, replace)
     ns.RaidProfiles.Put(data.raid, data.raidThemeSets, raid, raidSets)
     return true
 end
+
+-- Docking in the suite. It knows the player and target frames by itself.
+function api.DockList()
+    local list = {}
+    for _, id in ipairs(ns.Movers.Ids()) do
+        if id ~= "player" and id ~= "target" then list[#list + 1] = id end
+    end
+    return list
+end
+
+function api.DockTitle(id) return (select(3, ns.Movers.Find(id))) end
+
+-- The frame to measure, its margin, the widths it can take, on screen or not.
+function api.DockFrame(id)
+    local mover, shown = ns.Movers.Find(id)
+    if mover then return mover, 0, mover:GetWidth(), mover:GetWidth(), shown end
+end
+
+function api.DockPlace(id, right, top) ns.Movers.Place(id, right, top) end

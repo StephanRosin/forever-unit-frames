@@ -30,6 +30,8 @@ local _, ns = ...
 --   clamp(axis, v) optional: a dragged position ("x" / "y", snapped)
 --                  moved to where the target can be (the raid panel:
 --                  inside the screen)
+--   shown()        optional: whether the target is on screen, where its
+--                  own IsShown does not tell (the raid panel's anchor)
 --
 -- Each group is unlocked on its own: the unit frames' (the unit window,
 -- /fuf unlock, the minimap button) and the raid panel's (the raid
@@ -292,3 +294,37 @@ ns.Listen("LANGUAGE_CHANGED", function()
         target.mover.label:SetText(labelOf(target.mover.spec))
     end
 end)
+
+-- For the suite addon Forever UI, which docks the frames to other addons'
+-- windows: the movers a player could drag now, by their id.
+function Movers.Ids()
+    local ids = {}
+    for _, target in ipairs(targets) do
+        if isActive(target.mover) then ids[#ids + 1] = target.mover.spec.id end
+    end
+    return ids
+end
+
+-- The mover, whether its target is on screen, and its label; or nil.
+function Movers.Find(id)
+    for _, target in ipairs(targets) do
+        local mover = target.mover
+        if mover.spec.id == id and isActive(mover) then
+            local shown = mover.spec.shown or function() return target:IsShown() end
+            return mover, shown() and true or false, labelOf(mover.spec)
+        end
+    end
+end
+
+-- Stores a place as a drag does, without the grid: the mover's top right
+-- corner from the screen's bottom left one.
+function Movers.Place(id, right, top)
+    local mover = Movers.Find(id)
+    if not mover or InCombatLockdown() then return end
+    local spec = mover.spec
+    local x, y = right - mover:GetWidth() - UIParent:GetWidth() / 2, top - UIParent:GetHeight() / 2
+    if spec.origin ~= "TOPLEFT" then x, y = x + mover:GetWidth() / 2, y - mover:GetHeight() / 2 end
+    x, y = math.floor(x + 0.5), math.floor(y + 0.5)
+    if spec.clamp then x, y = spec.clamp("x", x), spec.clamp("y", y) end
+    spec.config.SetKeys(scopeOf(spec), { { spec.xKey, x }, { spec.yKey, y } })
+end
