@@ -2253,6 +2253,7 @@ L.COMMUNITY_OPEN = "Community-Setups öffnen"
 L.COMMUNITY_SOURCE = "%s · Link mit Strg+C kopieren und im Browser öffnen."
 L.COMMUNITY_CONSOLE = "Vier Gruppenrahmen zwischen Spieler und Ziel."
 L.COMMUNITY_CONSOLE_RAID = "Alle vier Größen mit Priesteranzeigen. Nutzt das aktive Theme."
+L.NEWS_0_111_0_PETS = "Das Begleiter-Feld im Schlachtzug kann für jede Schlachtzugsgröße einen eigenen Zellabstand haben: /fuf raid > Sonderfelder > Begleiter. Auto übernimmt den Abstand des Hauptfelds."
 L.NEWS_0_109_0_BUFFS = "Ausgewählte Buffs stehen bei Spieler und Ziel auf Wunsch vorne und größer, etwa Kräutersuche, Essen oder Elixiere, egal von wem sie kommen."
 L.NEWS_0_109_0_SETUP = "Schalte in /fuf unter Spieler oder Ziel > Auren > Wichtige Zauber die Option „Buffs hervorheben“ ein, wähle eine Größe und füge Zauber per Name oder ID hinzu. Der Abschnitt hieß bisher „Auch von anderen“."
 

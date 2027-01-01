@@ -2282,6 +2282,7 @@ L.COMMUNITY_OPEN = "Open community setups"
 L.COMMUNITY_SOURCE = "%s · Copy the link with Ctrl+C and open it in your browser."
 L.COMMUNITY_CONSOLE = "Four party frames between player and target."
 L.COMMUNITY_CONSOLE_RAID = "All four sizes with priest indicators. Uses the active theme."
+L.NEWS_0_111_0_PETS = "The raid's pets panel can have its own cell spacing for each raid size: /fuf raid > Special panels > Pets. Auto keeps the spacing of the main panel."
 L.NEWS_0_109_0_BUFFS = "Show chosen buffs first and larger on your player and target frames, e.g. Find Herbs, food or elixirs, whoever cast them."
 L.NEWS_0_109_0_SETUP = "In /fuf > Player or Target > Auras > Important spells, turn on “Highlight buffs”, choose a size and add spells by name or ID. The section used to be called “Also from others”."
 
