@@ -330,12 +330,17 @@ local function valueKind(slot, tag)
 end
 
 -- The group role's icon (Elements/GroupIcons.lua's art) as inline markup,
--- as tall as the font; empty without a role.
+-- as tall as the font; empty without a role. Frames without groupRoleStyle
+-- (target, focus ...) keep our art.
 local function setRole(fs, unit, opts)
     local role = opts.sampleRole or ns.GroupIcons.UnitRole(unit)
     local texture = role and ns.GroupIcons.ROLE_TEXTURE[role]
     local size = opts.roleSize or 0
-    fs:SetText(texture and ("|T%s:%d:%d|t"):format(texture, size, size) or "")
+    local markup = "|T%s:%d:%d|t"
+    if texture and opts.roleStyle == "BLIZZARD" then
+        texture, markup = ns.GroupIcons.ROLE_ATLAS[role], "|A:%s:%d:%d|a"
+    end
+    fs:SetText(texture and markup:format(texture, size, size) or "")
 end
 
 -- sample (optional): plain health numbers that replace the unit's for
@@ -1161,6 +1166,7 @@ function Texts.Update(frame, event)
     opts.template = frame.template
     opts.sampleMember = ns.Health.Sample(frame)
     opts.roleSize = Config.Get(frame.key, "fontSize")
+    opts.roleStyle = Config.Get(frame.key, "groupRoleStyle")
     opts.sampleRole = frame.health.preview and ns.GroupIcons.SampleRole(frame) or nil
     local sample = sampleHealth(frame)
     local word = ns.UnitStatus.Word(ns.UnitStatus.Of(frame))

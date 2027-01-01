@@ -116,6 +116,7 @@ Where the marker (Marker style) sits: **Automatic** is its usual place, on the p
 <tr><td><b>Incoming summon</b></td><td></td><td>On, Off</td><td>On</td><td>Player, Party</td></tr>
 <tr><td><b>In another phase</b></td><td></td><td>On, Off</td><td>On</td><td>Player, Party</td></tr>
 <tr><td><b>Role (tank, healer, damage)</b></td><td>The role assigned in the group</td><td>On, Off</td><td>Off</td><td>Player, Party</td></tr>
+<tr><td><b>Role: style</b></td><td>Also for the role icon in this frame's texts</td><td>Forever, Blizzard</td><td>Forever</td><td>Player, Party</td></tr>
 <tr><td><b>Role on the portrait</b></td><td>While a portrait shows: the role on its corner instead of in the row</td><td>On, Off</td><td>Off</td><td>Player, Party</td></tr>
 <tr><td><b>Role: size</b></td><td>On the portrait; Auto: the icon size</td><td>8 – 64 (0: Auto)</td><td>Auto</td><td>Player, Party</td></tr>
 <tr><td><b>Icon size</b></td><td></td><td>8 – 48</td><td>16</td><td>Player, Party</td></tr>

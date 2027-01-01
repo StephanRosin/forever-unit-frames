@@ -257,7 +257,7 @@ Schema.FRAME = {
             "petHappinessFramePoint", "petHappinessPoint", "petHappinessX", "petHappinessY" },
             placement = { "petHappinessFramePoint", "petHappinessPoint", "petHappinessX", "petHappinessY" } },
         { id = "groupIcons", keys = { "groupLeader", "groupReadyCheck", "groupResurrect", "groupSummon", "groupPhase", "groupRole",
-            "groupRolePortrait", "groupRoleSize", "groupIconSize",
+            "groupRoleStyle", "groupRolePortrait", "groupRoleSize", "groupIconSize",
             "groupIconFramePoint", "groupIconPoint", "groupIconX", "groupIconY",
             "groupRolePortraitPoint", "groupRoleX", "groupRoleY",
             "groupLeaderApart", "groupLeaderPoint", "groupLeaderX", "groupLeaderY" },

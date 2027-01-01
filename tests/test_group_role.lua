@@ -45,7 +45,7 @@ do
         end
     end
     H.checkTrue("in the group icons' section after the others",
-        keys and keys:find("groupPhase,groupRole,groupRolePortrait,groupRoleSize,groupIconSize", 1, true))
+        keys and keys:find("groupPhase,groupRole,groupRoleStyle,groupRolePortrait,groupRoleSize,groupIconSize", 1, true))
     -- One art for both: the raid cells' role icons.
     H.check("the raid cells' art", ns.RaidRole.TEXTURE, ns.GroupIcons.ROLE_TEXTURE)
     H.check("healer art", ns.GroupIcons.ROLE_TEXTURE.HEALER, "Interface\\AddOns\\ForeverUnitFrames\\Media\\IconRoleHealer.tga")
@@ -116,6 +116,40 @@ do
     H.check("sample: member 1 heals", fake.role._texture, "Interface\\AddOns\\ForeverUnitFrames\\Media\\IconRoleHealer.tga")
     ns.TestMode.Set(false)
     H.check("test mode off: the live role", p.role._texture, "Interface\\AddOns\\ForeverUnitFrames\\Media\\IconRoleTank.tga")
+end
+
+-- Blizzard's art (groupRoleStyle): theirs on the icon and in the frame's
+-- ROLE text; back to ours without the atlas' sheet coordinates.
+do
+    local ns = boot()
+    local C, def = ns.Config, ns.Settings.Get("groupRoleStyle")
+    H.check("style: code", def.code, "LI")
+    H.check("style: ours by default", ns.Settings.Default(def, "party"), "FOREVER")
+    H.check("style: choice", ns.Schema.EnumText(def, "BLIZZARD"), "Blizzard")
+    M.units.player.role = "TANK"
+    M.units.target = { name = "Ann", health = 5, healthMax = 10, role = "HEALER" }
+    M.FireEvent("PLAYER_TARGET_CHANGED")
+    local icon = ns.Frames.player.groupIcons.role
+    C.Set("player", "groupRole", true)
+    C.Set("player", "textHealthCenter", "ROLE")
+    C.Set("target", "textHealthCenter", "ROLE")
+    C.Set("player", "groupRoleStyle", "BLIZZARD")
+    H.check("style: Blizzard's tank", icon._atlas, "roleicon-tiny-tank")
+    H.checkTrue("style: in the text", ns.Frames.player.texts.healthCenter:GetText():find("|A:roleicon-tiny-tank:", 1, true))
+    H.checkTrue("style: the target's text keeps ours",
+        ns.Frames.target.texts.healthCenter:GetText():find("IconRoleHealer.tga", 1, true))
+    M.units.player.role = "DAMAGER"
+    M.FireEvent("PLAYER_ROLES_ASSIGNED")
+    H.check("style: role changes", icon._atlas, "roleicon-tiny-dps")
+    M.units.player.role = "NONE"
+    M.FireEvent("PLAYER_ROLES_ASSIGNED")
+    H.check("style: no role, no icon", icon:IsShown(), false)
+    M.units.player.role = "TANK"
+    icon:SetTexCoord(0.5, 0.8, 0, 0.5) -- what SetAtlas leaves in the client
+    C.Set("player", "groupRoleStyle", "FOREVER")
+    H.check("style: ours again", icon._texture, ns.GroupIcons.ROLE_TEXTURE.TANK)
+    H.check("style: whole texture", table.concat(icon._texCoord, ","), "0,1,0,1")
+    H.check("style: no errors", #M.errors, 0)
 end
 
 -- Raid cells: their own role icon only.

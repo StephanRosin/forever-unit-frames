@@ -57,7 +57,7 @@ local CASES = {
     { "dispelStyle", "ICON", "SQUARE", { "dispelSquarePoint", "dispelSquareSize" }, { dispelIcon = true } },
     { "dispelStyle", "SQUARE", "ICON", { "dispelIconSize" }, { dispelIcon = true } },
     { "debuffRow", false, true, { "debuffCount", "debuffSize" } },
-    { "roleIcon", false, true, { "roleIconPoint", "roleIconDamager", "iconSize" },
+    { "roleIcon", false, true, { "roleIconPoint", "roleIconStyle", "roleIconDamager", "iconSize" },
         { raidMarker = false, leaderIcon = false, looterIcon = false, readyCheckIcon = false, summonIcon = false,
             resurrectIcon = false, phaseIcon = false } },
     { "raidMarker", false, true, { "raidMarkerPoint" } },

@@ -29,6 +29,13 @@ H.check("above the cell's auras", tank.holder:GetFrameLevel(),
 
 RC.Set("r10", "roleIconDamager", true)
 H.check("damage shown", bob.icon._texture, Role.TEXTURE.DAMAGER)
+RC.Set("r10", "roleIconStyle", "BLIZZARD")
+H.check("Blizzard's tank", tank.icon._atlas, "UI-LFG-RoleIcon-Tank-Micro-GroupFinder")
+H.check("Blizzard's healer", ann.icon._atlas, Role.ATLAS.HEALER)
+H.check("Blizzard's damage", bob.icon._atlas, Role.ATLAS.DAMAGER)
+H.check("Blizzard's: no role, none", cid.icon:IsShown(), false)
+RC.Set("r10", "roleIconStyle", "FOREVER")
+H.check("ours again", tank.icon._texture, Role.TEXTURE.TANK)
 RC.Set("r10", "roleIconPoint", "BOTTOMLEFT")
 p, rel, relPoint, x, y = tank.icon:GetPoint(1)
 H.checkTrue("moved", p == "BOTTOMLEFT" and x == 1 and y == 1)

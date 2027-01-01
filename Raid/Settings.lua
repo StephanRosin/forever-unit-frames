@@ -391,6 +391,9 @@ for _, icon in ipairs({
     RaidSettings.Define({ key = icon.key .. "Point", code = icon.pointCode, scope = "frame", class = "layout", type = "enum",
         values = POINTS, default = icon.point })
 end
+-- Ours or Blizzard's raid frames' (Raid/CellRole.lua).
+RaidSettings.Define({ key = "roleIconStyle", code = "RY", scope = "frame", class = "behaviour", type = "enum",
+    values = ns.Settings.ROLE_STYLES, default = "FOREVER" })
 RaidSettings.Define({ key = "roleIconDamager", code = "RD", scope = "frame", class = "behaviour", type = "bool", default = false })
 RaidSettings.Define({ key = "iconSize", code = "IZ", scope = "frame", class = "layout", type = "int", min = 8, max = 32,
     default = { r5 = 14, r10 = 14, r20 = 13, _ = 12 } })

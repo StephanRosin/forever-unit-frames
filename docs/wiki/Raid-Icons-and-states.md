@@ -24,6 +24,7 @@ The **Icons & states** tab of the raid options window (`/fuf raid`), under a rai
 <tbody>
 <tr><td><b>Show</b></td><td></td><td>On, Off</td><td>On</td></tr>
 <tr><td><b>Position</b></td><td></td><td>Any of the 9 points (corners, edges, center)</td><td>Left</td></tr>
+<tr><td><b>Style</b></td><td></td><td>Forever, Blizzard</td><td>Forever</td></tr>
 <tr><td><b>Damage dealers too</b></td><td>Tanks and healers always show</td><td>On, Off</td><td>Off</td></tr>
 </tbody>
 </table>

@@ -5,7 +5,7 @@ local ns = H.LoadAddon()
 local RS, RC = ns.RaidSettings, ns.RaidConfig
 
 local CODES = {
-    roleIcon = "RI", roleIconPoint = "RP", roleIconDamager = "RD", raidMarker = "RM", raidMarkerPoint = "RQ",
+    roleIcon = "RI", roleIconPoint = "RP", roleIconStyle = "RY", roleIconDamager = "RD", raidMarker = "RM", raidMarkerPoint = "RQ",
     leaderIcon = "LI", leaderIconPoint = "LP", looterIcon = "MI", looterIconPoint = "MP",
     readyCheckIcon = "YI", readyCheckIconPoint = "YP", iconSize = "IZ",
     rangeFade = "RF", rangeAlpha = "RA", aggroBorder = "AB", targetBorder = "TB",
@@ -23,7 +23,7 @@ H.check("points: the unit frames' list", RS.Get("roleIconPoint").values, ns.Sett
 
 RC.Use({})
 local DEFAULTS = {
-    roleIcon = true, roleIconPoint = "LEFT", roleIconDamager = false, raidMarker = true, raidMarkerPoint = "RIGHT",
+    roleIcon = true, roleIconPoint = "LEFT", roleIconStyle = "FOREVER", roleIconDamager = false, raidMarker = true, raidMarkerPoint = "RIGHT",
     leaderIcon = true, leaderIconPoint = "TOPLEFT", looterIcon = true, looterIconPoint = "TOPRIGHT",
     readyCheckIcon = true, readyCheckIconPoint = "CENTER", rangeFade = true, rangeAlpha = 40,
     aggroBorder = true, targetBorder = true,

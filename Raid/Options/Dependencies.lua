@@ -83,7 +83,7 @@ local RULES = {
     { anyOn({ "roleIcon", "raidMarker", "leaderIcon", "looterIcon", "readyCheckIcon", "summonIcon", "resurrectIcon",
         "phaseIcon", "buffCellIcon" }),
         { "iconSize" } },
-    { on("roleIcon"), { "roleIconDamager" } },
+    { on("roleIcon"), { "roleIconStyle", "roleIconDamager" } },
     { on("rangeFade"), { "rangeAlpha" } },
     { on("toolsShow"), { "toolsMode", "toolsOpen", "toolsX", "toolsY", "toolsTargets", "toolsReady",
         "toolsMarkers", "toolsRolePoll", "toolsAssist", "toolsConvert", "toolsLoot" } },

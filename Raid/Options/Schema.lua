@@ -19,10 +19,8 @@ local function indicator(name)
 end
 
 -- One icon: its switch and its point.
-local function icon(id, key, extra)
-    local keys = { key, key .. "Point" }
-    if extra then keys[#keys + 1] = extra end
-    return { id = id, keys = keys }
+local function icon(id, key, ...)
+    return { id = id, keys = { key, key .. "Point", ... } }
 end
 
 -- One section per special panel (Raid.PANELS), its settings in their
@@ -110,7 +108,7 @@ Schema.TABS = {
     } },
     { id = "icons", sections = {
         { id = "icons", keys = { "iconSize" } },
-        icon("role", "roleIcon", "roleIconDamager"),
+        icon("role", "roleIcon", "roleIconStyle", "roleIconDamager"),
         icon("raidMarker", "raidMarker"),
         icon("leader", "leaderIcon"),
         icon("looter", "looterIcon"),

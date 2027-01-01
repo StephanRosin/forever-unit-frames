@@ -17,7 +17,8 @@ local _, ns = ...
 --   (CompactUnitFrame.lua, "IncomingSummon*", "InOtherPhase"), the phase only
 --   within DISTANCE_THRESHOLD_SQUARED of you, as there.
 -- * role (off by default): the assigned role as a round badge, the raid
---   cells' too (Raid/CellRole.lua).
+--   cells' too (Raid/CellRole.lua), or as on Blizzard's player and party
+--   frames (groupRoleStyle; PartyMemberFrameMixin:UpdateAssignedRoles).
 --   With groupRolePortrait it leaves the row for a corner of the
 --   portrait while the frame shows one (placeRole), with its own size,
 --   point and offset there.
@@ -58,6 +59,7 @@ GroupIcons.PHASE_ATLAS = "RaidFrame-Icon-Phasing"
 GroupIcons.PHASE_DISTANCE_SQUARED = 250 * 250
 GroupIcons.ROLE_TEXTURE = { TANK = ns.Media.Icon("RoleTank"), HEALER = ns.Media.Icon("RoleHealer"),
     DAMAGER = ns.Media.Icon("RoleDamage") }
+GroupIcons.ROLE_ATLAS = { TANK = "roleicon-tiny-tank", HEALER = "roleicon-tiny-healer", DAMAGER = "roleicon-tiny-dps" }
 GroupIcons.LOOTER_TEXTURE = "Interface\\AddOns\\ForeverUnitFrames\\Media\\MasterLooter.tga"
 -- The icons a raid cell places on their own.
 GroupIcons.OWN_POINTS = { "leader", "looter", "ready", "summon", "phase", "rez" }
@@ -147,6 +149,16 @@ local function arrange(g, shown)
     end
 end
 
+-- A role's icon in the style's art; atlases: Blizzard's for the place.
+function GroupIcons.SetRole(icon, role, style, atlases)
+    if style == "BLIZZARD" then
+        icon:SetAtlas(atlases[role])
+    else
+        icon:SetTexture(GroupIcons.ROLE_TEXTURE[role])
+        icon:SetTexCoord(0, 1, 0, 1) -- an atlas drawn before left its sheet coordinates
+    end
+end
+
 -- Any time, combat included: which icons show, from what the frame knows
 -- (g.leaderKind, g.readyStatus, g.hasRez, g.isLooter, g.role) or its test mode
 -- sample. A raid cell's icons keep their own places.
@@ -161,10 +173,10 @@ function GroupIcons.Refresh(frame)
     local rez = want(frame, "groupResurrect") and data.rez == true
     local summon = want(frame, "groupSummon") and GroupIcons.SUMMON[data.summon or ""] or nil
     local phase = want(frame, "groupPhase") and data.phase == true
-    local role = want(frame, "groupRole") and GroupIcons.ROLE_TEXTURE[data.role or ""] or nil
+    local role = want(frame, "groupRole") and GroupIcons.ROLE_TEXTURE[data.role or ""] ~= nil
     if kind then g.leader:SetTexture(GroupIcons.LEADER[kind]) end
-    if role then g.role:SetTexture(role) end
-    g.role:SetShown(role ~= nil)
+    if role then GroupIcons.SetRole(g.role, data.role, want(frame, "groupRoleStyle"), GroupIcons.ROLE_ATLAS) end
+    g.role:SetShown(role)
     if status then g.ready:SetAtlas(GroupIcons.READY[status]) end
     g.leader:SetShown(kind ~= nil)
     g.ready:SetShown(status ~= nil)

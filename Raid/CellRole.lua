@@ -2,12 +2,12 @@ local _, ns = ...
 
 -- The assigned role on a raid cell, in our round role badges
 -- (Elements/GroupIcons.lua: ROLE_TEXTURE, shared with the unit
--- frames' role icon): tank and healer, damage too when asked
--- (roleIconDamager). At its own point (Raid/Cell.lua: Cell.IconPoint),
--- the profile's icon size. UnitGroupRolesAssigned is secret while the
--- unit's identity is restricted: nothing shows then. A texture on a
--- plain holder, so it may change in combat; test mode's pretend members
--- show their own role.
+-- frames' role icon) or Blizzard's raid frames' (roleIconStyle): tank
+-- and healer, damage too when asked (roleIconDamager). At its own point
+-- (Raid/Cell.lua: Cell.IconPoint), the profile's icon size.
+-- UnitGroupRolesAssigned is secret while the unit's identity is
+-- restricted: nothing shows then. A texture on a plain holder, so it may
+-- change in combat; test mode's pretend members show their own role.
 local Role = { name = "RaidRole" }
 ns.RaidRole = Role
 
@@ -15,6 +15,9 @@ local Cell, Pixel = ns.RaidCell, ns.Pixel
 local get = Cell.Get
 
 Role.TEXTURE = ns.GroupIcons.ROLE_TEXTURE
+-- GetMicroIconForRole (TextureUtil.lua), as UnitFrameUtil.lua asks it.
+Role.ATLAS = { TANK = "UI-LFG-RoleIcon-Tank-Micro-GroupFinder", HEALER = "UI-LFG-RoleIcon-Healer-Micro-GroupFinder",
+    DAMAGER = "UI-LFG-RoleIcon-DPS-Micro-GroupFinder" }
 -- With the other icons (Elements/GroupIcons.lua).
 Role.LEVELS = 18
 
@@ -29,10 +32,9 @@ end
 -- Any time: the icon for r.role, or none.
 local function refresh(frame)
     local r = frame.raidRole
-    local texture = Role.TEXTURE[r.role or ""]
-    local shown = texture ~= nil and Cell.IconPoint(frame, "role") ~= nil
+    local shown = Role.TEXTURE[r.role or ""] ~= nil and Cell.IconPoint(frame, "role") ~= nil
         and (r.role ~= "DAMAGER" or get("roleIconDamager") == true)
-    if shown then r.icon:SetTexture(texture) end
+    if shown then ns.GroupIcons.SetRole(r.icon, r.role, get("roleIconStyle"), Role.ATLAS) end
     r.icon:SetShown(shown)
     if r.nameInset and r.insetShown ~= shown then
         ns.Texts.SetNameInset(frame, shown and r.nameInset or 0)

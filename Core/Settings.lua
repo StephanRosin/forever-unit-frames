@@ -1146,6 +1146,11 @@ Settings.Define({ key = "groupPhase", code = "LP", scope = "frame", only = GROUP
 -- The assigned role (tank, healer, damage) as a fourth icon in the row, in
 -- the raid cells' art; off by default.
 Settings.Define({ key = "groupRole", code = "LG", scope = "frame", only = GROUP, type = "bool", default = false })
+-- Whose art the role is in, the ROLE text's on these frames too: ours or
+-- Blizzard's (Elements/GroupIcons.lua). Stored by index: append only.
+Settings.ROLE_STYLES = { "FOREVER", "BLIZZARD" }
+Settings.Define({ key = "groupRoleStyle", code = "LI", scope = "frame", only = GROUP, type = "enum",
+    values = Settings.ROLE_STYLES, default = "FOREVER" })
 -- The role on a corner of the portrait instead of in the row, while the
 -- frame shows one (Elements/GroupIcons.lua); off by default.
 Settings.Define({ key = "groupRolePortrait", code = "LQ", scope = "frame", only = GROUP, type = "bool",
