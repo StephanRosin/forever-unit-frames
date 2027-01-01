@@ -79,6 +79,7 @@ Players in a special panel stay in their group as well. The raid leader sets mai
 <tr><td><b>Cells per line</b></td><td>Then a new column (or row) of cells</td><td>1 – 40</td><td>8</td></tr>
 <tr><td><b>Cells grow</b></td><td></td><td>Down, Right</td><td>Right</td></tr>
 <tr><td><b>Cell height</b></td><td></td><td>12 – 100</td><td>24</td></tr>
+<tr><td><b>Cell spacing</b></td><td>Auto: same as the main panel's cell spacing</td><td>-1 – 40 (-1: Auto)</td><td>Auto</td></tr>
 <tr><td><b>Position X</b></td><td>Top left corner, from the screen center</td><td>-4000 – 4000</td><td>-600</td></tr>
 <tr><td><b>Position Y</b></td><td>Top left corner, from the screen center</td><td>-4000 – 4000</td><td>-100</td></tr>
 </tbody>

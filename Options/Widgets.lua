@@ -251,8 +251,8 @@ local function bindNumberBox(e, opts, b)
     e:SetScript("OnEscapePressed", function(self) b.show(opts.get()); self:ClearFocus() end)
 end
 
--- opts.zeroText (optional): what the box shows for 0, e.g. "Auto"; typing
--- it (any case) sets 0.
+-- opts.zeroText (optional): what the box shows for 0 (or opts.zeroValue),
+-- e.g. "Auto"; typing it (any case) sets that value.
 function Widgets.Slider(parent, opts)
     local row = newRow(parent, opts)
     local step = opts.step or 1
@@ -261,13 +261,13 @@ function Widgets.Slider(parent, opts)
     row.slider, row.edit = s, e
     ns.MenuWindow.BindSlider(s, row)
 
-    local zeroText = opts.zeroText
+    local zeroText, zeroValue = opts.zeroText, opts.zeroValue or 0
     local function display(v)
-        if zeroText and v == 0 then return zeroText end
+        if zeroText and v == zeroValue then return zeroText end
         return tostring(v)
     end
     local function parse(text)
-        if zeroText and text:lower() == zeroText:lower() then return 0 end
+        if zeroText and text:lower() == zeroText:lower() then return zeroValue end
         return tonumber(text)
     end
 

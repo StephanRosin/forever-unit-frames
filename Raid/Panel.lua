@@ -153,17 +153,17 @@ end
 
 -- The cells' part of the numbers Raid/Layout.lua works with, on the
 -- pixel grid: the cells of cellKey (default: the main panel's) and the
--- main panel's spacing; read(key) answers cellsPerLine, cellGrowth and
+-- main panel's spacing (or the given one); read(key) answers cellsPerLine, cellGrowth and
 -- blockTitles (a title row) as the panel has them. A cell's border
 -- reaches out between the cells and from the block's edge. Every panel's
 -- shape starts from it.
-function Panel.CellShape(read, cellKey)
+function Panel.CellShape(read, cellKey, spacing)
     cellKey = cellKey or Cell.KEY
     local w, h = ns.Single.Size(cellKey)
     local cellExtent = Border.Extent(cellKey)
     return {
         cellWidth = w, cellHeight = h,
-        cellGap = Pixel.Snap(get("cellSpacing")) + 2 * cellExtent,
+        cellGap = Pixel.Snap(spacing or get("cellSpacing")) + 2 * cellExtent,
         cellsPerLine = read("cellsPerLine"), cellGrowth = read("cellGrowth"),
         inset = cellExtent,
         titleHeight = read("blockTitles") and Pixel.Snap(Panel.TITLE_HEIGHT) or 0,

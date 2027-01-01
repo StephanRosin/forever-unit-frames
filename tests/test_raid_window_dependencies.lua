@@ -73,7 +73,7 @@ local CASES = {
     { "rangeFade", false, true, { "rangeAlpha" } },
     { "mainTanksShow", false, true, { "mainTanksTitle", "mainTanksPerLine", "mainTanksGrowth", "mainTanksX",
         "mainTanksY" } },
-    { "petsShow", false, true, { "petsTitle", "petsPerLine", "petsCellHeight", "petsGrowth", "petsX", "petsY" } },
+    { "petsShow", false, true, { "petsTitle", "petsPerLine", "petsCellHeight", "petsCellSpacing", "petsGrowth", "petsX", "petsY" } },
     { "toolsShow", false, true, { "toolsMode", "toolsX", "toolsY", "toolsTargets", "toolsReady", "toolsMarkers",
         "toolsRolePoll", "toolsAssist", "toolsConvert", "toolsLoot" }, { toolsMode = "FREE" } },
     { "toolsShow", false, true, { "toolsOpen" }, { toolsMode = "DOCKED" } },

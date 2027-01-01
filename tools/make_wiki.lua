@@ -42,7 +42,7 @@ local function valueText(def, v, enumText)
         if a < 1 then return ("`%s`, %d %% opaque"):format(hex, math.floor(a * 100 + 0.5)) end
         return "`" .. hex .. "`"
     end
-    if t == "int" and v == 0 and def.zeroText then return label(def.zeroText, "0") end
+    if t == "int" and v == (def.zeroValue or 0) and def.zeroText then return label(def.zeroText, tostring(v)) end
     if t == "media" then return tostring(v) end
     return tostring(v)
 end
@@ -55,7 +55,7 @@ local function choices(def, raid)
     if def.icon then return "Any of the macro icons" end
     if t == "int" then
         local range = ("%d – %d"):format(def.lowest or def.min or 0, def.max or 0)
-        if def.zeroText then range = range .. (" (0: %s)"):format(label(def.zeroText, "0")) end
+        if def.zeroText then range = range .. (" (%d: %s)"):format(def.zeroValue or 0, label(def.zeroText, "0")) end
         return range
     end
     if t == "enum" and def.values == S.POINTS then

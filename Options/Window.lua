@@ -161,7 +161,7 @@ local ROW_BUILDERS = {
             opts.bigStep = ns.Movers.GRID
             return Widgets.Stepper(parent, opts)
         end
-        opts.zeroText = def.zeroText and L[def.zeroText]
+        opts.zeroText, opts.zeroValue = def.zeroText and L[def.zeroText], def.zeroValue
         return Widgets.Slider(parent, opts)
     end,
     bool = function(parent, _, opts) return Widgets.Checkbox(parent, opts) end,

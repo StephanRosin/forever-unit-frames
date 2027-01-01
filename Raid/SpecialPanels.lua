@@ -6,8 +6,8 @@ local _, ns = ...
 -- panel as well (shown twice). Their settings (Raid/Settings.lua,
 -- Raid.PANELS) are per raid size: shown, a title above the panel, cells
 -- per line and their growth, the position. The cells are the main
--- panel's of the same size; the spacing and the panel's ring are the
--- main panel's too.
+-- panel's of the same size; the spacing (the pets may have their own)
+-- and the panel's ring are the main panel's too.
 --
 -- Main tanks and main assists come from the raid assignment (MAINTANK,
 -- MAINASSIST: /maintank, the raid leader's menu), which the headers
@@ -35,9 +35,9 @@ end
 -- The numbers Raid/Layout.lua works with: the main panel's cells and
 -- spacing (Panel.CellShape), the panel's own cells per line, growth and
 -- title row; one block, so no room between blocks.
-local function shape(id, cellKey)
+local function shape(id, cellKey, spacing)
     local own = { cellsPerLine = id .. "PerLine", cellGrowth = id .. "Growth", blockTitles = id .. "Title" }
-    local s = Panel.CellShape(function(key) return get(own[key]) end, cellKey)
+    local s = Panel.CellShape(function(key) return get(own[key]) end, cellKey, spacing and spacing(get))
     s.blockGap, s.blocksPerLine, s.blockDirection = 0, 1, "HORIZONTAL"
     return s
 end
@@ -49,14 +49,14 @@ end
 
 -- A special panel from its definition in Raid.PANELS. how: filter(size)
 -- (the block's header filter), optional attributes(a, size), template
--- and cellKey.
+-- cellKey and spacing(get) (the room between its cells).
 function Special.New(id, how)
     local cellKey = how.cellKey or Cell.KEY
     local P = Panel.New({
         id = id, name = frameName(id), xKey = id .. "X", yKey = id .. "Y", cellKey = cellKey,
         template = how.template, maxUnits = Special.MAX_UNITS, room = how.room,
         blocks = function(size) return { { kind = "PANEL", id = id, filter = how.filter(size) } } end,
-        shape = function() return shape(id, cellKey) end,
+        shape = function() return shape(id, cellKey, how.spacing) end,
         attributes = how.attributes,
         enabled = function() return Panel.Enabled() and get(id .. "Show") == true end,
         hideEmpty = function() return true end,
@@ -99,11 +99,11 @@ Special.New("favourites", nameList("favourites"))
 
 -- Every pet of the raid's groups the size shows (the pet header lists
 -- the pets that exist, in raid order, in combat too), in cells of their
--- own height.
+-- own height and spacing.
 -- Ahead of time: a cell for each member who has no pet out yet (pets
 -- can be summoned in combat), counted as the members up to the size.
 Special.New("pets", {
-    template = "SecureGroupPetHeaderTemplate", cellKey = Cell.PET_KEY,
+    template = "SecureGroupPetHeaderTemplate", cellKey = Cell.PET_KEY, spacing = Raid.PetsSpacing,
     room = function(count, size) return math.max(0, math.min(GetNumGroupMembers(), size) - count) end,
     filter = function(size) return { groupFilter = table.concat(ns.RaidLayout.Groups(size), ",") } end,
 })

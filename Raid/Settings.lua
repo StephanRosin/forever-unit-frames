@@ -502,6 +502,15 @@ local pets = Raid.DefinePanel({ id = "pets", letter = "O", show = false, perLine
 RaidSettings.Define({ key = "petsCellHeight", code = "OH", scope = "frame", class = "layout", type = "int", min = 12, max = 100,
     default = 24 })
 table.insert(pets.keys, 5, "petsCellHeight")
+-- Room between two pets; -1: the main panel's cell spacing, as before.
+RaidSettings.Define({ key = "petsCellSpacing", code = "OW", scope = "frame", class = "layout", type = "int", min = -1, max = 40,
+    default = -1, zeroText = "AUTO", zeroValue = -1 })
+table.insert(pets.keys, 6, "petsCellSpacing")
+-- The spacing in effect; get(key) reads the size's settings.
+function Raid.PetsSpacing(get)
+    local own = get("petsCellSpacing")
+    return own >= 0 and own or get("cellSpacing")
+end
 
 -- Own panels (Raid/OwnPanels.lua): up to nine panels beside the main one,
 -- "Panel 2" to "Panel 10", made and arranged in the raid window's

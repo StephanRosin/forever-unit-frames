@@ -70,7 +70,7 @@ local function raidPanel(view, size, get, scale, id, blocks)
     local inset = get("cellBorder") and get("cellBorderSize") or 0
     local shape = {
         cellWidth = get("cellWidth"), cellHeight = id == "pets" and get("petsCellHeight") or get("cellHeight"),
-        inset = inset, cellGap = get("cellSpacing") + 2 * inset,
+        inset = inset, cellGap = (id == "pets" and ns.Raid.PetsSpacing(get) or get("cellSpacing")) + 2 * inset,
         cellGrowth = get(panel and id .. "Growth" or "cellGrowth"),
         cellsPerLine = get(panel and id .. "PerLine" or "cellsPerLine"),
         titleHeight = get(panel and id .. "Title" or "blockTitles") and ns.RaidPanel.TITLE_HEIGHT or 0,

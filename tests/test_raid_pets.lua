@@ -10,14 +10,14 @@ ns.RaidProfiles.Attach({})
 ns.RaidSize.Update()
 
 local CODES = { petsShow = "OS", petsTitle = "OT", petsPerLine = "OL", petsGrowth = "OG", petsX = "OX", petsY = "OY",
-    petsCellHeight = "OH" }
+    petsCellHeight = "OH", petsCellSpacing = "OW" }
 for key, code in pairs(CODES) do H.check(key .. " code", RS.Get(key) and RS.Get(key).code, code) end
 H.check("off", RC.Get("r10", "petsShow"), false)
 H.check("cell height", RC.Get("r40", "petsCellHeight"), 24)
 H.check("eight to a row", RC.Get("r40", "petsPerLine") .. RC.Get("r40", "petsGrowth"), "8RIGHT")
 H.check("below the main panel", RC.Get("r40", "petsX") .. "," .. RC.Get("r40", "petsY"), "-600,-100")
 H.check("its settings", table.concat(ns.Raid.PANELS[5].keys, ","),
-    "petsShow,petsTitle,petsPerLine,petsGrowth,petsCellHeight,petsX,petsY")
+    "petsShow,petsTitle,petsPerLine,petsGrowth,petsCellHeight,petsCellSpacing,petsX,petsY")
 H.check("the cell height's words", ns.RaidSchema.Label("petsCellHeight"), "Cell height")
 
 -- The pets' cells: a raid cell, its own height.
@@ -70,6 +70,25 @@ RC.Set("r10", "petsCellHeight", 30)
 H.check("taller", wolf:GetHeight(), 30)
 H.check("the panel follows", P.height, 14 + 30)
 
+-- Its spacing, per size: the main panel's until it has its own (#171).
+RC.Set("r10", "cellSpacing", 4)
+H.check("auto follows the cell spacing", h:GetAttribute("xOffset") .. "," .. P.width, "4," .. (2 * 96 + 4))
+RC.Set("r10", "petsCellSpacing", 6)
+H.check("its own spacing", h:GetAttribute("xOffset") .. "," .. P.width, "6," .. (2 * 96 + 6))
+H.check("the main panel keeps its own", ns.RaidHeader.headers[1]:GetAttribute("yOffset"), -4)
+RC.Set("r10", "cellSpacing", 2)
+RC.Set("r10", "blockSpacing", 12)
+H.check("moved by neither spacing", h:GetAttribute("xOffset"), 6)
+H.check("another size untouched", RC.Get("r40", "petsCellSpacing"), -1)
+RC.Set("r10", "petsCellSpacing", 2)
+RC.Set("r10", "cellSpacing", 5)
+H.check("set to the cell spacing: still its own", h:GetAttribute("xOffset"), 2)
+RC.Set("r10", "petsCellSpacing", 0)
+H.check("no room at all", h:GetAttribute("xOffset"), 0)
+local code = ns.RaidCodec and ns.RaidCodec.Encode(RC.Profile(), { "r10" })
+if code then H.check("kept in a shared code", ns.RaidCodec.Decode(code).r10.petsCellSpacing, 0) end
+RC.ResetKeys("r10", { "petsCellSpacing", "cellSpacing", "blockSpacing" })
+
 -- A pet summoned in combat: the header shows it, the panel is tidied
 -- after combat.
 M.combat = true
@@ -104,3 +123,26 @@ H.check("party: your pet first", h:GetAttribute("child1").unit, "pet")
 H.check("party: your member's", h:GetAttribute("child2").unit, "partypet1")
 H.check("nothing blocked", #M.blocked, 0)
 H.check("no error", #M.errors, 0)
+
+-- Its row: -1 reads Auto, typing Auto goes back to it, 0 stays a number.
+RC.Set("r10", "petsCellSpacing", -1)
+local opts = { label = "Spacing", get = function() return RC.Get("r10", "petsCellSpacing") end,
+    set = function(v) return RC.Set("r10", "petsCellSpacing", v) end }
+local row = ns.Options.Control(UIParent, RS.Get("petsCellSpacing"), opts)
+row:Refresh()
+H.check("auto", row.edit:GetText(), ns.L.AUTO)
+RC.Set("r10", "petsCellSpacing", 0)
+row:Refresh()
+H.check("zero is a number", row.edit:GetText(), "0")
+row.edit:SetText(ns.L.AUTO:lower())
+row.edit:GetScript("OnEnterPressed")(row.edit)
+H.check("typed auto", RC.Get("r10", "petsCellSpacing"), -1)
+H.check("the hint", ns.RaidSchema.Hint("petsCellSpacing"), ns.L.RAID_HINT_petsCellSpacing)
+
+-- The gallery's preview follows it too.
+H.check("a stored profile's spacing", ns.Raid.PetsSpacing(function(key)
+    return RC.ValueIn({ r40 = { petsCellSpacing = 6 } }, "r40", key)
+end), 6)
+H.check("a stored profile without one", ns.Raid.PetsSpacing(function(key)
+    return RC.ValueIn({ r40 = { cellSpacing = 3 } }, "r40", key)
+end), 3)
